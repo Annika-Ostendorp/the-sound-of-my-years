@@ -1,6 +1,6 @@
 <script>
   // Eingang einer Welt: jede Welt hat ihr eigenes Eingangsbild (kind), das beim Betreten weich einläuft.
-  // kind: rings | vinyl | jukebox | curtain | spiral | sleeves
+  // kind: rings | vinyl | jukebox | curtain | spiral | sleeves | marquee
   import { onMount } from 'svelte';
   import { cinematicReveal } from '../../motion/cinematicReveal.js';
   import './world.css';
@@ -18,12 +18,13 @@
     {:else if kind === 'vinyl'}<div class="rec"><div class="lbl"></div></div><div class="arm"></div>
     {:else if kind === 'jukebox'}<div class="arch"><span></span><span></span><span></span><span></span></div>
     {:else if kind === 'curtain'}<div class="cur l"></div><div class="cur r"></div><div class="spot"></div>
+    {:else if kind === 'marquee'}<div class="drape"></div><div class="deco"><i></i><i></i><i></i><i></i><i></i></div><div class="mq" data-t="RAYE">RAYE</div><div class="steps"></div><div class="beamL"></div><div class="beamR"></div>
     {:else if kind === 'spiral'}<div class="sw"></div><div class="sw s2"></div>
     {:else if kind === 'sleeves'}<div class="sl a"></div><div class="sl b"></div><div class="sl c"></div>{/if}
   </div>
   <div class="num" aria-hidden="true">{numeral}</div>
   <div class="in">
-    <p class="eye" use:cinematicReveal={{ y: 20, blur: 8 }}><span></span>{eyebrow}</p>
+    <p class="eye" use:cinematicReveal={{ y: 20, blur: 8 }}><b class="pl">{numeral}</b>{eyebrow.split(' · ')[0]}<span></span>{eyebrow.split(' · ').slice(1).join(' · ')}</p>
     <h2 use:cinematicReveal={{ y: 50, blur: 16 }}>{title}<br /><em>{em}</em></h2>
     <p class="lead" use:cinematicReveal={{ y: 36 }}>{lead}</p>
     {#if chips.length}
@@ -45,7 +46,8 @@
   .num { position: absolute; right: -2vw; top: 6vh; font: 800 clamp(12rem, 34vw, 40rem)/.8 var(--font-family, 'Syne', sans-serif); letter-spacing: -.08em; color: transparent; -webkit-text-stroke: 1.5px color-mix(in oklab, var(--a1) 40%, transparent); opacity: .5; z-index: -1; user-select: none; }
   .in { max-width: min(1900px, 92vw); width: 100%; margin: 0 auto; position: relative; }
   .eye { display: flex; align-items: center; gap: .9rem; margin: 0; font: 700 clamp(.8rem, .9vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .24em; color: var(--a1); }
-  .eye span { width: 40px; height: 1.5px; background: var(--a1); }
+  .eye span { width: 40px; height: 1.5px; background: var(--a1); opacity: .7; }
+  .eye .pl { font: 700 1.15em var(--font-family, 'Syne', sans-serif); letter-spacing: .06em; color: var(--bg); background: var(--a1); border-radius: 999px; padding: .28em .8em; margin-right: .3rem; }
   h2 { margin: 1.4rem 0 0; font: 650 clamp(3.2rem, 9vw, 11rem)/.94 var(--font-family, 'Syne', sans-serif); letter-spacing: -.06em; color: #FFF3EE; }
   h2 em { font: italic 400 1.04em/1 var(--font-editorial, 'Instrument Serif', serif); letter-spacing: -.02em; background: linear-gradient(90deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .16em; }
   .lead { margin: 1.6rem 0 0; max-width: 36ch; font: 400 clamp(1.4rem, 2.5vw, 3rem)/1.2 var(--font-editorial, 'Instrument Serif', serif); color: #E6D0E4; }
@@ -74,6 +76,16 @@
   /* curtain */
   .cur { position: absolute; top: 0; bottom: 0; width: 52%; background: repeating-linear-gradient(90deg, #6d0f26 0 2.2rem, #8f1a35 2.2rem 4.4rem, #5a0b1d 4.4rem 6.6rem); box-shadow: inset 0 -80px 120px #12050c; transition: transform 3.2s cubic-bezier(.6,.05,.2,1) .3s; z-index: 2; } .cur.l { left: 0; } .cur.r { right: 0; } .on .cur.l { transform: translateX(-88%); } .on .cur.r { transform: translateX(88%); }
   .spot { position: absolute; left: 50%; top: -10%; width: 70vmin; height: 120%; margin-left: -35vmin; background: conic-gradient(from 160deg at 50% 0, transparent 0 5%, rgba(233,185,106,.35) 8% 12%, transparent 15% 100%); filter: blur(14px); opacity: 0; transition: opacity 3s ease 1.2s; z-index: 1; } .on .spot { opacity: 1; }
+  /* marquee (RAYE): roter Satin-Vorhang, Art-deco-Lichtkästen, Glühbirnen-Schriftzug, rote Bühnenstufen */
+  .marquee .drape { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #2a050d 0, #8d1127 2.6vw, #e0263f 3.7vw, #9c1429 4.8vw, #2a050d 7.4vw), #2a050d; opacity: .9; } .marquee .drape::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 70% at 70% 45%, transparent, rgba(8,1,4,.8) 85%), linear-gradient(#000 0, transparent 22%, transparent 70%, #12050c); }
+  .marquee .deco { position: absolute; right: 5vw; top: 7vh; width: min(40vw, 70vh); display: flex; justify-content: space-between; gap: 1.4vw; } .marquee .deco i { flex: 1; aspect-ratio: 1; background: radial-gradient(circle, #ffe9b8 0 .22vw, transparent .3vw) 0 0 / 1.1vw 1.1vw, #1c0b10; border: 2px solid #E9B96A; border-radius: 4px; box-shadow: 0 0 2.4vw rgba(255,200,110,.35); transform: perspective(40vw) rotateX(34deg); animation: twk 3.4s ease-in-out infinite; } .marquee .deco i:nth-child(2n) { animation-delay: -1.3s; }
+  @keyframes twk { 50% { filter: brightness(.7); } }
+  .marquee .mq { position: absolute; right: 5vw; top: 50%; translate: 0 -40%; font: 800 min(15vw, 30vh)/.9 var(--font-family, 'Syne', sans-serif); letter-spacing: -.02em; color: #efe3d2; text-shadow: 0 .03em 0 #b9a58f, 0 .06em 0 #8b7a68, 0 .1em .12em rgba(0,0,0,.7), 0 0 .5em rgba(255,200,120,.35); }
+  .marquee .mq::after { content: attr(data-t); position: absolute; inset: 0; background: radial-gradient(circle, #fff6d0 0 .016em, #ffc86a .026em, rgba(255,160,70,0) .045em) 0 0 / .085em .085em; -webkit-background-clip: text; background-clip: text; color: transparent; animation: twk 2.8s ease-in-out infinite; text-shadow: none; }
+  .marquee .steps { position: absolute; right: 0; bottom: 0; width: 70vw; height: 17vh; background: repeating-linear-gradient(180deg, #e0263f 0 1.5vh, #9c1429 1.5vh 2.6vh, #5c0a18 2.6vh 3vh); -webkit-mask: linear-gradient(90deg, transparent, #000 25%); mask: linear-gradient(90deg, transparent, #000 25%); }
+  .marquee .beamL, .marquee .beamR { position: absolute; top: 0; width: 22vw; height: 100%; background: linear-gradient(rgba(120,170,255,.5), transparent 80%); clip-path: polygon(48% 0, 52% 0, 100% 100%, 0 100%); filter: blur(5px); opacity: .5; } .marquee .beamL { left: 36vw; transform: rotate(10deg); transform-origin: 50% 0; } .marquee .beamR { right: -4vw; transform: rotate(-10deg); transform-origin: 50% 0; background: linear-gradient(rgba(255,120,120,.5), transparent 80%); }
+  .marquee .in { margin: 0 auto 0 0; max-width: min(46vw, 1100px); } .marquee h2 { font-size: clamp(2.4rem, min(5.2vw, 11vh), 7rem); } .marquee .lead { max-width: 30ch; }
+  @media (max-width: 900px) { .marquee .in { max-width: 100%; } .marquee .mq { font-size: 28vw; opacity: .5; } .marquee .deco { opacity: .4; } }
   /* spiral */
   .sw { position: absolute; right: -10vmin; top: 50%; width: 100vmin; aspect-ratio: 1; margin-top: -50vmin; border-radius: 50%; background: repeating-conic-gradient(from 0deg, color-mix(in oklab, var(--a1) 40%, transparent) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, transparent 6%, #000 7%, transparent 68%); mask: radial-gradient(circle, transparent 6%, #000 7%, transparent 68%); animation: swirl 24s linear infinite; transform: scale(.4); transition: transform 3s cubic-bezier(.2,.8,.2,1); } .on .sw { transform: scale(1); } .sw.s2 { animation-direction: reverse; animation-duration: 40s; width: 70vmin; margin-top: -35vmin; right: 4vmin; opacity: .7; background: repeating-conic-gradient(from 6deg, color-mix(in oklab, var(--a2) 45%, transparent) 0 4deg, transparent 4deg 14deg); }
   @keyframes swirl { to { rotate: 360deg; } }
@@ -82,5 +94,5 @@
   .on .sl.a { transform: translateX(-34vmin) rotate(-10deg); } .on .sl.b { transform: translateX(-16vmin) rotate(0deg) translateY(-3vmin); } .on .sl.c { transform: translateX(2vmin) rotate(10deg); }
   @keyframes spin { to { rotate: 360deg; } }
   @media (max-width: 900px) { .vis { opacity: .5 !important; } }
-  @media (prefers-reduced-motion: reduce) { .vis > i, .rec, .sw, .arch span, .hint span { animation: none; } .rec, .sw, .arch, .cur, .sl, .arm { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .vis > i, .rec, .sw, .arch span, .hint span, .mq::after, .deco i { animation: none; } .rec, .sw, .arch, .cur, .sl, .arm { transition: none; } }
 </style>
