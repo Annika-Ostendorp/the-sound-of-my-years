@@ -68,6 +68,34 @@
   });
   const sizeOf = (id) => (id === sel ? 19 : near.some((n) => n.id === id) ? 11 + 5 * Math.sqrt((table[id]?.sessions ?? 12) / maxSess) : 5.5 + 3 * Math.sqrt((table[id]?.sessions ?? 12) / maxSess)); // in cqmin
   const nextList = $derived(period === 'all' ? gravity.nextArtist[sel] ?? [] : []);
+  let W = $state(1000), H = $state(600);
+  // Label-Seiten: jede Beschriftung probiert unten, oben, rechts, links und nimmt die erste, die weder andere Labels noch Planeten berührt.
+  const labelSide = $derived.by(() => {
+    const cq = Math.min(W, H) / 100, clampF = (lo, v, hi) => Math.max(lo, Math.min(hi, v));
+    const out = {}, boxes = [], discs = [];
+    const order = [sel, ...near.map((n) => n.id), ...outer];
+    for (const id of order) { const q = place[id]; if (!q) continue; discs.push({ id, x: (q[0] / 100) * W, y: (q[1] / 100) * H, r: (sizeOf(id) * cq) / 2 }); }
+    const hit = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+    for (const d of discs) {
+      const t = d.id === sel ? 0 : place[d.id][2];
+      const fs = t === 0 ? clampF(22.4, 2.8 * cq + 6.4, 41.6) : t === 1 ? clampF(16, 1.5 * cq + 4.8, 24) : clampF(14.4, 1.2 * cq + 4.8, 19.2);
+      const ps = t === 1 ? clampF(13.6, 1.1 * cq + 4.8, 19.2) : 0;
+      const w = Math.max(nameOf(d.id).length * fs * 0.6, ps ? 21 * ps * 0.55 : 0) + 22, h = fs * 1.3 + (ps ? ps * 1.3 : 0) + 8, g = 8;
+      const cand = { b: { x0: d.x - w / 2, y0: d.y + d.r + g }, t: { x0: d.x - w / 2, y0: d.y - d.r - g - h }, r: { x0: d.x + d.r + g, y0: d.y - h / 2 }, l: { x0: d.x - d.r - g - w, y0: d.y - h / 2 } };
+      let best = 'b', bs = Infinity;
+      for (const k of ['b', 't', 'r', 'l']) {
+        const c = cand[k], box = { x0: c.x0, y0: c.y0, x1: c.x0 + w, y1: c.y0 + h };
+        let sc = 0;
+        for (const o of boxes) sc += hit(box, o);
+        for (const o of discs) sc += hit(box, { x0: o.x - o.r, y0: o.y - o.r, x1: o.x + o.r, y1: o.y + o.r }) * 1.5;
+        sc += (Math.max(0, -box.x0) + Math.max(0, box.x1 - W) + Math.max(0, -box.y0) + Math.max(0, box.y1 - H)) * h * 2;
+        if (sc < bs - 0.01) { bs = sc; best = k; }
+        if (sc === 0) break;
+      }
+      const c = cand[best]; boxes.push({ x0: c.x0, y0: c.y0, x1: c.x0 + w, y1: c.y0 + h }); out[d.id] = best;
+    }
+    return out;
+  });
   const pick = (id) => { if (table[id]) sel = id; };
   $effect(() => { if (!table[sel]) sel = nodes[0]; });
   let unsub;
@@ -117,6 +145,7 @@
         <div class="lcd" aria-live="polite">
           <span class="lm">{monthLabel(cur.month)}</span>
           <span class="ln"><b>{nameOf(lead.artistId)}</b> · {fmt(lead.minutes)} min · rank {lead.rank}{#if delta(lead) > 0} · ▲ up {delta(lead)}{:else if delta(lead) < 0} · ▼ down {-delta(lead)}{/if}</span>
+          {#if picked && gravity.neighbours.all[picked]}<button class="tw-btn go" onclick={() => focusNeighbours(picked)}>Who travels with {nameOf(picked)}? ↓</button>{/if}
         </div>
         <div class="deckrow">
           <div class="deck">
@@ -147,7 +176,6 @@
             {/each}
           </div>
         </div>
-        {#if picked && gravity.neighbours.all[picked]}<button class="tw-btn go" onclick={() => focusNeighbours(picked)}>Who travels with {nameOf(picked)}? ↓</button>{/if}
       </div>
       <p class="tw-note foot">Recorded minutes, music only. Select a channel to follow one artist. {cur.month === months[months.length - 1].month ? `History ends ${coverage.to}; this month is incomplete.` : ''}</p>
     </div>
@@ -175,7 +203,12 @@
           {/if}
           <p class="fl-t">{gravity.neighbourDefinition}</p>
         </div>
-        <div class="space" use:cinematicReveal={{ y: 40 }}>
+        <div class="space" bind:clientWidth={W} bind:clientHeight={H} use:cinematicReveal={{ y: 40 }}>
+          <div class="neb a" aria-hidden="true"></div><div class="neb b" aria-hidden="true"></div>
+          <div class="stars s1" aria-hidden="true"></div><div class="stars s2" aria-hidden="true"></div><i class="shoot" aria-hidden="true"></i>
+          <svg class="orbits" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <ellipse cx="50" cy="50" rx="17" ry="18.5" /><ellipse cx="50" cy="50" rx="30" ry="33" /><ellipse cx="50" cy="50" rx="45" ry="39" />
+          </svg>
           <svg class="links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {#key sel + period}
               {#each near as n (n.id)}{@const q = place[n.id]}
@@ -187,7 +220,7 @@
             {@const q = place[id]}
             <button class="planet t{q[2]}" class:sel={id === sel} style="left:{q[0]}%;top:{q[1]}%;--s:{sizeOf(id)}cqmin;--c:{colorOf(id)}" onclick={() => pick(id)} aria-label={nameOf(id)}>
               <span class="orb"><Cover src={imgOf(id)} label={nameOf(id)} round size="100%" /></span>
-              <span class="pl"><span class="pn">{nameOf(id)}</span>{#if q[2] === 1}<span class="ps">{near.find((n) => n.id === id)?.shared} sessions together</span>{/if}</span>
+              <span class="pl {labelSide[id] ?? 'b'}"><span class="pn">{nameOf(id)}</span>{#if q[2] === 1}<span class="ps">{near.find((n) => n.id === id)?.shared} sessions together</span>{/if}</span>
             </button>
           {/each}
         </div>
@@ -269,18 +302,25 @@
   .fader { position: relative; width: .5rem; border-radius: 99px; background: #0a0612; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
   .cap { position: absolute; left: 50%; width: clamp(1.7rem, 2.3vw, 2.8rem); height: 2.2rem; margin-left: calc(clamp(1.7rem, 2.3vw, 2.8rem) / -2); border-radius: 6px; background: linear-gradient(180deg, #e9e3f3, #8c7fae 55%, #5c4f80); box-shadow: 0 6px 14px -4px #000, inset 0 1px 0 #fff; transition: bottom 1.8s cubic-bezier(.3,.9,.3,1.05); } .cap::after { content: ''; position: absolute; left: 12%; right: 12%; top: 50%; height: 2px; background: #2a2142; }
   .nm { font: 700 clamp(.9rem, min(1.1vw, 2vh), 1.35rem) var(--font-body, 'DM Sans', sans-serif); text-align: center; line-height: 1.15; color: #fff; } .mn { font: 600 clamp(.8rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); color: #CDB5D2; }
-  .go { position: absolute; right: 1.6rem; bottom: 1.4rem; }
+  .go { flex: 0 0 auto; padding: .35rem 1rem; font-size: clamp(.85rem, 1vw, 1.15rem); }
   .foot { margin: 0; }
   .per { margin: 0; }
   .space { container-type: size; position: relative; border-radius: 28px; background: radial-gradient(ellipse at 50% 50%, rgba(246,96,185,.14), transparent 60%), radial-gradient(circle at 20% 20%, rgba(195,155,255,.12), transparent 40%), #0d0818; border: 1px solid rgba(255,255,255,.12); overflow: hidden; min-height: 0; }
+  .space { background: radial-gradient(ellipse at 50% 50%, rgba(246,96,185,.2), transparent 55%), radial-gradient(circle at 18% 22%, rgba(195,155,255,.2), transparent 38%), radial-gradient(circle at 85% 85%, rgba(255,148,90,.14), transparent 40%), #090514; }
+  .neb { position: absolute; border-radius: 50%; filter: blur(46px); pointer-events: none; animation: drift 38s ease-in-out infinite alternate; } .neb.a { width: 46%; height: 60%; left: -8%; top: -12%; background: rgba(195,155,255,.22); } .neb.b { width: 40%; height: 50%; right: -6%; bottom: -10%; background: rgba(246,96,185,.2); animation-delay: -14s; }
+  .stars { position: absolute; inset: 0; pointer-events: none; } .stars.s1 { background: radial-gradient(circle, #fff 0 1px, transparent 1.6px) 0 0 / 73px 61px, radial-gradient(circle, #ffd9c4 0 1.2px, transparent 1.8px) 31px 17px / 119px 97px; opacity: .55; animation: twinkle 6s ease-in-out infinite; } .stars.s2 { background: radial-gradient(circle, #e6d0ff 0 1px, transparent 1.6px) 11px 40px / 53px 83px, radial-gradient(circle, #fff 0 1.6px, transparent 2.4px) 70px 5px / 157px 131px; opacity: .4; animation: twinkle 9s ease-in-out -3s infinite; }
+  .shoot { position: absolute; left: 12%; top: 14%; width: 14%; height: 2px; background: linear-gradient(90deg, #fff, transparent); transform: rotate(24deg); opacity: 0; animation: shoot 11s ease-in 2s infinite; pointer-events: none; }
+  .orbits { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .orbits ellipse { fill: none; stroke: rgba(230,208,228,.2); stroke-width: 1; stroke-dasharray: 3 9; vector-effect: non-scaling-stroke; }
   .space::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,.5) 0 1px, transparent 1.6px) 0 0 / 60px 60px, radial-gradient(circle, rgba(255,255,255,.3) 0 1px, transparent 1.6px) 30px 30px / 90px 90px; opacity: .25; }
   .links { position: absolute; inset: 0; width: 100%; height: 100%; } .links line { opacity: .6; stroke-dasharray: 2 10; stroke-linecap: round; animation: flow 1.8s linear infinite; }
   .planet { all: unset; cursor: pointer; position: absolute; width: var(--s); height: var(--s); transform: translate(-50%, -50%); transition: left 1.6s cubic-bezier(.3,.8,.2,1), top 1.6s cubic-bezier(.3,.8,.2,1), width 1.6s cubic-bezier(.3,.8,.2,1), height 1.6s cubic-bezier(.3,.8,.2,1), opacity .8s; }
   .orb { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 2px var(--c), 0 0 calc(var(--s) * .35) color-mix(in oklab, var(--c) 60%, transparent); transition: transform .3s; } .planet:hover .orb { transform: scale(1.1); } .planet:focus-visible .orb { outline: 3px solid #FFC79A; outline-offset: 4px; }
+  .planet .orb { animation: bob 7s ease-in-out infinite; } .planet:nth-of-type(3n) .orb { animation-delay: -2.3s; } .planet:nth-of-type(3n+1) .orb { animation-delay: -4.6s; animation-duration: 9s; }
   .planet.t2 { opacity: .78; } .planet.t2:hover { opacity: 1; z-index: 3; }
   .planet.sel { z-index: 2; } .planet.sel .orb { animation: pulse 3.4s ease-in-out infinite; box-shadow: 0 0 0 3px #fff, 0 0 60px var(--c), 0 0 130px color-mix(in oklab, var(--c) 55%, transparent); }
-  .pl { position: absolute; top: calc(100% + .35rem); left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: .1rem; padding: .2rem .65rem .25rem; border-radius: 12px; background: rgba(13,8,24,.72); backdrop-filter: blur(4px); white-space: nowrap; }
+  .pl { position: absolute; top: calc(100% + .35rem); left: 50%; transform: translateX(-50%); transition: opacity .4s; display: grid; justify-items: center; gap: .1rem; padding: .2rem .65rem .25rem; border-radius: 12px; background: rgba(13,8,24,.72); backdrop-filter: blur(4px); white-space: nowrap; }
   .pn { font: 700 clamp(1rem, 1.5cqmin + .3rem, 1.5rem) var(--font-body, 'DM Sans', sans-serif); color: #fff; } .planet.sel .pn { font-size: clamp(1.4rem, 2.8cqmin + .4rem, 2.6rem); font-family: var(--font-family, 'Syne', sans-serif); } .planet.t2 .pn { font-size: clamp(.9rem, 1.2cqmin + .3rem, 1.2rem); font-weight: 600; }
+  .pl.t { top: auto; bottom: calc(100% + .35rem); } .pl.r { top: 50%; left: calc(100% + .5rem); transform: translateY(-50%); justify-items: start; } .pl.l { top: 50%; left: auto; right: calc(100% + .5rem); transform: translateY(-50%); justify-items: end; }
   .ps { font: 600 clamp(.85rem, 1.1cqmin + .3rem, 1.2rem) var(--font-body, 'DM Sans', sans-serif); color: #F3D9EE; }
   .next { display: grid; gap: .55rem; justify-items: start; } .nx { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .7rem; padding: .4rem 1.1rem .4rem .4rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.05); transition: background .2s, transform .2s; } .nx:hover { background: rgba(255,255,255,.12); transform: translateY(-2px); } .nx:focus-visible { outline: 2px solid #FFC79A; } .nx b { font: 700 clamp(1rem, 1.1vw, 1.3rem) var(--font-body, 'DM Sans', sans-serif); } .nx small { color: #FF945A; font: 700 1rem var(--font-body, 'DM Sans', sans-serif); }
   .read { display: grid; gap: .45rem; background: #0d0818; } .read > b { font: 800 clamp(1.4rem, min(2vw, 3.4vh), 2.4rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.03em; }
@@ -292,7 +332,7 @@
   .col i { flex: 1; border-radius: 2px; background: #C39BFF; opacity: .5; transition: opacity .5s, transform .5s; transition-delay: var(--d); } .col i.new { background: #F660B9; opacity: 1; box-shadow: 0 0 6px rgba(246,96,185,.6); }
   .col:hover i, .col.cur i { opacity: 1; } .col.cur { outline: 2px solid #fff; outline-offset: 2px; border-radius: 3px; }
   .ys { display: flex; justify-content: space-between; font: 700 clamp(.85rem, 1vw, 1.15rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .12em; color: #CDB5D2; }
-  @keyframes spin { to { transform: rotate(360deg); } } @keyframes flow { to { stroke-dashoffset: -24; } } @keyframes pulse { 50% { transform: scale(1.05); } }
+  @keyframes spin { to { transform: rotate(360deg); } } @keyframes flow { to { stroke-dashoffset: -24; } } @keyframes twinkle { 50% { opacity: .15; } } @keyframes drift { to { transform: translate(6%, 5%) scale(1.15); } } @keyframes bob { 50% { transform: translateY(-.5cqmin); } } @keyframes shoot { 0%, 92% { opacity: 0; transform: translate(0,0) rotate(24deg); } 94% { opacity: .9; } 100% { opacity: 0; transform: translate(60cqw, 28cqh) rotate(24deg); } } @keyframes pulse { 50% { transform: scale(1.05); } }
   @media (max-width: 1000px) { .deckrow { grid-template-columns: 1fr; } .strips { grid-template-columns: repeat(4, 1fr); } .space { min-height: 30rem; } .vch { min-height: 0; } }
-  @media (prefers-reduced-motion: reduce) { .grooves.spin, .links line, .planet.sel .orb { animation: none; } .planet, .cap, .wheel { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .grooves.spin, .links line, .planet.sel .orb, .planet .orb, .neb, .stars, .shoot { animation: none; } .planet, .cap, .wheel { transition: none; } }
 </style>

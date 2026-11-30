@@ -190,9 +190,9 @@
   .why { margin: 0; font: italic 400 clamp(1.1rem, 1.6vw, 1.8rem) var(--font-editorial, 'Instrument Serif', serif); color: #FFB98E; min-height: 1.4em; }
   .stage { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(1rem, 3vw, 3rem); align-items: center; } @media (max-width: 900px) { .stage { grid-template-columns: 1fr; } }
   .plat { position: relative; width: min(100%, clamp(16rem, 28vw, 34rem)); aspect-ratio: 1; margin: 0 auto; border-radius: 50%; background: #1d1432; box-shadow: 0 0 0 .6rem #261b40, 0 40px 60px -20px #000; display: grid; place-items: center; }
-  .disc { width: 94%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: repeating-radial-gradient(circle, #0b0716 0 4px, #1f1536 4px 5px), conic-gradient(from 0deg, transparent, color-mix(in oklab, var(--c) 40%, transparent), transparent 40%); box-shadow: 0 0 60px color-mix(in oklab, var(--c) 40%, transparent); } .disc.spin { animation: spin 5s linear infinite; }
-  .lab { display: block; width: 38%; aspect-ratio: 1; box-shadow: 0 0 0 5px color-mix(in oklab, var(--c) 70%, #000); border-radius: 50%; }
-  .tone { position: absolute; right: -4%; top: 4%; width: 6px; height: 46%; background: linear-gradient(#e8dff0, #8c7fae); border-radius: 6px; transform-origin: top; transform: rotate(28deg); box-shadow: 0 6px 10px #0008; }
+  .disc { width: 94%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(from 30deg, rgba(255,255,255,.16), transparent 14%, transparent 50%, rgba(255,255,255,.16) 64%, transparent 78%), repeating-radial-gradient(circle, #05030a 0 3px, #2a1f45 3px 4px), conic-gradient(from 0deg, transparent, color-mix(in oklab, var(--c) 50%, transparent), transparent 40%); box-shadow: 0 0 60px color-mix(in oklab, var(--c) 40%, transparent); } .disc.spin { animation: spin 5s linear infinite; }
+  .lab { display: block; width: 54%; aspect-ratio: 1; box-shadow: 0 0 0 5px color-mix(in oklab, var(--c) 70%, #000); border-radius: 50%; }
+  .tone { position: absolute; right: -4%; top: 4%; width: 9px; height: 50%; background: linear-gradient(#e8dff0, #8c7fae); border-radius: 6px; transform-origin: top; transform: rotate(28deg); box-shadow: 0 6px 10px #0008; }
   .info { display: grid; gap: .7rem; align-content: center; } .facts { display: flex; flex-wrap: wrap; gap: .8rem 2.4rem; margin-top: .4rem; } .facts div { display: grid; gap: .1rem; } .facts span { font: 700 clamp(.7rem, .85vw, 1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .16em; text-transform: uppercase; color: #CDB5D2; } .facts b { font: 800 clamp(1.4rem, 2.2vw, 2.6rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.03em; color: #fff; } .facts small { color: #FFB98E; font: 600 1rem var(--font-body, 'DM Sans', sans-serif); }
   .story { margin: .4rem 0 0; font: 400 clamp(1.1rem, 1.5vw, 1.7rem)/1.3 var(--font-editorial, 'Instrument Serif', serif); color: #f0dde8; max-width: 40ch; }
   .tube { display: grid; gap: .5rem; padding: 1rem 1.2rem; border-radius: 16px; background: #0b0713; border: 1px solid rgba(255,255,255,.12); } .tube .bars { display: flex; align-items: end; gap: 1px; height: clamp(7rem, 10vw, 12rem); } .tube i { flex: 1; min-width: 2px; border-radius: 2px 2px 0 0; background: #6a4ba8; transition: height .6s; } .tube i.ret { background: var(--c); box-shadow: 0 0 10px var(--c); } .tube i.gap { background: transparent; }
@@ -212,8 +212,8 @@
   .info { gap: .35rem; } .info :global(p) { margin: 0; } .facts b { font-size: clamp(1.2rem, 1.8vw, 2.1rem); } .stage { gap: 1.5rem; } .why { min-height: 0; line-height: 1.2; }
   .juke { margin-top: 0; padding: clamp(.8rem, 1.4vw, 1.6rem); gap: .7rem; flex: 1; }
   .rail { padding: 1rem .6rem .6rem; } .rc { width: clamp(5.4rem, 6.4vw, 8.4rem); }
-  .plat { width: min(100%, 15vh); }
-  .tube .bars { height: clamp(3.5rem, 6.5vh, 7rem); }
+  .plat { width: min(100%, 20.5vh); }
+  .tube .bars { height: clamp(3.5rem, 5.2vh, 7rem); }
   .spark-split { grid-template-columns: minmax(18rem, 28%) minmax(0, 1fr); min-height: 0; }
   .btns { display: grid; gap: .7rem; margin: 0; grid-template-columns: 1fr; align-content: start; }
   .bt { grid-template-columns: auto 1fr; align-items: center; gap: 1rem; padding: .8rem 1.2rem 1.1rem; justify-items: start; } .bt b { font-size: clamp(1.6rem, 2.6vw, 3rem); } .bl { display: grid; } .bt small { display: block; }

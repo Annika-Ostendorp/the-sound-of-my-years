@@ -80,14 +80,17 @@
             <div class="eye" aria-hidden="true"></div>
           </div>
           <aside class="side">
-            <div class="tw-row sel">{#each paths as p}<button class="tw-pick" class:on={p.id === pid} onclick={() => (pid = p.id)}>{p.label}</button>{/each}</div>
+            <div class="tapes" role="group" aria-label="Choose a session">{#each paths as p, k}<button class="tape" class:on={p.id === pid} onclick={() => (pid = p.id)} style="--c:{['#F660B9','#9ad0ff','#FF945A','#C39BFF','#FFD0A8','#7be0b8'][k % 6]}"><span class="reels"><i></i><i></i></span><span class="tl"><b>{String(k + 1).padStart(2, '0')}</b>{p.label}</span></button>{/each}</div>
             <p class="tw-over">{KIND[P.id.slice(2)] ?? P.label}</p>
             <p class="tw-note">{monthLabel(P.month)} · started around {String(P.startHour).padStart(2, '0')}:00 · {P.trackCount} songs · {P.distinctArtists} artists · {fmt(P.listeningMinutes)} min{P.truncated ? ` · first ${N} steps shown` : ''}</p>
             <div class="nowp tw-card" aria-live="polite">
               <Cover src={imgOf(now.t.a)} label={nameOf(now.t.a)} round size="clamp(5rem, 7vw, 9rem)" />
               <div><p class="tw-over">Step {now.i + 1} of {N}</p><p class="tw-big">{now.t.t}</p><p class="tw-note">{nameOf(now.t.a)}{now.n > 1 ? ` · played ${now.n} times in a row` : ''}{first[now.ti] !== now.i ? ' · an earlier song returns' : ''}</p></div>
             </div>
-            <div class="tw-row"><button class="tw-btn" onclick={walk} aria-pressed={playing}>{playing ? '❚❚ Pause' : '▶ Fall in'}</button><button class="tw-btn" onclick={() => { stop(); at = Math.max(0, at - 1); }}>← Back</button><button class="tw-btn" onclick={() => { stop(); at = Math.min(N - 1, at + 1); }}>Next →</button></div>
+            <div class="deck2">
+              <div class="cnt" aria-hidden="true"><span>STEP</span><b>{String(now.i + 1).padStart(3, '0')}</b><small>/ {String(N).padStart(3, '0')}</small><div class="vu">{#each Array(14) as _, k}<i class:on={k < Math.round(((now.i + 1) / N) * 14)}></i>{/each}</div></div>
+              <div class="tb"><button class="tk2" onclick={() => { stop(); at = Math.max(0, at - 1); }} aria-label="Back">◀◀</button><button class="tk2 pl2" onclick={walk} aria-pressed={playing}>{playing ? '❚❚' : '▶'} <small>{playing ? 'Pause' : 'Fall in'}</small></button><button class="tk2" onclick={() => { stop(); at = Math.min(N - 1, at + 1); }} aria-label="Next">▶▶</button></div>
+            </div>
           </aside>
         </div>
       </div>
@@ -105,21 +108,24 @@
             <li><span>The median session lasts <b>{sessions.medianMinutes} minutes</b>. In {pct(sessions.stayRate, 0)} of song changes I stay with the same artist.</span></li>
           </ol>
         </div>
-        <div class="pats" use:cinematicReveal={{ y: 40 }}>
+        <div class="amp" use:cinematicReveal={{ y: 40 }}>
+          <div class="plate"><span>SESSION</span><b>amplifier</b><i class="jk"></i><i class="jk"></i><i class="pilot"></i></div>
+        <div class="pats">
           {#each pats as [k, v]}
-            <div class="pt tw-card"><div class="don" style="--p:{v.share * 360}deg;--c:{PC[k]}"><b>{pct(v.share, 0)}</b></div><p class="tw-big">{PL[k]}</p><p class="tw-note">{v.description}</p></div>
+            <div class="pt"><div class="don" style="--p:{Math.max(v.share, .02) * 270}deg;--c:{PC[k]}"><i></i><b>{pct(v.share, 0)}</b></div><p class="tw-big">{PL[k]}</p><p class="tw-note">{v.description}</p></div>
           {/each}
         </div>
         <div class="gr" use:cinematicReveal={{ y: 40 }}>
-          <div class="tw-card"><p class="tw-over">How long? (minutes)</p><div class="led">{#each hist as b}<div><i style="--h:{(b.count / hmax) * 100}%"></i><span>{binLabel(b)}</span></div>{/each}</div></div>
-          <div class="tw-card"><p class="tw-over">When do they start? (hour)</p><div class="led h24">{#each starts as c, h}<div><i style="--h:{(c / smax) * 100}%"></i><span>{h % 3 === 0 ? String(h).padStart(2, '0') : ''}</span></div>{/each}</div></div>
-          <div class="tw-card"><p class="tw-over">How many artists?</p><div class="led">{#each nart as b}<div><i style="--h:{(b.sessions / amax) * 100}%"></i><span>{b.artistCount === 10 ? '10+' : b.artistCount}</span></div>{/each}</div></div>
+          <div class="ch"><p class="tw-over">How long? (minutes)</p><div class="led">{#each hist as b}<div><i style="--h:{(b.count / hmax) * 100}%"></i><span>{binLabel(b)}</span></div>{/each}</div></div>
+          <div class="ch"><p class="tw-over">When do they start? (hour)</p><div class="led h24">{#each starts as c, h}<div><i style="--h:{(c / smax) * 100}%"></i><span>{h % 3 === 0 ? String(h).padStart(2, '0') : ''}</span></div>{/each}</div></div>
+          <div class="ch"><p class="tw-over">How many artists?</p><div class="led">{#each nart as b}<div><i style="--h:{(b.sessions / amax) * 100}%"></i><span>{b.artistCount === 10 ? '10+' : b.artistCount}</span></div>{/each}</div></div>
         </div>
-        <div class="tw-card stt" use:cinematicReveal>
+        <div class="stt">
           <p class="tw-over">Where sessions begin</p>
           <div class="starters">{#each sessions.starters.artists.slice(0, 6) as [id, c]}<span><Cover src={imgOf(id)} label={nameOf(id)} round size="clamp(2.6rem, 4vh, 4.4rem)" /><b>{nameOf(id)}</b><small>{c} sessions</small></span>{/each}</div>
           <p class="tw-note">Most frequent opening songs: {sessions.starters.tracks.slice(0, 3).map(([t, a, c]) => `${t} (${nameOf(a)}, ${c}×)`).join(' · ')}.</p>
-                  </div>
+        </div>
+        </div>
       </div>
   </div>
 </section>
@@ -142,11 +148,28 @@
   .stt { margin-top: 1rem; display: grid; gap: 1rem; padding: clamp(1.1rem, 2vw, 2rem); } .starters { display: flex; flex-wrap: wrap; gap: 1rem 2rem; } .starters span { display: grid; gap: .2rem; justify-items: center; text-align: center; } .starters b { font: 700 clamp(.95rem, 1.2vw, 1.4rem) var(--font-body, 'DM Sans', sans-serif); } .starters small { color: #9ad0ff; font: 600 clamp(.8rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); }
   /* viewport-chapter overrides */
   .hole { margin-top: 0; flex: 1; min-height: 0; grid-template-columns: auto minmax(0, 1fr); justify-content: start; }
-  .spi { height: max(24rem, calc(100svh - 36rem)); width: auto; aspect-ratio: 1; }
+  .spi { height: max(26rem, calc(100svh - 29rem)); width: auto; aspect-ratio: 1; }
   .side { align-content: start; } .sel { gap: .4rem; }
   .pt .don b { font-size: clamp(.85rem, 1vw, 1.2rem); } .pats { margin-top: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .7rem; } .pt { grid-template-columns: auto 1fr; gap: .2rem .9rem; padding: .8rem 1rem; align-items: center; } .pt .don { grid-row: span 2; width: clamp(3.6rem, 5vh, 5.6rem); } .pt :global(.tw-note) { grid-column: 2; font-size: clamp(.72rem, .8vw, .95rem); line-height: 1.25; } .pt :global(.tw-big) { font-size: clamp(1.05rem, 1.3vw, 1.5rem); }
   .gr { margin-top: 0; } .led { height: clamp(5.5rem, 12vh, 11rem); margin-top: .6rem; }
   .stt { margin-top: 0; padding: .8rem 1.2rem; gap: .6rem; } .starters { gap: .6rem 1.6rem; } .starters span { grid-template-columns: auto auto; gap: .1rem .7rem; text-align: left; justify-items: start; } .starters span :global(.cov) { grid-row: span 2; }
+  .tapes { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .8rem; }
+  .tape { all: unset; cursor: pointer; box-sizing: border-box; display: grid; gap: .3rem; padding: .45rem .6rem .55rem; border-radius: 8px 8px 14px 14px; background: linear-gradient(180deg, #2b2342, #181230); border: 1px solid rgba(255,255,255,.18); box-shadow: 0 4px 0 #09061a; transition: transform .15s, border-color .2s; } .tape:hover { transform: translateY(-2px); } .tape.on { border-color: var(--c); box-shadow: 0 4px 0 #09061a, 0 0 22px -4px var(--c); } .tape:focus-visible { outline: 2px solid #fff; }
+  .reels { display: flex; justify-content: space-around; align-items: center; height: clamp(1.6rem, 3vh, 2.4rem); border-radius: 6px; background: #0a0716; } .reels i { width: clamp(1.2rem, 2.4vh, 1.9rem); aspect-ratio: 1; border-radius: 50%; border: 3px solid #e8dff0; background: repeating-conic-gradient(#0a0716 0 30deg, #e8dff0 30deg 60deg); } .tape.on .reels i { animation: spin 2.4s linear infinite; }
+  .tl { font: 700 clamp(.75rem, .9vw, 1.05rem) var(--font-body, 'DM Sans', sans-serif); color: #fff; line-height: 1.15; } .tl b { color: var(--c); margin-right: .45rem; font-family: var(--font-family, 'Syne', sans-serif); }
+  .deck2 { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center; padding: .7rem 1rem; border-radius: 14px; background: #0a0716; border: 1px solid rgba(154,208,255,.3); box-shadow: inset 0 0 30px rgba(154,208,255,.08); }
+  .cnt { display: grid; grid-template-columns: auto auto auto; gap: 0 .5rem; align-items: baseline; } .cnt span { font: 700 .72rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; color: #9ad0ff; grid-column: 1 / -1; } .cnt b { font: 800 clamp(1.8rem, 3.4vh, 3rem) 'Courier New', monospace; color: #9ad0ff; text-shadow: 0 0 14px rgba(154,208,255,.8); } .cnt small { font: 600 .9rem var(--font-body, 'DM Sans', sans-serif); color: #7a8fb0; }
+  .vu { grid-column: 1 / -1; display: flex; gap: 3px; margin-top: .4rem; } .vu i { width: 100%; height: .5rem; border-radius: 2px; background: #1b1633; } .vu i.on { background: #9ad0ff; box-shadow: 0 0 8px #9ad0ff; }
+  .tb { display: flex; gap: .5rem; justify-content: flex-end; } .tk2 { cursor: pointer; font: 800 clamp(.95rem, 1.1vw, 1.3rem) var(--font-body, 'DM Sans', sans-serif); color: #e6d0e4; padding: .6rem 1.1rem; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: linear-gradient(180deg, #3b3160, #231a3d); box-shadow: 0 5px 0 #0b0716; transition: transform .1s, box-shadow .1s; } .tk2:active { transform: translateY(4px); box-shadow: 0 1px 0 #0b0716; } .tk2 small { font-size: .7em; letter-spacing: .12em; text-transform: uppercase; } .pl2[aria-pressed="true"], .pl2 { background: linear-gradient(180deg, #FFB98E, #F660B9); color: #1b1030; }
+  /* Kapitel 2: Marshall-Verstärker */
+  .amp { border-radius: 22px; padding: 0 clamp(.8rem, 1.4vw, 1.6rem) clamp(.8rem, 1.4vw, 1.6rem); background: repeating-linear-gradient(45deg, #0d0b11 0 2px, #14111a 2px 4px); border: 3px solid #2a2433; box-shadow: inset 0 0 0 2px #000, 0 40px 70px -30px #000; display: grid; gap: clamp(.6rem, 1.2vh, 1.1rem); flex: 1; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .plate { display: flex; align-items: center; gap: .9rem; margin: 0 calc(clamp(.8rem, 1.4vw, 1.6rem) * -1); padding: .5rem 1.6rem; background: linear-gradient(180deg, #f3d995, #b88a3e 55%, #8d6527); border-radius: 18px 18px 0 0; color: #2a1a05; box-shadow: inset 0 -2px 0 rgba(0,0,0,.3); } .plate span { font: 800 clamp(1.1rem, 1.6vw, 1.9rem) var(--font-family, 'Syne', sans-serif); letter-spacing: .12em; } .plate b { font: italic 400 clamp(1.3rem, 1.9vw, 2.3rem) var(--font-editorial, 'Instrument Serif', serif); margin-right: auto; } .jk { width: 1.1rem; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #000 30%, #6d5428 32%); } .pilot { width: .9rem; aspect-ratio: 1; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 12px #ff3b3b, inset 0 0 3px #fff; }
+  .pt { background: transparent; border: none; box-shadow: none; } .pt .don { width: clamp(5rem, 11vh, 10rem) !important; } .gr .led { flex: 1; height: auto; min-height: 5rem; }
+  .don { background: conic-gradient(from -135deg, var(--c) var(--p), rgba(255,255,255,.12) 0 270deg, transparent 0); } .don::before { inset: 12%; background: radial-gradient(circle at 35% 30%, #5a5266, #1a1620 62%, #050407); box-shadow: 0 4px 10px #000a, inset 0 1px 0 rgba(255,255,255,.3); } .don i { position: absolute; left: 50%; top: 12%; width: 3px; height: 26%; margin-left: -1.5px; background: #fff; border-radius: 2px; transform-origin: 50% 190%; transform: rotate(calc(var(--p) - 135deg)); box-shadow: 0 0 6px var(--c); z-index: 1; } .don b { z-index: 2; margin-top: 30%; font-size: clamp(.75rem, .9vw, 1.05rem); color: #fff; }
+  .ch { display: flex; flex-direction: column; min-height: 0; padding: .7rem 1rem; border-radius: 12px; background: #07050b; border: 1px solid rgba(255,255,255,.1); }
+  .gr { margin-top: 0; }
+  .stt { background: rgba(255,255,255,.04); border-radius: 12px; padding: .7rem 1rem; }
   @media (max-width: 1000px) { .hole { grid-template-columns: 1fr; } .spi { width: 100%; height: auto; } .pats { grid-template-columns: 1fr 1fr; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .turn, .nd { transition: none; } }
 </style>

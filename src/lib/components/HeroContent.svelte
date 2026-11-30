@@ -1,4 +1,7 @@
 <div class="hero-content">
+  <a class="hero-pill" href="#top" aria-label="World One: the portal. Scroll to enter.">
+    <b>01</b> WORLD ONE <i aria-hidden="true"></i> THE PORTAL
+  </a>
   <h1>THE SOUND OF MY YEARS</h1>
 
   <p class="hero-question">
@@ -15,6 +18,10 @@
     text-align: center;
     gap: 1.15rem;
   }
+
+  .hero-pill { display: inline-flex; align-items: center; gap: .9rem; text-decoration: none; color: #FFE0C8; font: 700 clamp(.62rem, .75vw, .85rem) 'DM Sans', sans-serif; letter-spacing: .22em; animation: subtitleEntrance 1.1s cubic-bezier(.16, 1, .3, 1) .1s both; }
+  .hero-pill b { font: 700 1.25em 'Syne', sans-serif; letter-spacing: .06em; color: #100B1E; background: #FFB98E; border-radius: 999px; padding: .3em .85em; }
+  .hero-pill i { display: block; width: 40px; height: 1px; background: #FFB98E; opacity: .7; }
 
   h1 {
   margin: 0;

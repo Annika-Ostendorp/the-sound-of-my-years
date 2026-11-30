@@ -110,31 +110,42 @@
             onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onkeydown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goEra(bands[Math.min(7, era.k + 1)]); if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goEra(bands[Math.max(0, era.k - 1)]); }}>
             <defs>
               <radialGradient id="gv" cx="500" cy="500" r="7" gradientUnits="userSpaceOnUse" spreadMethod="repeat"><stop offset="0" stop-color="#000" stop-opacity="0" /><stop offset=".55" stop-color="#000" stop-opacity=".42" /><stop offset="1" stop-color="#000" stop-opacity="0" /></radialGradient>
-              <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0" /><stop offset=".5" stop-color="#fff" stop-opacity=".12" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
+              <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0" /><stop offset=".5" stop-color="#fff" stop-opacity=".2" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
               <radialGradient id="lg" cx=".38" cy=".3"><stop offset="0" stop-color="#FF945A" /><stop offset="1" stop-color="#F660B9" /></radialGradient>
+              <linearGradient id="plinth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d2349" /><stop offset="1" stop-color="#150f26" /></linearGradient>
+              <radialGradient id="gv2" cx="500" cy="500" r="3.2" gradientUnits="userSpaceOnUse" spreadMethod="repeat"><stop offset="0" stop-color="#fff" stop-opacity=".07" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></radialGradient>
               <filter id="dsh"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-opacity=".6" /></filter>
             </defs>
-            <circle cx="500" cy="500" r={RO + 12} fill="#0a0612" stroke="rgba(255,255,255,.14)" />
+            <!-- Plattenteller: Zarge, Metallring, schwarzes Vinyl -->
+            <rect x="4" y="4" width="992" height="992" rx="64" fill="url(#plinth)" stroke="rgba(255,255,255,.16)" stroke-width="2" />
+            <circle cx="70" cy="70" r="9" fill="#1b1230" stroke="#6d5c93" /><circle cx="930" cy="930" r="9" fill="#1b1230" stroke="#6d5c93" /><circle cx="70" cy="930" r="9" fill="#1b1230" stroke="#6d5c93" />
+            <circle cx="500" cy="500" r={RO + 14} fill="#2a2142" stroke="#8c7fae" stroke-opacity=".6" stroke-width="2" />
+            <circle cx="500" cy="500" r={RO + 5} fill="#050309" />
             <g class="spinlayer" class:spin={playing}>
               {#each bands as b}
-                <circle class="ring" class:on={b.k === era.k} cx="500" cy="500" r={(b.rOut + b.rIn) / 2} fill="none" stroke={b.k === era.k ? '#F660B9' : b.col} stroke-width={Math.max(2, b.rOut - b.rIn - 3)} />
+                <circle class="ring" class:on={b.k === era.k} cx="500" cy="500" r={(b.rOut + b.rIn) / 2} fill="none" stroke={b.k === era.k ? '#F660B9' : b.col} stroke-opacity={b.k === era.k ? .78 : .5} stroke-width={Math.max(2, b.rOut - b.rIn - 3)} />
               {/each}
               <circle cx="500" cy="500" r={RO} fill="url(#gv)" style="pointer-events:none" />
-              <path d="M500 500 L{500 + RO} 500 A{RO} {RO} 0 0 0 500 {500 - RO} Z" fill="url(#sheen)" style="pointer-events:none" />
+              <circle cx="500" cy="500" r={RO} fill="url(#gv2)" style="pointer-events:none" />
+              {#each bands as b}
+                <circle cx="500" cy="500" r={b.rOut} fill="none" stroke="#000" stroke-width="5" style="pointer-events:none" />
+                <circle cx="500" cy="500" r={b.rOut - 3.5} fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.2" style="pointer-events:none" />
+              {/each}
             </g>
-            <!-- Jahresskala entlang des Nadelwegs -->
+            <path d="M500 500 L{500 + RO * 0.87} {500 - RO * 0.5} A{RO} {RO} 0 0 0 {500 + RO * 0.5} {500 - RO * 0.87} Z" fill="url(#sheen)" style="pointer-events:none" />
+            <path d="M500 500 L{500 - RO * 0.87} {500 + RO * 0.5} A{RO} {RO} 0 0 0 {500 - RO * 0.5} {500 + RO * 0.87} Z" fill="url(#sheen)" style="pointer-events:none" />
+            <circle cx="500" cy="500" r={RO} fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" style="pointer-events:none" />
+            <!-- Jahresskala links neben dem Nadelweg -->
             <g style="pointer-events:none">
               {#each yearMarks as m}
-                <line x1="500" x2="512" y1={500 - m.r} y2={500 - m.r} stroke="rgba(255,255,255,.75)" stroke-width="2" />
-                <rect x="428" y={500 - m.r - 17} width="66" height="34" rx="17" fill="#0a0612" fill-opacity=".82" stroke="rgba(255,255,255,.3)" />
-                <text x="461" y={500 - m.r + 8} text-anchor="middle" class="ym">{m.y}</text>
+                <line x1="470" x2="500" y1={500 - m.r} y2={500 - m.r} stroke="rgba(255,255,255,.85)" stroke-width="2.5" />
+                <text x="462" y={500 - m.r + 9} text-anchor="end" class="ym">{m.y}</text>
               {/each}
             </g>
             <circle cx="500" cy="500" r={RI - 14} fill="#1a1230" />
             <circle cx="500" cy="500" r={RI - 40} fill="url(#lg)" />
             <text x="500" y="486" text-anchor="middle" class="lb1">ERA {String(era.k + 1).padStart(2, '0')}</text>
             <text x="500" y="526" text-anchor="middle" class="lb2">{era.from.slice(0, 4)}–{era.to.slice(2, 4)}</text>
-            <circle cx="500" cy="500" r="9" fill="#0a0612" />
             <g filter="url(#dsh)" style="pointer-events:none">
               <line x1="905" y1="95" x2={arm.x} y2={arm.y} stroke="#e8dff0" stroke-width="9" stroke-linecap="round" />
               <circle cx="905" cy="95" r="44" fill="#2a2142" stroke="#8c7fae" stroke-width="3" /><circle cx="905" cy="95" r="14" fill="#e8dff0" />
@@ -254,10 +265,10 @@
 
 <style>
   .era-split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 4rem); align-items: center; flex: 1; min-height: 0; } @media (max-width: 1000px) { .era-split { grid-template-columns: 1fr; } }
-  .rec { display: grid; place-items: center; height: max(24rem, calc(100svh - 56rem)); } .rec svg { height: 100%; max-width: 100%; aspect-ratio: 1; width: auto; display: block; cursor: crosshair; touch-action: none; filter: drop-shadow(0 30px 50px rgba(0,0,0,.6)); } .rec svg:focus-visible { outline: 3px solid #FFC79A; outline-offset: 6px; border-radius: 50%; }
+  .rec { display: grid; place-items: center; height: max(26rem, calc(100svh - 33rem)); } .rec svg { height: 100%; max-width: 100%; aspect-ratio: 1; width: auto; display: block; cursor: crosshair; touch-action: none; filter: drop-shadow(0 30px 50px rgba(0,0,0,.6)); } .rec svg:focus-visible { outline: 3px solid #FFC79A; outline-offset: 6px; border-radius: 50%; }
   .ring { transition: opacity .4s; opacity: .95; } .ring.on { filter: drop-shadow(0 0 18px #F660B9); }
   .spinlayer { transform-origin: 500px 500px; } .spinlayer.spin { animation: spin 5s linear infinite; }
-  .ym { font: 700 24px var(--font-body, 'DM Sans', sans-serif); fill: #fff !important; } .lb1 { font: 800 30px var(--font-family, 'Syne', sans-serif); fill: #1a1030 !important; letter-spacing: .1em; } .lb2 { font: 700 26px var(--font-body, 'DM Sans', sans-serif); fill: #1a1030 !important; }
+  .ym { font: 700 30px var(--font-body, 'DM Sans', sans-serif); fill: #fff !important; paint-order: stroke; stroke: #050309; stroke-width: 6px; stroke-linejoin: round; } .lb1 { font: 800 30px var(--font-family, 'Syne', sans-serif); fill: #1a1030 !important; letter-spacing: .1em; } .lb2 { font: 700 26px var(--font-body, 'DM Sans', sans-serif); fill: #1a1030 !important; }
   .ctrl { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; } .now { font: 800 clamp(1.4rem, 2vw, 2.4rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.03em; color: #FFE0C8; }
   .card2 { display: grid; gap: clamp(.7rem, 1.6vh, 1.1rem); padding: clamp(1rem, 2vw, 2rem); align-content: start; }
   .tr { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(.5rem, 1.2vh, .9rem); } .tr li { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; } .tn { display: grid; gap: .4rem; } .tn b { font: 700 clamp(1.05rem, 1.4vw, 1.6rem) var(--font-body, 'DM Sans', sans-serif); } .tn i { display: block; height: 6px; width: var(--w); border-radius: 6px; background: linear-gradient(90deg, #F660B9, #FF945A); transition: width .6s; } .tr em { font: normal 800 clamp(1.1rem, 1.5vw, 1.7rem) var(--font-family, 'Syne', sans-serif); color: #FFD0A8; }

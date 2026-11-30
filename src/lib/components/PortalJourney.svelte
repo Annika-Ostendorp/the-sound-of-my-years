@@ -88,8 +88,8 @@
 
         const loader = new THREE.TextureLoader();
         [texture1, texture2] = await Promise.all([
-          loader.loadAsync(`${import.meta.env.BASE_URL}portal/capsule.jpg`),
-          loader.loadAsync(`${import.meta.env.BASE_URL}portal/tunnel.jpg`)
+          loader.loadAsync('/portal/capsule.jpg'),
+          loader.loadAsync('/portal/tunnel.jpg')
         ]);
         if (disposed) { texture1.dispose(); texture2.dispose(); return; }
         for (const t of [texture1, texture2]) {
@@ -413,7 +413,7 @@
   <div class="portal-stage">
     <div bind:this={portalVisual} class="portal-visual">
       {#if fallback}
-        <img class="static-portal" src={`${import.meta.env.BASE_URL}portal/capsule.jpg`} alt="Iridescent violet, pink and gold liquid-glass portal" />
+        <img class="static-portal" src="/portal/capsule.jpg" alt="Iridescent violet, pink and gold liquid-glass portal" />
       {:else}
         <canvas bind:this={canvas} class="portal-canvas" aria-hidden="true"></canvas>
       {/if}
@@ -448,7 +448,7 @@
       <div bind:this={handoff} class="portal-handoff" aria-hidden="true" style:opacity="0"></div>
       <div class="arrival-horizon" aria-hidden="true"></div>
       <div bind:this={arrival} class="arrival" aria-hidden="true" style:opacity="0">
-        <span class="arrival-overline"><b>01</b> WORLD ONE <i aria-hidden="true"></i> LISTENING PATTERNS</span>
+        <span class="arrival-overline"><b>02</b> WORLD TWO <i aria-hidden="true"></i> LISTENING PATTERNS</span>
         <p class="arrival-title">A day measured<br /><em>in music.</em></p>
         <div class="arrival-day" aria-hidden="true">{#each dayBars as b}<i class:peak={b.peak} style:--h={b.h}></i>{/each}</div>
         <span class="arrival-axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></span>
