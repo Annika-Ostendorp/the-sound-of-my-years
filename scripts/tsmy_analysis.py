@@ -194,13 +194,17 @@ def analyse(events, quality, rb_hash):
     new_min, new_n = defaultdict(float), defaultdict(int)
     for a, m in first_seen.items():
         new_n[m] += 1
+    new_by_artist = defaultdict(lambda: defaultdict(float))   # Monat -> Künstler -> Minuten im Monat der ersten Beobachtung
     for e in events:
         if first_seen[e["artist"]] == ym(e["end"]):
             new_min[ym(e["end"])] += e["min"]
+            new_by_artist[ym(e["end"])][e["artist"]] += e["min"]
     for m in sorted(month_min):
         tot = month_min[m]
+        top_new = sorted(new_by_artist[m].items(), key=lambda kv: -kv[1])[:4]
         dc.append({"month": m, "newMinutes": r1(new_min[m]), "totalMinutes": r1(tot),
-                   "newShare": round(new_min[m] / tot, 4) if tot else 0, "newArtists": new_n[m]})
+                   "newShare": round(new_min[m] / tot, 4) if tot else 0, "newArtists": new_n[m],
+                   "_newTop": [(a, r1(v)) for a, v in top_new]})
     A["discovery"] = dc
 
     # ---------- Sessions

@@ -1,17 +1,31 @@
 <script>
+  import { onMount } from 'svelte';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import SiteHeader from "./lib/components/SiteHeader.svelte";
   import PortalJourney from "./lib/components/PortalJourney.svelte";
   import RhythmWorld from "./lib/components/RhythmWorld.svelte";
   import AboutProject from "./lib/components/AboutProject.svelte";
   import PillNavbar from './lib/components/PillNavbar.svelte';
   import TimelinePath from './lib/components/TimelinePath.svelte';
-  import ZMemoryStack from './lib/components/activetheory/ZMemoryStack.svelte';
   import GravityWorld from './lib/components/worlds/GravityWorld.svelte';
   import ErasWorld from './lib/components/worlds/ErasWorld.svelte';
   import ReturningWorld from './lib/components/worlds/ReturningWorld.svelte';
   import RayeWorld from './lib/components/worlds/RayeWorld.svelte';
   import RabbitHoleWorld from './lib/components/worlds/RabbitHoleWorld.svelte';
   import ExpectationWorld from './lib/components/worlds/ExpectationWorld.svelte';
+
+  // Gepinnte Abschnitte (Uhr, My guess vs. the data, Portal) berechnen ihre Scroll-Positionen beim Aufbau.
+  // Ändert sich die Höhe darüber (Schriften, Bilder, später gemountete Welten), werden die Positionen neu gemessen.
+  onMount(() => {
+    let t = 0, last = 0;
+    const refresh = () => { clearTimeout(t); t = setTimeout(() => ScrollTrigger.refresh(), 200); };
+    const ro = new ResizeObserver(() => { const h = document.documentElement.scrollHeight; if (Math.abs(h - last) > 4) { last = h; refresh(); } });
+    ro.observe(document.body);
+    window.addEventListener('load', refresh);
+    document.fonts?.ready.then(refresh);
+    refresh();
+    return () => { ro.disconnect(); window.removeEventListener('load', refresh); clearTimeout(t); };
+  });
 </script>
 
 <svelte:head>
@@ -33,7 +47,6 @@
   <RayeWorld />
   <RabbitHoleWorld />
   <ExpectationWorld />
-  <ZMemoryStack />
   <!-- weitere Welten folgen später, jeweils mit ihrem festen ID-Anchor -->
   <AboutProject />
 </main>

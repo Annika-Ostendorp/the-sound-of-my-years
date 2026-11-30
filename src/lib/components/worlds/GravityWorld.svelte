@@ -1,181 +1,240 @@
 <script>
-  // WORLD 02 · The Gravity of Music (Szene 03). Kapitel: 1 Orbital Artist Race · 2 Reveal my Musical Neighbours · 3 Discovery vs. Comfort.
+  // WORLD 03 · The Gravity of Music. Kapitel 1: Mischpult (Orbital Artist Race) · 2: Konstellation (Musical Neighbours) · 3: LED-Matrix (Discovery vs. Comfort).
   import { onMount, onDestroy } from 'svelte';
+  import { flip } from 'svelte/animate';
+  import { fade } from 'svelte/transition';
   import WorldEntrance from './WorldEntrance.svelte';
   import ChapterMark from '../world01/ChapterMark.svelte';
   import Cover from '../portal/Cover.svelte';
   import { cinematicReveal } from '../../motion/cinematicReveal.js';
   import { gravity, nameOf, imgOf, fmt, pct, monthLabel, selectedArtist, colorOf, coverage } from './data.js';
 
-  // ---------- Kapitel 1: Orbital Artist Race ----------------------------------------------------------
+  // ---------- Kapitel 1: Mischpult --------------------------------------------------------------------
   const months = gravity.orbitMonths;
-  const ids = [...new Set(months.flatMap((m) => m.artists.map((a) => a.artistId)))];
-  const maxMin = Math.max(...months.flatMap((m) => m.artists.map((a) => a.minutes)));
-  const byMonth = months.map((m) => Object.fromEntries(m.artists.map((a) => [a.artistId, a])));
-  const SP = 74;
-  const pos = (rank) => { const k = rank - 1, ang = k * 2.399963 - 0.5, r = SP * Math.sqrt(k + 0.55); return [Math.cos(ang) * r, Math.sin(ang) * r * 0.82]; };
-  const rad = (min) => 15 + 38 * Math.sqrt(min / maxMin);
-
+  const CH = 8, LEDS = 18;
+  const maxMin = Math.max(...months.flatMap((m) => m.artists.slice(0, CH).map((a) => a.minutes)));
   let mi = $state(months.length - 1);
-  let playing = $state(false), timer = null;
+  let playing = $state(false), timer = null, armed = $state(false), desk;
   let picked = $state(null);
-  const cur = $derived(byMonth[mi]);
-  const prev = $derived(mi > 0 ? byMonth[mi - 1] : null);
-  const info = $derived(picked && cur[picked] ? cur[picked] : null);
-  const move = $derived(info && prev?.[picked] ? prev[picked].rank - info.rank : null);
+  const cur = $derived(months[mi]);
+  const prevRank = $derived(mi > 0 ? Object.fromEntries(months[mi - 1].artists.map((a) => [a.artistId, a.rank])) : {});
+  const chans = $derived(cur.artists.slice(0, CH));
+  const lead = $derived(picked ? (cur.artists.find((a) => a.artistId === picked) ?? chans[0]) : chans[0]);
+  const delta = (a) => (prevRank[a.artistId] ? prevRank[a.artistId] - a.rank : null);
+  const level = (a) => (armed ? Math.pow(a.minutes / maxMin, 0.75) : 0);
 
   function play() {
     if (playing) { clearInterval(timer); playing = false; return; }
     playing = true; if (mi >= months.length - 1) mi = 0;
-    timer = setInterval(() => { if (mi < months.length - 1) mi += 1; else { clearInterval(timer); playing = false; } }, 1500);
+    timer = setInterval(() => { if (mi < months.length - 1) mi += 1; else { clearInterval(timer); playing = false; } }, 3800);
   }
   onDestroy(() => clearInterval(timer));
+
+  // Jog-Wheel: Ziehen im Kreis dreht durch die Monate
+  let rot = $state(0), dragging = false, lastA = 0, acc = 0, wheel;
+  const angle = (e) => { const r = wheel.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); };
+  const down = (e) => { dragging = true; lastA = angle(e); acc = 0; wheel.setPointerCapture(e.pointerId); if (playing) play(); };
+  const move = (e) => {
+    if (!dragging) return; const a = angle(e); let d = a - lastA; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; lastA = a;
+    rot += (d * 180) / Math.PI; acc += d; const step = Math.trunc(acc / 0.5); if (step) { mi = Math.max(0, Math.min(months.length - 1, mi + step)); acc -= step * 0.5; }
+  };
+  const up = () => (dragging = false);
+  const key = (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') mi = Math.min(months.length - 1, mi + 1); if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') mi = Math.max(0, mi - 1); };
+  $effect(() => { mi; if (!dragging) rot = mi * 30; });
   const focusNeighbours = (id) => { selectedArtist.set(id); document.getElementById('gravity-neighbours')?.scrollIntoView({ behavior: 'smooth' }); };
 
-  // ---------- Kapitel 2: Nachbarn ---------------------------------------------------------------------------
+  // ---------- Kapitel 2: Konstellation ----------------------------------------------------------------
   const periods = gravity.periods;
   let period = $state('all');
   let sel = $state('raye');
   const table = $derived(gravity.neighbours[period] ?? {});
-  const nodes = $derived(Object.entries(table).sort((a, b) => b[1].sessions - a[1].sessions).slice(0, 24).map(([id]) => id));
+  const nodes = $derived(Object.entries(table).sort((a, b) => b[1].sessions - a[1].sessions).slice(0, 10).map(([id]) => id));
   const entry = $derived(table[sel] ?? null);
   const near = $derived(entry ? entry.near.map(([id, shared, score, lift]) => ({ id, shared, score, lift })) : []);
   const maxScore = $derived(Math.max(0.01, ...near.map((n) => n.score)));
-  const nextList = $derived(period === 'all' ? gravity.nextArtist[sel] ?? [] : []);
-  const outer = $derived(nodes.filter((id) => id !== sel && !near.some((n) => n.id === id)));
+  const maxSess = $derived(Math.max(1, ...Object.values(table).map((t) => t.sessions)));
+  const shown = $derived([...new Set([sel, ...near.map((n) => n.id), ...nodes])]);
+  const outer = $derived(shown.filter((id) => id !== sel && !near.some((n) => n.id === id)));
+  // Positionen in Prozent der Bühne: Mitte = gewählter Künstler, Ring 1 = engste Nachbarn, Ring 2 = weitere Planeten.
   const place = $derived.by(() => {
-    const m = { [sel]: [0, 0, 1] };
-    near.forEach((n, i) => { const a = (i / near.length) * Math.PI * 2 - Math.PI / 2 + 0.3, r = 120 + (1 - n.score / maxScore) * 70; m[n.id] = [Math.cos(a) * r, Math.sin(a) * r * 0.86, 2]; });
-    outer.forEach((id, i) => { const a = (i / outer.length) * Math.PI * 2 + 0.1, r = 262; m[id] = [Math.cos(a) * r, Math.sin(a) * r * 0.86, 3]; });
+    const m = { [sel]: [50, 50, 0] };
+    near.forEach((n, i) => { const a = (i / near.length) * Math.PI * 2 - Math.PI / 2 + 0.35, k = 0.8 + (1 - n.score / maxScore) * 0.24; m[n.id] = [50 + Math.cos(a) * 30 * k, 50 + Math.sin(a) * 33 * k, 1]; });
+    // Äußere Planeten nehmen nur Winkel, die nicht in der Nähe eines engen Nachbarn liegen (damit sich Namen nicht überdecken).
+    const NA = near.map((_, i) => (i / near.length) * Math.PI * 2 - Math.PI / 2 + 0.35);
+    const TAU = Math.PI * 2, dist = (a, b) => Math.abs((((a - b + Math.PI) % TAU) + TAU) % TAU - Math.PI);
+    const slots = Array.from({ length: 28 }, (_, k) => (k / 28) * TAU + 0.05).filter((a) => NA.every((b) => dist(a, b) > 0.5));
+    outer.forEach((id, i) => { const a = slots[Math.floor((i * slots.length) / Math.max(1, outer.length))] ?? 0; m[id] = [50 + Math.cos(a) * 45, 50 + Math.sin(a) * 39, 2]; });
     return m;
   });
-  const visibleIds = $derived(Object.keys(place));
-  const sessionsOf = (id) => table[id]?.sessions ?? 12;
+  const sizeOf = (id) => (id === sel ? 19 : near.some((n) => n.id === id) ? 11 + 5 * Math.sqrt((table[id]?.sessions ?? 12) / maxSess) : 5.5 + 3 * Math.sqrt((table[id]?.sessions ?? 12) / maxSess)); // in cqmin
+  const nextList = $derived(period === 'all' ? gravity.nextArtist[sel] ?? [] : []);
   const pick = (id) => { if (table[id]) sel = id; };
   $effect(() => { if (!table[sel]) sel = nodes[0]; });
   let unsub;
-  onMount(() => { unsub = selectedArtist.subscribe((id) => { if (id && gravity.neighbours.all[id]) { period = 'all'; sel = id; } }); });
+  onMount(() => {
+    unsub = selectedArtist.subscribe((id) => { if (id && gravity.neighbours.all[id]) { period = 'all'; sel = id; } });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setTimeout(() => (armed = true), 400); io.disconnect(); } }, { threshold: 0.35 });
+    io.observe(desk);
+    return () => io.disconnect();
+  });
   onDestroy(() => unsub?.());
-  const chips = $derived(nodes.slice(0, 14));
 
-  // ---------- Kapitel 3: Discovery vs. Comfort -----------------------------------------------------------------
+  // ---------- Kapitel 3: LED-Matrix -------------------------------------------------------------------
   const dc = gravity.discoveryComfort;
-  const DW = 1000, DH = 230, dcMax = 0.75;
-  const dx = (i) => 40 + (i / (dc.length - 1)) * (DW - 60);
-  const dy = (v) => DH - 28 - (Math.min(v, dcMax) / dcMax) * (DH - 56);
-  const dcPath = dc.map((r, i) => `${i ? 'L' : 'M'}${dx(i).toFixed(1)} ${dy(r.newShare).toFixed(1)}`).join(' ');
-  let hov = $state(null);
-  const tick = dc.map((r, i) => ({ r, i })).filter(({ r }) => r.month.endsWith('-01'));
+  const ROWS = 20;
+  let hov = $state(dc.length - 1);
+  const hr = $derived(dc[hov]);
+  const years = [...new Set(dc.map((r) => r.month.slice(0, 4)))];
+  const jump = (k) => { hov = k === 'peak' ? dc.reduce((b, r, i) => (r.newShare > dc[b].newShare ? i : b), 0) : k === 'low' ? dc.reduce((b, r, i) => (r.newShare < dc[b].newShare && r.totalMinutes > 600 ? i : b), 0) : dc.length - 1; };
+  const avgNew = dc.reduce((s, r) => s + r.newShare * r.totalMinutes, 0) / dc.reduce((s, r) => s + r.totalMinutes, 0);
 </script>
 
-<section id="gravity" aria-label="World 02 · The gravity of music">
-  <WorldEntrance
-    eyebrow="WORLD TWO · ARTIST GRAVITY" numeral="02" title="The gravity" em="of music."
-    lead="Which artists keep finding their way into the same listening universe?"
-    chips={[{ id: 'gravity-race', n: '01', label: 'Orbital artist race' }, { id: 'gravity-neighbours', n: '02', label: 'Musical neighbours' }, { id: 'gravity-discovery', n: '03', label: 'Discovery vs. comfort' }]}
+<section id="gravity" aria-label="World 03 · The gravity of music">
+  <WorldEntrance kind="rings"
+    eyebrow="WORLD THREE · ARTIST GRAVITY" numeral="03" title="The gravity" em="of music."
+    lead="Which artists pull hardest, and which ones always show up together?"
+    chips={[{ id: 'gravity-race', n: '01', label: 'The mixing desk' }, { id: 'gravity-neighbours', n: '02', label: 'Musical neighbours' }, { id: 'gravity-discovery', n: '03', label: 'Discovery vs. comfort' }]}
     palette={{ a1: '#C39BFF', a2: '#F660B9', a3: '#FF945A' }} />
 
-  <div class="tw-sec" style="--a1:#C39BFF;--a2:#F660B9;--a3:#FF945A">
+  <div class="tw-sec flat" style="--a1:#C39BFF;--a2:#F660B9;--a3:#FF945A">
     <div class="tw-glow"></div>
-    <div class="tw-wrap">
-      <!-- 01 ORBITAL RACE -->
-      <div id="gravity-race">
-        <div use:cinematicReveal><ChapterMark n={1} total={3} title="Orbital artist race" /></div>
-        <h3 class="tw-h" use:cinematicReveal>Who pulled <em>hardest</em>, month by month?</h3>
-        <p class="tw-lead" use:cinematicReveal>Each planet is an artist. Its size is recorded minutes, its distance from the centre is rank. Press play or drag through {months[0].month.slice(0, 4)}.</p>
 
-        <div class="tw-two race" use:cinematicReveal={{ y: 40 }}>
-          <div class="tw-card stage">
-            <svg class="tw-svg" viewBox="-380 -300 760 600" role="img" aria-label="Top twelve artists of {monthLabel(months[mi].month)} as planets by recorded minutes">
-              <defs>
-                {#each ids as id}<clipPath id="cp-{id}" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5" /></clipPath>{/each}
-              </defs>
-              {#each [1, 3, 6, 10] as rk}<ellipse rx={SP * Math.sqrt(rk - 0.45)} ry={SP * Math.sqrt(rk - 0.45) * 0.82} fill="none" stroke="rgba(195,155,255,.14)" stroke-dasharray="2 7" />{/each}
-              {#each ids as id (id)}
-                {@const a = cur[id]}
-                {@const p = a ? pos(a.rank) : [0, 0]}
-                {@const r = a ? rad(a.minutes) : 4}
-                <g class="pl" class:gone={!a} class:sel={picked === id} style="transform:translate({p[0]}px,{p[1]}px)" role="button" tabindex={a ? 0 : -1} aria-label="{nameOf(id)}, rank {a?.rank}" onclick={() => (picked = picked === id ? null : id)} onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), (picked = picked === id ? null : id))}>
-                  <circle class="halo" {r} style="r:{r + 7}px" fill={colorOf(id)} opacity=".16" />
-                  <circle class="body" style="r:{r}px" fill={colorOf(id)} fill-opacity=".38" stroke={colorOf(id)} stroke-width="1.6" />
-                  {#if imgOf(id)}<image href={imgOf(id)} x={-r} y={-r} width={r * 2} height={r * 2} clip-path="url(#cp-{id})" preserveAspectRatio="xMidYMid slice" />{:else}<text class="ini" text-anchor="middle" dy=".35em" style="font-size:{Math.max(10, r * 0.7)}px">{nameOf(id).slice(0, 2).toUpperCase()}</text>{/if}
-                  <text class="lab" text-anchor="middle" y={r + 15}>{a ? (a.rank <= 8 || picked === id ? nameOf(id) : '') : ''}</text>
-                  <text class="rk" text-anchor="middle" y={-r - 6}>{a ? a.rank : ''}</text>
-                </g>
-              {/each}
-            </svg>
-            <div class="ctrl">
-              <button class="tw-btn" onclick={play} aria-pressed={playing}>{playing ? 'Pause' : 'Play the year'}</button>
-              <div class="sl"><input class="tw-range" type="range" min="0" max={months.length - 1} bind:value={mi} aria-label="Month" />
-                <div class="mt">{#each months as m, i}<button class:on={i === mi} onclick={() => (mi = i)}>{monthLabel(m.month.slice(0, 7), true)}</button>{/each}</div></div>
+    <!-- 01 MISCHPULT -->
+    <div id="gravity-race" class="vch">
+      <div class="vch-head">
+        <div>
+          <div use:cinematicReveal><ChapterMark n={1} total={3} title="The mixing desk" /></div>
+          <h3 class="vch-h" use:cinematicReveal>Who was <em>loudest</em> this month?</h3>
+        </div>
+        <ol class="how" use:cinematicReveal>
+          <li><span><b>Each channel is one artist.</b> More lit LEDs and a higher fader mean more minutes.</span></li>
+          <li><span><b>Turn the wheel</b> (drag in a circle) or press a month pad to change the month.</span></li>
+          <li><span>Press <b>Play</b> to watch the year, channels slide up and down the ranking.</span></li>
+        </ol>
+      </div>
+
+      <div class="desk" bind:this={desk} use:cinematicReveal={{ y: 50 }}>
+        <div class="lcd" aria-live="polite">
+          <span class="lm">{monthLabel(cur.month)}</span>
+          <span class="ln"><b>{nameOf(lead.artistId)}</b> · {fmt(lead.minutes)} min · rank {lead.rank}{#if delta(lead) > 0} · ▲ up {delta(lead)}{:else if delta(lead) < 0} · ▼ down {-delta(lead)}{/if}</span>
+        </div>
+        <div class="deckrow">
+          <div class="deck">
+            <div class="jog">
+              <div class="wheel" bind:this={wheel} role="slider" tabindex="0" aria-label="Month" aria-valuemin="0" aria-valuemax={months.length - 1} aria-valuenow={mi} aria-valuetext={monthLabel(cur.month)}
+                onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onkeydown={key} style="transform:rotate({rot}deg)">
+                <div class="grooves" class:spin={playing}></div>
+                <div class="label"><i></i></div>
+                <div class="cue"></div>
+              </div>
+              <div class="lab2"><b>{monthLabel(cur.month, true)}</b><span>{cur.month.slice(0, 4)}</span></div>
             </div>
+            <button class="pad play" onclick={play} aria-pressed={playing}>{playing ? '❚❚ Pause' : '▶ Play the year'}</button>
+            <div class="pads" role="group" aria-label="Choose month">{#each months as m, i}<button class="pad" class:on={i === mi} onclick={() => { if (playing) play(); mi = i; }}>{monthLabel(m.month, true)}</button>{/each}</div>
           </div>
-          <aside class="tw-card side">
-            <p class="tw-over">{monthLabel(months[mi].month)}</p>
-            {#if picked && info}
-              <div class="who"><Cover src={imgOf(picked)} label={nameOf(picked)} round size="3.4rem" /><div><div class="tw-big">{nameOf(picked)}</div><p class="tw-note">Rank {info.rank} · {fmt(info.minutes)} min</p></div></div>
-              <p class="mv">{#if move === null}First month in the top twelve{:else if move > 0}▲ up {move} since {monthLabel(months[mi - 1].month, true)}{:else if move < 0}▼ down {-move}{:else}Holding rank {info.rank}{/if}</p>
-              {#if gravity.neighbours.all[picked]}<button class="tw-btn" onclick={() => focusNeighbours(picked)}>Reveal my musical neighbours ↗</button>{/if}
-            {:else}
-              <p class="tw-big">{nameOf(Object.values(cur).sort((a, b) => a.rank - b.rank)[0].artistId)}</p>
-              <p class="tw-note">leads {monthLabel(months[mi].month)} with {fmt(Object.values(cur).sort((a, b) => a.rank - b.rank)[0].minutes)} minutes. Select a planet to see how it moved.</p>
-              <ol class="top">{#each Object.values(cur).sort((a, b) => a.rank - b.rank).slice(0, 5) as a}<li><i style="background:{colorOf(a.artistId)}"></i>{nameOf(a.artistId)}<b>{fmt(a.minutes)}</b></li>{/each}</ol>
-            {/if}
-            <p class="tw-note small">Recorded minutes, music-only. {months[mi].month === months[months.length - 1].month ? `History ends ${coverage.to}; this month is incomplete.` : ''}</p>
-          </aside>
+          <div class="strips">
+            {#each chans as a (a.artistId)}
+              <button class="strip" class:sel={picked === a.artistId} animate:flip={{ duration: 1500 }} onclick={() => (picked = picked === a.artistId ? null : a.artistId)} style="--c:{colorOf(a.artistId)};--lv:{level(a)}" aria-label="{nameOf(a.artistId)}, rank {a.rank}, {fmt(a.minutes)} minutes">
+                <span class="rk">{a.rank}</span>
+                <span class="knob"><Cover src={imgOf(a.artistId)} label={nameOf(a.artistId)} round size="var(--knob)" /></span>
+                <span class="meter">
+                  <span class="leds">{#each Array(LEDS) as _, k}<i class:on={level(a) * LEDS > k} style="--k:{k};--d:{k * 70}ms"></i>{/each}</span>
+                  <span class="fader"><i class="cap" style="bottom:calc({level(a) * 100}% - 1.1rem)"></i></span>
+                </span>
+                <span class="nm">{nameOf(a.artistId)}</span>
+                <span class="mn">{fmt(a.minutes)} min</span>
+              </button>
+            {/each}
+          </div>
         </div>
+        {#if picked && gravity.neighbours.all[picked]}<button class="tw-btn go" onclick={() => focusNeighbours(picked)}>Who travels with {nameOf(picked)}? ↓</button>{/if}
       </div>
+      <p class="tw-note foot">Recorded minutes, music only. Select a channel to follow one artist. {cur.month === months[months.length - 1].month ? `History ends ${coverage.to}; this month is incomplete.` : ''}</p>
+    </div>
 
-      <!-- 02 NEIGHBOURS -->
-      <div id="gravity-neighbours" class="tw-chapter">
-        <div use:cinematicReveal><ChapterMark n={2} total={3} title="Reveal my musical neighbours" /></div>
-        <h3 class="tw-h" use:cinematicReveal>The artists that <em>travel together.</em></h3>
-        <p class="tw-lead" use:cinematicReveal>Pick an artist. Its neighbours are the ones that show up in the <b>same listening session</b> more than their own popularity explains.</p>
-        <div class="tw-row per" use:cinematicReveal>
-          <span class="tw-over">Period</span>
-          {#each periods as p}<button class="tw-btn" aria-pressed={period === p} onclick={() => (period = p)}>{p === 'all' ? 'All years' : p}</button>{/each}
+    <!-- 02 KONSTELLATION -->
+    <div id="gravity-neighbours" class="vch">
+      <div class="vch-head">
+        <div>
+          <div use:cinematicReveal><ChapterMark n={2} total={3} title="Musical neighbours" /></div>
+          <h3 class="vch-h" use:cinematicReveal>The artists that <em>travel together.</em></h3>
         </div>
-        <div class="tw-two nb" use:cinematicReveal={{ y: 40 }}>
-          <div class="tw-card stage">
-            <svg class="tw-svg" viewBox="-380 -290 760 580" role="img" aria-label="Neighbours of {nameOf(sel)}">
-              {#each near as n (n.id)}{@const q = place[n.id]}<line class="edge" x1="0" y1="0" x2={q?.[0] ?? 0} y2={q?.[1] ?? 0} stroke={colorOf(sel)} stroke-width={1 + Math.min(5, n.shared / 30)} />{/each}
-              {#each visibleIds as id (id)}
-                {@const q = place[id]}
-                {@const r = 8 + 20 * Math.sqrt(sessionsOf(id) / Math.max(1, ...Object.values(table).map((t) => t.sessions)))}
-                <g class="nd t{q[2]}" style="transform:translate({q[0]}px,{q[1]}px)" role="button" tabindex="0" aria-label={nameOf(id)} onclick={() => pick(id)} onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick(id))}>
-                  <circle style="r:{id === sel ? 34 : r}px" fill={colorOf(id)} fill-opacity={q[2] === 3 ? 0.22 : 0.45} stroke={colorOf(id)} stroke-width={id === sel ? 3 : 1.4} />
-                  <text text-anchor="middle" dy={id === sel ? 52 : r + 14} class="nl">{nameOf(id)}</text>
-                </g>
+        <ol class="how" use:cinematicReveal>
+          <li><span><b>Click a planet.</b> It flies to the centre.</span></li>
+          <li><span>The planets around it are the artists I play <b>in the same session</b>. Closer and thicker line: more sessions together.</span></li>
+        </ol>
+      </div>
+      <div class="vch-split">
+        <div class="vch-side">
+          <div class="tw-row per">{#each periods as p}<button class="tw-btn" aria-pressed={period === p} onclick={() => (period = p)}>{p === 'all' ? 'All years' : p}</button>{/each}</div>
+          {#if nextList.length}
+            <div class="next">
+              <span class="tw-over">After {nameOf(sel)} comes most often</span>
+              {#each nextList as [id, c]}<button class="nx" onclick={() => pick(id)}><Cover src={imgOf(id)} label={nameOf(id)} round size="clamp(2.6rem, 4vh, 3.6rem)" /><b>{nameOf(id)}</b><small>{c}×</small></button>{/each}
+            </div>
+          {/if}
+          <p class="fl-t">{gravity.neighbourDefinition}</p>
+        </div>
+        <div class="space" use:cinematicReveal={{ y: 40 }}>
+          <svg class="links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {#key sel + period}
+              {#each near as n (n.id)}{@const q = place[n.id]}
+                <line x1="50" y1="50" x2={q[0]} y2={q[1]} stroke={colorOf(n.id)} stroke-width={2 + Math.min(9, n.shared / 24)} vector-effect="non-scaling-stroke" in:fade={{ duration: 900, delay: 700 }} />
               {/each}
-            </svg>
-            <div class="tw-row chp">{#each chips as id}<button class="tw-pick" class:on={id === sel} onclick={() => pick(id)}>{nameOf(id)}</button>{/each}</div>
-          </div>
-          <aside class="tw-card side">
-            <p class="tw-over">Selected · {period === 'all' ? 'all years' : period}</p>
-            <div class="who"><Cover src={imgOf(sel)} label={nameOf(sel)} round size="3.4rem" /><div><div class="tw-big">{nameOf(sel)}</div><p class="tw-note">in {entry?.sessions ?? 0} sessions</p></div></div>
-            <ol class="nbl">{#each near as n}<li><button onclick={() => pick(n.id)}><span>{nameOf(n.id)}</span><em>{n.shared} sessions together · {n.lift}× expected</em><i style="--w:{(n.score / maxScore) * 100}%"></i></button></li>{/each}</ol>
-            {#if nextList.length}<p class="tw-over">Most often played right after</p><p class="tw-note">{nextList.map(([id, c]) => `${nameOf(id)} (${c})`).join(' · ')}</p>{/if}
-            <p class="tw-note small">Neighbours emerge from same-session listening, not from musical similarity. Strength = shared sessions / √(sessions of both).</p>
-          </aside>
+            {/key}
+          </svg>
+          {#each shown as id (id)}
+            {@const q = place[id]}
+            <button class="planet t{q[2]}" class:sel={id === sel} style="left:{q[0]}%;top:{q[1]}%;--s:{sizeOf(id)}cqmin;--c:{colorOf(id)}" onclick={() => pick(id)} aria-label={nameOf(id)}>
+              <span class="orb"><Cover src={imgOf(id)} label={nameOf(id)} round size="100%" /></span>
+              <span class="pl"><span class="pn">{nameOf(id)}</span>{#if q[2] === 1}<span class="ps">{near.find((n) => n.id === id)?.shared} sessions together</span>{/if}</span>
+            </button>
+          {/each}
         </div>
       </div>
+    </div>
 
-      <!-- 03 DISCOVERY vs COMFORT -->
-      <div id="gravity-discovery" class="tw-chapter">
-        <div use:cinematicReveal><ChapterMark n={3} total={3} title="Discovery vs. comfort" /></div>
-        <h3 class="tw-h" use:cinematicReveal>New voices, or <em>old friends?</em></h3>
-        <p class="tw-lead" use:cinematicReveal>How much of each month went to artists that appear for the first time in my history?</p>
-        <div class="tw-card dcw" use:cinematicReveal={{ y: 40 }}>
-          <svg class="tw-svg" viewBox="0 0 {DW} {DH}" role="img" aria-label="Share of listening time spent on artists first observed in the same month">
-            <rect x="40" y="10" width={dx(dc.findIndex((r) => r.month >= '2020-02')) - 40} height={DH - 38} fill="rgba(255,199,154,.07)" />
-            <text x="48" y="28" class="cap">first observed ≠ first discovered — early years are inflated</text>
-            {#each [0, 0.25, 0.5, 0.75] as g}<line x1="40" x2={DW - 20} y1={dy(g)} y2={dy(g)} stroke="rgba(255,255,255,.08)" /><text x="32" y={dy(g) + 4} text-anchor="end" class="cap">{g * 100}%</text>{/each}
-            <path d={dcPath} fill="none" stroke="url(#dcg)" stroke-width="2.4" />
-            <defs><linearGradient id="dcg" x1="0" x2="1"><stop offset="0" stop-color="#C39BFF" /><stop offset="1" stop-color="#F660B9" /></linearGradient></defs>
-            {#each dc as r, i}<circle cx={dx(i)} cy={dy(r.newShare)} r={hov === i ? 6 : 2.6} fill="#FFD0A8" role="presentation" onmouseenter={() => (hov = i)} onmouseleave={() => (hov = null)} />{/each}
-            {#each tick as t}<text x={dx(t.i)} y={DH - 6} text-anchor="middle" class="cap">{t.r.month.slice(0, 4)}</text>{/each}
-          </svg>
-          <p class="tw-note rd">{#if hov !== null}<b>{monthLabel(dc[hov].month)}</b> · {pct(dc[hov].newShare, 0)} of {fmt(dc[hov].totalMinutes)} minutes went to {dc[hov].newArtists} artists heard for the first time.{:else}Hover a point. Peaks are months of exploration; valleys are months with familiar artists.{/if}</p>
+    <!-- 03 LED-MATRIX -->
+    <div id="gravity-discovery" class="vch">
+      <div class="vch-head">
+        <div>
+          <div use:cinematicReveal><ChapterMark n={3} total={3} title="Discovery vs. comfort" /></div>
+          <h3 class="vch-h" use:cinematicReveal>New voices, <em>or old friends?</em></h3>
+          <p class="vch-q"><b>THE QUESTION</b>Do I mostly play artists I already know, or keep finding new ones?</p>
+        </div>
+        <ol class="how" use:cinematicReveal>
+          <li><span><b>One column = one month</b>, 2019 to today. A full column is 100% of that month's minutes.</span></li>
+          <li><span><b class="pk">Pink</b> lights: minutes with artists I played for the very first time that month. <b class="vi">Violet</b>: artists I already knew.</span></li>
+          <li><span>Hover a column to see <b>who was new</b> that month.</span></li>
+        </ol>
+      </div>
+      <div class="vch-split dsp">
+        <div class="vch-side">
+          <div class="read tw-card">
+            <b>{monthLabel(hr.month)}</b>
+            <span class="big"><em>{Math.round(hr.newShare * 100)}%</em> new</span>
+            <span class="sm">{hr.newArtists} new artist{hr.newArtists === 1 ? '' : 's'} · {Math.round(hr.totalMinutes)} min in total</span>
+            {#if hr.newTop?.length}
+              <p class="tw-over">The newcomers with most minutes</p>
+              <ul class="newl">{#each hr.newTop as [id, m]}<li><Cover src={imgOf(id)} label={nameOf(id)} round size="clamp(2.6rem, 4.2vh, 3.8rem)" /><b>{nameOf(id)}</b><small>{Math.round(m)} min</small></li>{/each}</ul>
+            {/if}
+          </div>
+          <div class="tw-row">
+            <button class="tw-btn" onclick={() => jump('peak')}>Most discovery</button>
+            <button class="tw-btn" onclick={() => jump('low')}>Most comfort</button>
+            <button class="tw-btn" onclick={() => jump('now')}>Latest month</button>
+          </div>
+        </div>
+        <div class="matrix">
+          <div class="cols" role="group" aria-label="Months">
+            {#each dc as r, i}
+              <button class="col" class:cur={i === hov} onmouseenter={() => (hov = i)} onfocus={() => (hov = i)} onclick={() => (hov = i)} aria-label="{monthLabel(r.month)}: {Math.round(r.newShare * 100)} percent new" class:yr={r.month.endsWith('-01')}>
+                {#each Array(ROWS) as _, k}<i class:new={k < Math.round(r.newShare * ROWS)} style="--d:{(i % 24) * 18 + k * 22}ms"></i>{/each}
+              </button>
+            {/each}
+          </div>
+          <div class="ys">{#each years as y}<span>{y}</span>{/each}</div>
+          <p class="fl-t">Across all years, {pct(avgNew, 0)} of my minutes went to artists in their first month with me. "New" means the first month an artist appears in the history. Early years count too many artists as new because the archive starts in 2018.</p>
         </div>
       </div>
     </div>
@@ -183,43 +242,57 @@
 </section>
 
 <style>
-  .race, .nb { margin-top: 2.4rem; }
-  .stage { padding: .8rem; }
-  .pl { transition: transform 1.1s cubic-bezier(.22,.8,.22,1), opacity .7s; cursor: pointer; }
-  .pl.gone { opacity: 0; pointer-events: none; }
-  .pl .body, .pl .halo { transition: r 1.1s cubic-bezier(.22,.8,.22,1); }
-  .pl.sel .body { stroke-width: 3.4; filter: drop-shadow(0 0 14px currentColor); }
-  .pl:focus-visible .body { stroke: #fff; stroke-width: 3; }
-  .ini { fill: rgba(255,244,250,.92) !important; font-weight: 700; pointer-events: none; }
-  .lab { font-size: 11.5px; font-weight: 600; pointer-events: none; paint-order: stroke; stroke: #100B1E; stroke-width: 3px; }
-  .rk { font-size: 9px; letter-spacing: .1em; fill: #CDB5D2 !important; pointer-events: none; }
-  .ctrl { display: flex; gap: 1rem; align-items: center; padding: .4rem .6rem .2rem; }
-  .sl { flex: 1; }
-  .mt { display: flex; justify-content: space-between; }
-  .mt button { background: none; border: 0; color: #B8A2C6; font: 600 .6rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .1em; cursor: pointer; padding: .2rem; }
-  .mt button.on { color: #FFD0A8; }
-  .side { display: flex; flex-direction: column; gap: .8rem; }
-  .who { display: flex; align-items: center; gap: .9rem; }
-  .who .tw-big { font-size: 1.5rem; }
-  .mv { margin: 0; font: 700 .85rem var(--font-body, 'DM Sans', sans-serif); color: #FFD0A8; }
-  .top { margin: 0; padding: 0; list-style: none; display: grid; gap: .45rem; }
-  .top li { display: flex; align-items: center; gap: .6rem; font: 600 .9rem var(--font-body, 'DM Sans', sans-serif); }
-  .top i { width: 10px; height: 10px; border-radius: 50%; } .top b { margin-left: auto; font-weight: 600; color: #B8A2C6; }
-  .small { font-size: .7rem; }
-  .per { margin-top: 1.6rem; }
-  .edge { opacity: .55; transition: all .8s; }
-  .nd { transition: transform 1s cubic-bezier(.22,.8,.22,1); cursor: pointer; }
-  .nd circle { transition: r .8s cubic-bezier(.22,.8,.22,1), fill-opacity .6s; }
-  .nd.t3 .nl { opacity: .0; } .nd.t3:hover .nl, .nd.t3:focus-visible .nl { opacity: 1; }
-  .nl { font-size: 11.5px; font-weight: 600; paint-order: stroke; stroke: #100B1E; stroke-width: 3px; transition: opacity .3s; }
-  .nd:focus-visible circle { stroke: #fff; }
-  .chp { padding: .4rem .6rem .5rem; }
-  .nbl { margin: 0; padding: 0; list-style: none; display: grid; gap: .5rem; }
-  .nbl button { position: relative; display: grid; gap: .1rem; width: 100%; text-align: left; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: .5rem .7rem .7rem; color: inherit; cursor: pointer; overflow: hidden; }
-  .nbl button:hover { border-color: var(--a1); }
-  .nbl span { font: 700 .95rem var(--font-body, 'DM Sans', sans-serif); } .nbl em { font: normal 400 .72rem var(--font-body, 'DM Sans', sans-serif); color: #B8A2C6; }
-  .nbl i { position: absolute; left: 0; bottom: 0; height: 3px; width: var(--w); background: linear-gradient(90deg, var(--a1), var(--a2)); }
-  .dcw { margin-top: 2.2rem; padding: 1rem 1.2rem; }
-  .cap { font-size: 11px; fill: #B8A2C6 !important; }
-  .rd { margin: .6rem 0 0; min-height: 2.4em; } .rd b { color: #FFD0A8; font-weight: 700; }
+  .desk { position: relative; flex: 1; padding: clamp(.9rem, 1.8vw, 2rem); border-radius: 28px; background: linear-gradient(180deg, #2a2142, #17102a 40%, #120c22); border: 1px solid rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 80px rgba(0,0,0,.4), 0 50px 90px -40px #000; display: grid; grid-template-rows: auto 1fr; gap: clamp(.7rem, 1.6vh, 1.4rem); --knob: clamp(3.2rem, 7vh, 6rem); }
+  .desk::before, .desk::after { content: ''; position: absolute; top: 12px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #8c7fae, #2b2144); box-shadow: 0 0 0 1px #0007; } .desk::before { left: 14px; } .desk::after { right: 14px; }
+  .lcd { display: flex; flex-wrap: wrap; gap: .3rem 2rem; align-items: baseline; justify-content: space-between; padding: clamp(.6rem, 1.2vh, 1rem) 1.4rem; border-radius: 14px; background: #0b0713; border: 1px solid rgba(255,148,90,.35); box-shadow: inset 0 0 28px rgba(255,148,90,.12); font-family: var(--font-body, 'DM Sans', sans-serif); font-variant-numeric: tabular-nums; }
+  .lm { font: 800 clamp(1.4rem, min(2.2vw, 3.6vh), 2.6rem) var(--font-family, 'Syne', sans-serif); letter-spacing: .06em; color: #FFB98E; text-shadow: 0 0 14px rgba(255,148,90,.7); text-transform: uppercase; } .ln { font-size: clamp(1.05rem, min(1.5vw, 2.6vh), 1.9rem); color: #ffe3d0; } .ln b { color: #fff; }
+  .deckrow { display: grid; grid-template-columns: minmax(15rem, 24%) minmax(0, 1fr); gap: clamp(.8rem, 2vw, 2.4rem); min-height: 0; }
+  .deck { display: grid; gap: clamp(.6rem, 1.4vh, 1.2rem); align-content: start; justify-items: center; }
+  .jog { position: relative; width: clamp(9.5rem, 27vh, 22rem); aspect-ratio: 1; }
+  .wheel { position: absolute; inset: 0; border-radius: 50%; cursor: grab; touch-action: none; transition: transform 1.4s cubic-bezier(.3,.7,.2,1); background: radial-gradient(circle, #1a1230 0 30%, #0c0816 31% 100%); box-shadow: 0 0 0 .5rem #231a3a, 0 0 0 calc(.5rem + 2px) rgba(255,255,255,.14), 0 30px 60px -20px #000, 0 0 50px rgba(195,155,255,.2); }
+  .wheel:active { cursor: grabbing; transition: none; } .wheel:focus-visible { outline: 3px solid #FFC79A; outline-offset: 10px; }
+  .grooves { position: absolute; inset: 3%; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 .35rem, rgba(255,255,255,.07) .35rem .4rem), conic-gradient(from 20deg, rgba(246,96,185,.35), transparent 22%, rgba(195,155,255,.3) 50%, transparent 72%, rgba(255,148,90,.3)); } .grooves.spin { animation: spin 6s linear infinite; }
+  .label { position: absolute; inset: 33%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FF945A, #F660B9 70%); display: grid; place-items: center; } .label i { width: 12%; aspect-ratio: 1; border-radius: 50%; background: #120c22; }
+  .cue { position: absolute; left: 50%; top: 4%; width: 4.5%; aspect-ratio: 1; margin-left: -2.25%; border-radius: 50%; background: #fff; box-shadow: 0 0 14px #fff, 0 0 30px #F660B9; }
+  .lab2 { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; } .lab2 b { font: 800 clamp(1.4rem, 2.6vw, 3rem) var(--font-family, 'Syne', sans-serif); color: #fff; letter-spacing: -.03em; text-shadow: 0 2px 10px rgba(0,0,0,.4); } .lab2 span { font: 700 .85rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; color: #ffe8da; }
+  .pad { cursor: pointer; font: 700 clamp(.85rem, min(.95vw, 1.8vh), 1.15rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .12em; text-transform: uppercase; color: #E6D0E4; padding: clamp(.45rem, 1.1vh, .85rem) .9rem; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: linear-gradient(180deg, #342a52, #20183a); box-shadow: 0 5px 0 #0b0716, 0 10px 18px -8px #000; transition: transform .12s, box-shadow .12s, background .2s; }
+  .pad:hover { background: linear-gradient(180deg, #44376a, #2a2048); } .pad:active { transform: translateY(4px); box-shadow: 0 1px 0 #0b0716; }
+  .pad.on, .pad[aria-pressed="true"] { color: #1b1030; background: linear-gradient(180deg, #FFB98E, #FF945A); box-shadow: 0 5px 0 #8a4a2a, 0 0 24px rgba(255,148,90,.55); }
+  .play { font-size: clamp(1rem, 1.15vw, 1.35rem); padding: clamp(.6rem, 1.4vh, 1rem) 1.6rem; width: 100%; } .pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; width: 100%; }
+  .strips { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(.4rem, 1vw, 1.2rem); min-height: 0; }
+  .strip { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-rows: auto auto 1fr auto auto; justify-items: center; gap: clamp(.3rem, .8vh, .6rem); padding: .8rem .3rem .9rem; border-radius: 18px; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.1); transition: border-color .3s, background .3s; min-height: 0; }
+  .strip:hover { border-color: var(--c); } .strip.sel { border-color: var(--c); background: color-mix(in oklab, var(--c) 18%, transparent); box-shadow: 0 0 36px -8px var(--c); } .strip:focus-visible { outline: 3px solid #FFC79A; }
+  .rk { font: 800 clamp(1.1rem, 1.4vw, 1.7rem) var(--font-family, 'Syne', sans-serif); color: var(--c); } .knob { filter: drop-shadow(0 0 14px color-mix(in oklab, var(--c) 70%, transparent)); }
+  .meter { display: flex; gap: .9rem; align-items: stretch; min-height: 7rem; }
+  .leds { display: flex; flex-direction: column-reverse; gap: 3px; width: clamp(.9rem, 1.3vw, 1.6rem); } .leds i { flex: 1; border-radius: 3px; background: #231a3a; transition: background .6s, box-shadow .6s; transition-delay: var(--d); }
+  .leds i.on { background: hsl(calc(265 + var(--k) * 6.8) 92% 66%); box-shadow: 0 0 10px hsl(calc(265 + var(--k) * 6.8) 92% 62%); }
+  .fader { position: relative; width: .5rem; border-radius: 99px; background: #0a0612; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+  .cap { position: absolute; left: 50%; width: clamp(1.7rem, 2.3vw, 2.8rem); height: 2.2rem; margin-left: calc(clamp(1.7rem, 2.3vw, 2.8rem) / -2); border-radius: 6px; background: linear-gradient(180deg, #e9e3f3, #8c7fae 55%, #5c4f80); box-shadow: 0 6px 14px -4px #000, inset 0 1px 0 #fff; transition: bottom 1.8s cubic-bezier(.3,.9,.3,1.05); } .cap::after { content: ''; position: absolute; left: 12%; right: 12%; top: 50%; height: 2px; background: #2a2142; }
+  .nm { font: 700 clamp(.9rem, min(1.1vw, 2vh), 1.35rem) var(--font-body, 'DM Sans', sans-serif); text-align: center; line-height: 1.15; color: #fff; } .mn { font: 600 clamp(.8rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); color: #CDB5D2; }
+  .go { position: absolute; right: 1.6rem; bottom: 1.4rem; }
+  .foot { margin: 0; }
+  .per { margin: 0; }
+  .space { container-type: size; position: relative; border-radius: 28px; background: radial-gradient(ellipse at 50% 50%, rgba(246,96,185,.14), transparent 60%), radial-gradient(circle at 20% 20%, rgba(195,155,255,.12), transparent 40%), #0d0818; border: 1px solid rgba(255,255,255,.12); overflow: hidden; min-height: 0; }
+  .space::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,.5) 0 1px, transparent 1.6px) 0 0 / 60px 60px, radial-gradient(circle, rgba(255,255,255,.3) 0 1px, transparent 1.6px) 30px 30px / 90px 90px; opacity: .25; }
+  .links { position: absolute; inset: 0; width: 100%; height: 100%; } .links line { opacity: .6; stroke-dasharray: 2 10; stroke-linecap: round; animation: flow 1.8s linear infinite; }
+  .planet { all: unset; cursor: pointer; position: absolute; width: var(--s); height: var(--s); transform: translate(-50%, -50%); transition: left 1.6s cubic-bezier(.3,.8,.2,1), top 1.6s cubic-bezier(.3,.8,.2,1), width 1.6s cubic-bezier(.3,.8,.2,1), height 1.6s cubic-bezier(.3,.8,.2,1), opacity .8s; }
+  .orb { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 2px var(--c), 0 0 calc(var(--s) * .35) color-mix(in oklab, var(--c) 60%, transparent); transition: transform .3s; } .planet:hover .orb { transform: scale(1.1); } .planet:focus-visible .orb { outline: 3px solid #FFC79A; outline-offset: 4px; }
+  .planet.t2 { opacity: .78; } .planet.t2:hover { opacity: 1; z-index: 3; }
+  .planet.sel { z-index: 2; } .planet.sel .orb { animation: pulse 3.4s ease-in-out infinite; box-shadow: 0 0 0 3px #fff, 0 0 60px var(--c), 0 0 130px color-mix(in oklab, var(--c) 55%, transparent); }
+  .pl { position: absolute; top: calc(100% + .35rem); left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: .1rem; padding: .2rem .65rem .25rem; border-radius: 12px; background: rgba(13,8,24,.72); backdrop-filter: blur(4px); white-space: nowrap; }
+  .pn { font: 700 clamp(1rem, 1.5cqmin + .3rem, 1.5rem) var(--font-body, 'DM Sans', sans-serif); color: #fff; } .planet.sel .pn { font-size: clamp(1.4rem, 2.8cqmin + .4rem, 2.6rem); font-family: var(--font-family, 'Syne', sans-serif); } .planet.t2 .pn { font-size: clamp(.9rem, 1.2cqmin + .3rem, 1.2rem); font-weight: 600; }
+  .ps { font: 600 clamp(.85rem, 1.1cqmin + .3rem, 1.2rem) var(--font-body, 'DM Sans', sans-serif); color: #F3D9EE; }
+  .next { display: grid; gap: .55rem; justify-items: start; } .nx { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .7rem; padding: .4rem 1.1rem .4rem .4rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.05); transition: background .2s, transform .2s; } .nx:hover { background: rgba(255,255,255,.12); transform: translateY(-2px); } .nx:focus-visible { outline: 2px solid #FFC79A; } .nx b { font: 700 clamp(1rem, 1.1vw, 1.3rem) var(--font-body, 'DM Sans', sans-serif); } .nx small { color: #FF945A; font: 700 1rem var(--font-body, 'DM Sans', sans-serif); }
+  .read { display: grid; gap: .45rem; background: #0d0818; } .read > b { font: 800 clamp(1.4rem, min(2vw, 3.4vh), 2.4rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.03em; }
+  .read .big { font: 700 clamp(1.5rem, min(2.4vw, 4vh), 3rem)/1 var(--font-family, 'Syne', sans-serif); color: #E6D0E4; } .read em { font-style: normal; font-weight: 800; color: #F660B9; } .read .sm { font: 500 clamp(.95rem, 1.1vw, 1.3rem) var(--font-body, 'DM Sans', sans-serif); color: #C9B4D3; }
+  .newl { list-style: none; margin: .3rem 0 0; padding: 0; display: grid; gap: .55rem; } .newl li { display: grid; grid-template-columns: auto 1fr auto; gap: .8rem; align-items: center; } .newl b { font: 700 clamp(1rem, 1.15vw, 1.35rem) var(--font-body, 'DM Sans', sans-serif); } .newl small { font: 600 .95rem var(--font-body, 'DM Sans', sans-serif); color: #F660B9; }
+  .how :global(.pk) { color: #F660B9; } .how :global(.vi) { color: #C39BFF; }
+  .matrix { display: grid; grid-template-rows: 1fr auto auto; gap: .8rem; min-height: 0; padding: clamp(1rem, 1.8vw, 2rem); border-radius: 24px; background: #0d0818; border: 1px solid rgba(255,255,255,.1); }
+  .cols { display: flex; gap: clamp(1px, .2vw, 4px); min-height: 14rem; } .col { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; display: flex; flex-direction: column-reverse; gap: 2px; padding: 0 .5px; } .col.yr { margin-left: clamp(2px, .5vw, 8px); }
+  .col i { flex: 1; border-radius: 2px; background: #C39BFF; opacity: .5; transition: opacity .5s, transform .5s; transition-delay: var(--d); } .col i.new { background: #F660B9; opacity: 1; box-shadow: 0 0 6px rgba(246,96,185,.6); }
+  .col:hover i, .col.cur i { opacity: 1; } .col.cur { outline: 2px solid #fff; outline-offset: 2px; border-radius: 3px; }
+  .ys { display: flex; justify-content: space-between; font: 700 clamp(.85rem, 1vw, 1.15rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .12em; color: #CDB5D2; }
+  @keyframes spin { to { transform: rotate(360deg); } } @keyframes flow { to { stroke-dashoffset: -24; } } @keyframes pulse { 50% { transform: scale(1.05); } }
+  @media (max-width: 1000px) { .deckrow { grid-template-columns: 1fr; } .strips { grid-template-columns: repeat(4, 1fr); } .space { min-height: 30rem; } .vch { min-height: 0; } }
+  @media (prefers-reduced-motion: reduce) { .grooves.spin, .links line, .planet.sel .orb { animation: none; } .planet, .cap, .wheel { transition: none; } }
 </style>

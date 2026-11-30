@@ -1,5 +1,5 @@
 <script>
-  // World 01 · Einstieg — das Portal saugt den Besucher weiter nach innen.
+  // World 02 · Einstieg — das Portal saugt den Besucher weiter nach innen.
   // Gepinnte Scroll-Sequenz (scrub, vorwärts wie rückwärts):
   //   1) Das warme Licht vom Portal-Ende liegt oben am Rand (identischer Verlauf = keine Kante).
   //   2) Bunte Partikel strömen spiralförmig zur Mitte (wie im Tunnel), ein Kern leuchtet auf.
@@ -120,7 +120,7 @@
 
     <div class="copy">
       <div class="eyebrow" bind:this={eyebrow}>
-        <span class="num">01</span><i></i><span>WORLD ONE · ENTRANCE</span>
+        <span class="num">02</span><i></i><span>WORLD TWO · ENTRANCE</span>
       </div>
       <h2 id="rhythm-title" bind:this={title}>The rhythm<br /><em>of my day.</em></h2>
       <p class="lead" bind:this={lead}>What does my listening history reveal about an ordinary day?</p>

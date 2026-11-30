@@ -79,7 +79,7 @@
     gsap.registerPlugin(ScrollTrigger);
     let target = 0, shown = 0;
     apply(0);
-    const st = ScrollTrigger.create({ trigger: host, start: 'top top', end: '+=115%', pin: stage, pinSpacing: true, anticipatePin: 1, refreshPriority: 50, onUpdate: (s) => { target = s.progress; } });
+    const st = ScrollTrigger.create({ trigger: host, start: 'top top', end: '+=115%', pin: stage, pinSpacing: true, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 50, onUpdate: (s) => { target = s.progress; } });
     const tick = () => { shown += (target - shown) * 0.14; if (Math.abs(target - shown) > 0.0004) apply(shown); else if (shown !== target) { shown = target; apply(shown); } };
     gsap.ticker.add(tick);
     return () => { gsap.ticker.remove(tick); st.kill(); };
@@ -101,6 +101,7 @@
     <div class="wrap">
       <div class="chmark"><ChapterMark n={2} title="My guess vs. the data" /></div>
       <p class="chip"><span class="r on" bind:this={chipR}>WHAT I REMEMBER</span><i>vs.</i><span class="d" bind:this={chipD}>WHAT THE DATA KNOWS</span></p>
+      <p class="q"><b>THE QUESTION</b>In which part of the day do I listen to the most music?</p>
       <h3 id="check-title">I would have said <em>{guess.id.toLowerCase()}s.</em></h3>
 
       <div class="leads">
@@ -146,7 +147,7 @@
   .glow { position: absolute; inset: 0; pointer-events: none; }
   .glow.a { background: radial-gradient(ellipse 55% 60% at 78% 78%, rgba(255,148,90,.34), transparent 70%), radial-gradient(ellipse 40% 40% at 10% 10%, rgba(120,70,190,.2), transparent 70%); }
   .glow.b { background: radial-gradient(ellipse 60% 62% at 52% 82%, rgba(246,96,185,.34), transparent 72%), radial-gradient(ellipse 40% 40% at 90% 8%, rgba(255,185,142,.16), transparent 70%); opacity: 0; }
-  .wrap { position: relative; width: 100%; max-width: 1180px; margin: 0 auto; padding: clamp(4.5rem, 9vh, 6rem) clamp(1.2rem, 5vw, 5rem) clamp(1.2rem, 3vh, 2.5rem); }
+  .wrap { position: relative; width: 100%; max-width: min(1700px, 92vw); margin: 0 auto; padding: clamp(4.5rem, 9vh, 6rem) clamp(1.2rem, 5vw, 5rem) clamp(1.2rem, 3vh, 2.5rem); }
 
   .chmark { margin-bottom: clamp(.8rem, 2vh, 1.3rem); }
   .chip { display: inline-flex; align-items: center; gap: .7rem; margin: 0; font: 700 .62rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .16em; }
@@ -155,15 +156,17 @@
   .chip .d { border-style: solid; border-color: transparent; background: rgba(248,238,232,.14); color: #CDB5D2; }
   .chip :global(.d.on) { background: #F8EEE8; color: #100B1E; }
   .chip i { font: italic 400 1.1rem var(--font-editorial, 'Instrument Serif', serif); color: #B79BC4; }
-  h3 { margin: clamp(.8rem, 2vh, 1.4rem) 0 0; font: 650 clamp(2.6rem, min(6.4vw, 11vh), 6rem)/1 var(--font-display, 'Syne', sans-serif); letter-spacing: -.055em; color: #FFF3EE; }
+  .q { margin: clamp(.9rem, 2.2vh, 1.5rem) 0 0; font: italic 400 clamp(1.3rem, min(2vw, 3.4vh), 2.3rem)/1.2 var(--font-editorial, 'Instrument Serif', serif); color: #E8B9D4; }
+  .q b { font: 700 clamp(.7rem, .8vw, .95rem) var(--font-body, 'DM Sans', sans-serif); font-style: normal; letter-spacing: .2em; color: #CDB5D2; padding: .3rem .7rem; border-radius: 999px; border: 1.5px dashed rgba(255,199,154,.5); margin-right: .8rem; vertical-align: .12em; }
+  h3 { margin: clamp(.5rem, 1.2vh, .9rem) 0 0; font: 650 clamp(2.6rem, min(6.4vw, 11vh), 6rem)/1 var(--font-display, 'Syne', sans-serif); letter-spacing: -.055em; color: #FFF3EE; }
   h3 em { font: italic 400 1.08em/1 var(--font-editorial, 'Instrument Serif', serif); letter-spacing: -.02em; background: linear-gradient(90deg, #FFB98E, #F660B9); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .14em; }
   .leads { display: grid; margin-top: clamp(.7rem, 1.8vh, 1.2rem); }
   .lead { grid-area: 1 / 1; margin: 0; max-width: 34ch; font: 400 clamp(1.25rem, min(2.2vw, 3.6vh), 2rem)/1.25 var(--font-editorial, 'Instrument Serif', serif); color: #E6D0E4; will-change: opacity, transform; }
   .lead:last-child { opacity: 0; }
   .lead b { font-weight: 400; font-style: italic; color: #FFB98E; }
 
-  .chart { position: relative; margin-top: clamp(4rem, 9vh, 6.2rem); }
-  .bar { display: flex; gap: .6rem; height: clamp(140px, min(21vw, 26vh), 230px); }
+  .chart { position: relative; margin-top: clamp(3.4rem, 8vh, 6.2rem); }
+  .bar { display: flex; gap: .8rem; height: clamp(140px, min(21vw, 26vh), 360px); }
   .seg { position: relative; min-width: clamp(64px, 9%, 120px); display: flex; flex-direction: column; justify-content: flex-end; gap: .15rem; padding: 1rem 1.1rem; }
   .shape { position: absolute; inset: 0; border-radius: 22px; pointer-events: none; will-change: opacity, filter; }
   .shape.sk { border: 2.5px solid rgba(248,238,232,.78); background: repeating-linear-gradient(135deg, rgba(248,238,232,.16) 0 2px, transparent 2px 10px); }

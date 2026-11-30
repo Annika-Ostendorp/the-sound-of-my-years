@@ -45,7 +45,7 @@
 
 <section bind:this={root} id="rhythm" class="world" aria-labelledby="rhythm-title">
   <header class="world-header reveal">
-    <p class="world-kicker">WORLD 01 <span>/</span> LISTENING PATTERNS</p>
+    <p class="world-kicker">WORLD 02 <span>/</span> LISTENING PATTERNS</p>
     <h2 id="rhythm-title">The rhythm<br /><em>of my day.</em></h2>
     <p class="world-subhead">An ordinary clock tells the time.<br />Mine tells me when I listened.</p>
   </header>

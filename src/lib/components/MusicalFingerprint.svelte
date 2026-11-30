@@ -130,7 +130,7 @@
 <section id="musical-fingerprint" class="fingerprint-world" bind:this={root} aria-labelledby="fingerprint-title">
   <div class="fingerprint-atmosphere" aria-hidden="true"></div>
   <div class="fingerprint-heading">
-    <div class="fingerprint-index"><span>WORLD 01</span><span class="index-rule"></span><span>DISCOVERY 02 / MY MUSICAL FINGERPRINT</span></div>
+    <div class="fingerprint-index"><span>WORLD 02</span><span class="index-rule"></span><span>DISCOVERY 02 / MY MUSICAL FINGERPRINT</span></div>
     <h3 id="fingerprint-title">Every day leaves <em>a signature.</em></h3>
     <p>The listening clock opens into a different view of the same 24 hours. Which weekdays sound alike — and which don’t?</p>
   </div>

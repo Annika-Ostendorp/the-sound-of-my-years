@@ -107,7 +107,13 @@ def build_gravity(A):
             out[D(a)] = {"sessions": v["sessions"], "near": [[D(b), sh, sc, lf] for b, sh, sc, lf in v["near"][:5]]}
         neighbours[p] = out
     nxt = {D(a): [[D(b), c] for b, c in lst[:4]] for a, lst in A["next"].items() if a in A["art_year"][cur] or a in A["neighbours"]["all"]}
-    dc = [row for row in A["discovery"] if row["month"] >= "2019-01"]
+    dc = []
+    for row in A["discovery"]:
+        if row["month"] < "2019-01":
+            continue
+        row = dict(row)
+        row["newTop"] = [[D(a), mins] for a, mins in row.pop("_newTop", [])]   # die vier neuen Künstler mit den meisten Minuten im Entdeckungsmonat
+        dc.append(row)
     data = {
         "schemaVersion": 1,
         "provenance": provenance(A, "Minutes of recorded playback per artist (music-only). Same-session co-listening, not artistic similarity.",
@@ -565,7 +571,11 @@ def build_images(world_files):
     dirs = {}
     for d in world_files.values():
         dirs.update(d.get("directory", {}))
-    return {i: cache[n] for i, n in sorted(dirs.items()) if cache.get(n)}, [n for n in dirs.values() if not cache.get(n)]
+    # Bereits vorhandene Bilder (z. B. von fetch_world_images.py) bleiben erhalten.
+    prev_path = os.path.join(os.path.dirname(cache_path), "..", "src", "lib", "data", "worlds", "artist_images.json")
+    prev = json.load(open(prev_path, encoding="utf-8")) if os.path.exists(prev_path) else {}
+    merged = {i: (cache.get(n) or prev.get(i)) for i, n in sorted(dirs.items()) if cache.get(n) or prev.get(i)}
+    return merged, [n for i, n in dirs.items() if i not in merged]
 
 
 def main():

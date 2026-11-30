@@ -32,6 +32,7 @@
   let destroyed = false;
   let unsubscribeMotion;
   let intensity = 0;
+  let endY = 0;                 // y-Ende der Route (SVG-Koordinaten)
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const STEP = 440;
@@ -91,11 +92,17 @@
 
   function paint() {
     if (!clipRect || !lookup) return;
-    const front = reduced ? height : clamp(window.scrollY + window.innerHeight * 0.62 - hostTopAbs, 0, height);
+    const vh = window.innerHeight;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+    const raw = window.scrollY + vh * 0.62 - hostTopAbs;
+    // Auf der letzten Bildschirmhöhe wird der Punkt sanft ans Ende der Linie geführt: am Seitenende sitzt er exakt dort.
+    const missing = Math.max(0, endY - (maxScroll + vh * 0.62 - hostTopAbs));
+    const w = clamp((window.scrollY - (maxScroll - vh)) / vh, 0, 1);
+    const front = reduced ? height : clamp(raw + missing * w * w * (3 - 2 * w), 0, height);
     clipRect.setAttribute('height', front.toFixed(1));
     if (headDot && headRing) {
       const x = xAt(front);
-      const show = !reduced && front > 4 && front < height - 4;
+      const show = !reduced && front > 4;
       headDot.setAttribute('cx', x.toFixed(1)); headDot.setAttribute('cy', front.toFixed(1));
       headRing.setAttribute('cx', x.toFixed(1)); headRing.setAttribute('cy', front.toFixed(1));
       headRing.setAttribute('r', (12 + intensity * 22).toFixed(1));
@@ -120,6 +127,7 @@
       })
       .filter(Boolean);
     const route = buildRoute(w, h, nodes);
+    endY = h - 40;
     width = w; height = h;
     pathData = route.d;
     stations = route.points.filter((p) => p.station).map((p) => ({ id: p.station.id, x: p.x, y: p.y }));

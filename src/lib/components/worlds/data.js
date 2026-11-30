@@ -8,12 +8,15 @@ import sessions from '../../data/worlds/sessions.json';
 import reveal from '../../data/worlds/reveal.json';
 import extras from '../../data/worlds/rhythm_extras.json';
 import images from '../../data/worlds/artist_images.json';
+import trackCovers from '../../data/worlds/track_covers.json';
 import { writable } from 'svelte/store';
 
 export { gravity, eras, returning, raye, sessions, reveal, extras };
 export const directory = { ...gravity.directory, ...eras.directory, ...returning.directory, ...raye.directory, ...sessions.directory, ...extras.directory };
 export const nameOf = (id) => directory[id] ?? id;
 export const imgOf = (id) => images[id] ?? null;
+/** Albumcover eines Songs (falls vorhanden), sonst das Künstlerbild. */
+export const coverOf = (artistId, title) => trackCovers[`${artistId}|${title}`] ?? images[artistId] ?? null;
 export const fmt = (n) => Math.round(n).toLocaleString('en-US');
 export const pct = (x, d = 1) => (x * 100).toFixed(d) + '%';
 const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
