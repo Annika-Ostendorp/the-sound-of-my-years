@@ -6,6 +6,12 @@
   import PillNavbar from './lib/components/PillNavbar.svelte';
   import TimelinePath from './lib/components/TimelinePath.svelte';
   import ZMemoryStack from './lib/components/activetheory/ZMemoryStack.svelte';
+  import GravityWorld from './lib/components/worlds/GravityWorld.svelte';
+  import ErasWorld from './lib/components/worlds/ErasWorld.svelte';
+  import ReturningWorld from './lib/components/worlds/ReturningWorld.svelte';
+  import RayeWorld from './lib/components/worlds/RayeWorld.svelte';
+  import RabbitHoleWorld from './lib/components/worlds/RabbitHoleWorld.svelte';
+  import ExpectationWorld from './lib/components/worlds/ExpectationWorld.svelte';
 </script>
 
 <svelte:head>
@@ -21,6 +27,12 @@
 <main id="data-journey" class="data-journey">
   <TimelinePath />
   <RhythmWorld />
+  <GravityWorld />
+  <ErasWorld />
+  <ReturningWorld />
+  <RayeWorld />
+  <RabbitHoleWorld />
+  <ExpectationWorld />
   <ZMemoryStack />
   <!-- weitere Welten folgen später, jeweils mit ihrem festen ID-Anchor -->
   <AboutProject />
