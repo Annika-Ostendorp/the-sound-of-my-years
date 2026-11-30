@@ -1,6 +1,6 @@
 <script>
   // Kapitel-Marke für World 01: gleiche Sprache wie der Einstieg, aber als Outline, damit Welt (gefüllt) und Kapitel (Kontur) klar unterscheidbar sind.
-  let { n = 1, total = 3, title = '', center = false } = $props();
+  let { n = 1, total = 4, title = '', center = false } = $props();
 </script>
 
 <div class="mark" class:center>
