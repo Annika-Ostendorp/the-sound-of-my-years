@@ -1,0 +1,461 @@
+{
+ "version": 1,
+ "description": "Music-only rulebook for The Sound of My Years. Applied to Spotify Extended Streaming History audio rows. Rebuilt from the SPOKEN_WORD_EXCLUDED sheet of Personal_Data_Overview_PHASE01 (08 Nov 2026).",
+ "validity": {
+  "requires": [
+   "master_metadata_track_name",
+   "master_metadata_album_artist_name",
+   "ms_played > 0",
+   "ts"
+  ]
+ },
+ "listenThresholdMs": 30000,
+ "sessionGapMinutes": 30,
+ "excludedArtists": [
+  {
+   "name": "Die drei !!!",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "Hanni und Nanni",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "Was Ist Was",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "Erin Hunter",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "CAVALLUNA",
+   "reason": "user-defined non-music artist/recording"
+  },
+  {
+   "name": "Bibi und Tina",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "Pettersson und Findus",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "Fünf Freunde",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "Mona Kasten",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "Ponyhof Mühlental",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "Johannes Lehniger",
+   "reason": "user-defined non-music artist/recording"
+  },
+  {
+   "name": "Der König der Löwen",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Barbie",
+   "reason": "user-defined non-music artist/recording"
+  },
+  {
+   "name": "Langenscheidt-Redaktion",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "Die Eiskönigin",
+   "reason": "user-defined non-music artist/recording"
+  },
+  {
+   "name": "Nele Neuhaus",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "Findet Nemo",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Elena – Ein Leben für Pferde",
+   "reason": "user-defined non-music artist/recording"
+  },
+  {
+   "name": "Winx Club",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Mulan",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Toy Story",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Aladdin",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Dumbo",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Dimiter Inkiow",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Susi und Strolch",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Raya und der letzte Drache",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Coco Hörspiel",
+   "reason": "spoken-word keyword in artist"
+  },
+  {
+   "name": "Wish",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Vaiana",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Leo Lausemaus",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "Die Schöne und das Biest",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Mary Poppins",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Tarzan",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Cruella",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Strange World",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Der Nussknacker und die vier Reiche",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Encanto",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Elliot, der Drache",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Peter Pan",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Pinocchio",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Der Glöckner von Notre Dame",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Coco",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Hercules",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Zoomania",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Pocahontas",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Benjamin Blümchen",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "Rapunzel",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Dornröschen",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Thomas & seine Freunde",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Tinker Bell",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Arielle die Meerjungfrau Hörspiel",
+   "reason": "spoken-word keyword in artist"
+  },
+  {
+   "name": "Woodwalkers",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Alles steht Kopf Hörspiel",
+   "reason": "spoken-word keyword in artist"
+  },
+  {
+   "name": "Valerie Nilon",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Pippi Langstrumpf",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Madagascar",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Alice im Wunderland",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Bibi Blocksberg",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "Peppa Pig Hörspiele",
+   "reason": "spoken-word keyword in artist"
+  },
+  {
+   "name": "Ralph reichts",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Die drei ??? Kids",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "Otfried Preußler",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Alvin und die Chipmunks",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Incredibles",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Meine Freundin Conni",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Kinder Hörspiel",
+   "reason": "spoken-word keyword in artist"
+  },
+  {
+   "name": "Pirates of the Caribbean",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Feuerwehrmann Sam",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Hüter des Lichts",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Was Ist Was Junior",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "Die Haferhorde",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Sandrine Jopaire",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Robin Hood - Schlitzohr von Sherwood",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Mia and Me",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Shrek",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Michel",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Ratatouille Hörspiel",
+   "reason": "spoken-word keyword in artist"
+  },
+  {
+   "name": "TKKG Junior",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "Mako - Einfach Meerjungfrau",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Der Boandlkramer und die ewige Liebe",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Die Hörspielfabrik",
+   "reason": "spoken-word keyword in artist"
+  },
+  {
+   "name": "Das Grüffelokind",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Bolt",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Reclam Hörbücher",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "TKKG",
+   "reason": "manually listed spoken-word artist"
+  },
+  {
+   "name": "Miraculous",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Oben",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Ich - Einfach unverbesserlich",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "SOUL",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Torsten Sträter",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Bärenbrüder",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Hannah Montana",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Aristocats",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Hörspielkammer des Schreckens",
+   "reason": "spoken-word keyword in artist"
+  },
+  {
+   "name": "TanzAlarmKids",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Wendy",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "High School Musical",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Merida - Legende der Highlands",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Ratatouille",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Eine Weihnachtsgeschichte",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Tomer Esheb",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Pets",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Nadja Karasjew",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Bambi",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Der Grolltroll",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Michael \"Bully\" Herbig",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Onward",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Guardians of the Galaxy",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "FABELY",
+   "reason": "spoken-word keyword in album"
+  },
+  {
+   "name": "Die Schöne und das Biest Hörspiel",
+   "reason": "spoken-word keyword in artist"
+  },
+  {
+   "name": "Fabian Buch",
+   "reason": "spoken-word keyword in album"
+  }
+ ],
+ "note": "Exact artist-label match, case-insensitive. Exclusions are per artist label; the earlier workbook may have kept soundtrack-album rows of some labels (about 0.05 % difference)."
+}
