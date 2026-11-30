@@ -54,6 +54,12 @@
               "minLength": 1
             },
             "minItems": 1
+          },
+          "metrics": {
+            "type": "object"
+          },
+          "testability": {
+            "type": "string"
           }
         },
         "required": [

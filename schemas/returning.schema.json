@@ -54,6 +54,18 @@
           "mediaId": {
             "type": "string",
             "pattern": "^[a-z0-9][a-z0-9_-]{1,80}$"
+          },
+          "listens": {
+            "type": "integer"
+          },
+          "returnDays90": {
+            "type": "integer"
+          },
+          "aftermath": {
+            "type": "object"
+          },
+          "life": {
+            "type": "array"
           }
         },
         "required": [
@@ -93,6 +105,37 @@
         ]
       },
       "minItems": 0
+    },
+    "returnsFound": {
+      "type": "integer",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "strongReturns": {
+      "type": "integer",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "strongDefinition": {
+      "type": "string",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "firstSpark": {
+      "type": "object",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "invisibleFavourites": {
+      "type": "array",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "invisibleDefinition": {
+      "type": "string",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "directory": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "artistId -> display name for every artist id used in this file"
     }
   },
   "required": [

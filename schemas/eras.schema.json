@@ -117,6 +117,15 @@
           "method": {
             "type": "string",
             "minLength": 1
+          },
+          "withoutTop": {
+            "type": "number"
+          },
+          "sharedArtistId": {
+            "type": "string"
+          },
+          "sharedArtists": {
+            "type": "integer"
           }
         },
         "required": [
@@ -127,6 +136,29 @@
         ]
       },
       "minItems": 0
+    },
+    "dejaVuMethod": {
+      "type": "string",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "dejaVuDays": {
+      "type": "object",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "eligibleDays": {
+      "type": "integer",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "eras": {
+      "type": "array",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "directory": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "artistId -> display name for every artist id used in this file"
     }
   },
   "required": [

@@ -145,6 +145,27 @@
               "pattern": "^[a-z0-9][a-z0-9_-]{1,80}$"
             },
             "minItems": 1
+          },
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "startHour": {
+            "type": "integer"
+          },
+          "tracks": {
+            "type": "array"
+          },
+          "steps": {
+            "type": "array"
+          },
+          "truncated": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -157,6 +178,37 @@
         ]
       },
       "minItems": 0
+    },
+    "sessionCount": {
+      "type": "integer",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "patterns": {
+      "type": "object",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "starters": {
+      "type": "object",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "stayRate": {
+      "type": "number",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "medianMinutes": {
+      "type": "number",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "longestMinutes": {
+      "type": "number",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "directory": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "artistId -> display name for every artist id used in this file"
     }
   },
   "required": [

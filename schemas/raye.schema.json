@@ -60,6 +60,53 @@
         "sharePercent",
         "denominator"
       ]
+    },
+    "monthlyShare": {
+      "type": "array",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "yearly": {
+      "type": "array",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "topTracks": {
+      "type": "array",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "firstObserved": {
+      "type": "object",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "weeks": {
+      "type": "array",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "concert": {
+      "type": "object",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "matchedPeriod": {
+      "type": "object",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "neighboursAll": {
+      "type": "array",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "neighboursCurrent": {
+      "type": "array",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "featureCandidates": {
+      "type": "array",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "directory": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "artistId -> display name for every artist id used in this file"
     }
   },
   "required": [
