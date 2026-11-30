@@ -320,6 +320,66 @@ def build_returning(A):
     return data
 
 
+RAYE_ALBUMS = [
+    # key, Anzeigename, Albumname beginnt mit (casefold), Veröffentlichung (öffentlich belegt), Notiz
+    ("blues", "My 21st Century Blues", "my 21st century blues", "2023-02-03", "Debut album"),
+    ("symphony", "My 21st Century Symphony", "my 21st century symphony", "2023-10-16", "Live album, recorded 26 Sep 2023 at the Royal Albert Hall"),
+    ("hope", "This Music May Contain Hope", "this music may contain hope", "2026-03-27", "Second album"),
+]
+
+
+def build_raye_albums(events):
+    """Minuten (Listens >= 30 s) von RAYE je Album-Gruppe und Monat. Alles außerhalb der drei Alben = 'other'."""
+    keys = {k: (n, rel, note) for k, n, _, rel, note in RAYE_ALBUMS}
+    month = {k: defaultdict(float) for k in list(keys) + ["other"]}
+    first = {}
+    total = defaultdict(float)
+    for e in events:
+        if e["artist"] != FOCUS or e["ms"] < T.LISTEN_MS:
+            continue
+        al = (e["album"] or "").casefold()
+        k = next((k for k, _, pre, _, _ in RAYE_ALBUMS if al.startswith(pre)), "other")
+        m = e["end"].strftime("%Y-%m")
+        month[k][m] += e["ms"] / 60000
+        total[k] += e["ms"] / 60000
+        if k not in first or e["end"] < first[k]:
+            first[k] = e["end"]
+    seen = sorted({m for d in month.values() for m in d})
+    months, (y, mo) = [], (int(seen[0][:4]), int(seen[0][5:]))
+    while f"{y}-{mo:02d}" <= seen[-1]:  # lückenlose Monatsachse
+        months.append(f"{y}-{mo:02d}"); y, mo = (y + 1, 1) if mo == 12 else (y, mo + 1)
+    out = []
+    for k in list(keys) + ["other"]:
+        n, rel, note = keys.get(k, ("Everything else", None, "Singles, EPs, features and older releases"))
+        out.append({"key": k, "name": n, "release": rel, "note": note, "totalMinutes": T.r1(total[k]),
+                    "firstListen": first[k].strftime("%Y-%m-%d") if k in first else None,
+                    "monthly": {m: T.r1(month[k].get(m, 0)) for m in months}})
+    return out
+
+
+# Persönliche Live-Momente (vom Nutzer genannt). Berlin: Datum aus den Foto-Metadaten (24.01.2026, 22:35). Superbloom: laut Quellen Tag 1 (30.08.2025), bitte bestätigen.
+RAYE_MOMENTS = [
+    {"key": "superbloom", "date": "2025-08-30", "label": "Superbloom, Munich", "dateNote": "Day 1 of the festival per public listings; confirm with your own ticket."},
+    {"key": "berlin", "date": "2026-01-24", "label": "Berlin concert", "dateNote": "From the photo metadata (24 Jan 2026, evening)."},
+]
+
+
+def build_raye_moments(events, span=14):
+    """Tagesminuten (Listens >= 30 s) von RAYE im Fenster +-span Tage um jeden Live-Moment."""
+    day = defaultdict(float)
+    for e in events:
+        if e["artist"] == FOCUS and e["ms"] >= T.LISTEN_MS:
+            day[e["end"].strftime("%Y-%m-%d")] += e["ms"] / 60000
+    out = []
+    for m in RAYE_MOMENTS:
+        d0 = date.fromisoformat(m["date"])
+        days = [{"offset": k, "date": (d0 + timedelta(days=k)).isoformat(), "minutes": T.r1(day.get((d0 + timedelta(days=k)).isoformat(), 0))} for k in range(-span, span + 1)]
+        before = sum(x["minutes"] for x in days if x["offset"] < 0)
+        after = sum(x["minutes"] for x in days if x["offset"] > 0)
+        out.append({**m, "days": days, "beforeMinutes": T.r1(before), "afterMinutes": T.r1(after), "onTheDay": next(x["minutes"] for x in days if x["offset"] == 0)})
+    return out
+
+
 def build_raye(A):
     D = Directory(A["aid"])
     ry, rp = A["raye_month"], A["raye_plays"]
@@ -591,6 +651,9 @@ def main():
     out["eras"] = build_eras(A)
     out["returning"] = build_returning(A)
     out["raye"] = build_raye(A)
+    out["raye"]["albums"] = build_raye_albums(events)
+    out["raye"]["moments"] = build_raye_moments(events)
+    out["raye"]["concert"].update({"date": "2026-01-24", "note": "Date from the photo metadata of my own concert photos. Memory marker, not recorded data."})
     out["sessions"] = build_sessions(A)
     out["reveal"] = build_reveal(A, out["raye"])
     out["rhythm_extras"] = build_rhythm_extras(A)

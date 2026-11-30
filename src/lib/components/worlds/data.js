@@ -17,6 +17,8 @@ export const nameOf = (id) => directory[id] ?? id;
 export const imgOf = (id) => images[id] ?? null;
 /** Albumcover eines Songs (falls vorhanden), sonst das Künstlerbild. */
 export const coverOf = (artistId, title) => trackCovers[`${artistId}|${title}`] ?? images[artistId] ?? null;
+/** Nur echtes Albumcover (kein Künstlerbild als Ersatz). */
+export const albumCover = (artistId, title) => trackCovers[`${artistId}|${title}`] ?? null;
 export const fmt = (n) => Math.round(n).toLocaleString('en-US');
 export const pct = (x, d = 1) => (x * 100).toFixed(d) + '%';
 const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
