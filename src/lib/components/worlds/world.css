@@ -1,0 +1,31 @@
+/* Gemeinsame Bausteine der Welten 02–05, RAYE und Finale. Präfix tw- verhindert Kollisionen mit bestehenden Klassen. */
+.tw-sec { --a1: #FF945A; --a2: #F660B9; --a3: #C39BFF; --bg: #100B1E; position: relative; padding: clamp(4rem, 9vw, 8rem) clamp(1.2rem, 5vw, 5rem); background: var(--bg); color: #f5e9f7; overflow: hidden; }
+.tw-sec .tw-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 50% 40% at 82% 55%, color-mix(in oklab, var(--a2) 24%, transparent), transparent 70%), radial-gradient(ellipse 45% 40% at 8% 92%, color-mix(in oklab, var(--a1) 18%, transparent), transparent 70%), radial-gradient(ellipse 40% 30% at 50% 0%, color-mix(in oklab, var(--a3) 22%, transparent), transparent 70%); }
+.tw-wrap { position: relative; max-width: 1180px; margin: 0 auto; }
+.tw-hyp { display: flex; flex-wrap: wrap; align-items: baseline; gap: .8rem; margin: 1.3rem 0 0; }
+.tw-hyp span { font: 700 .6rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; color: #CDB5D2; padding: .3rem .7rem; border-radius: 999px; border: 1.5px dashed rgba(255,199,154,.5); }
+.tw-hyp i { font: italic 400 1.15rem var(--font-editorial, 'Instrument Serif', serif); color: #E8B9D4; }
+.tw-h { margin: 1.2rem 0 0; font: 650 clamp(2.4rem, 6vw, 5.6rem)/1 var(--font-family, 'Syne', sans-serif); letter-spacing: -.055em; color: #FFF3EE; }
+.tw-h em { font: italic 400 1.08em/1 var(--font-editorial, 'Instrument Serif', serif); letter-spacing: -.02em; background: linear-gradient(90deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .14em; }
+.tw-lead { margin: 1.2rem 0 0; max-width: 42ch; font: 400 clamp(1.15rem, 1.9vw, 1.65rem)/1.28 var(--font-editorial, 'Instrument Serif', serif); color: #E6D0E4; }
+.tw-lead b { font-weight: 400; font-style: italic; color: var(--a1); }
+.tw-card { position: relative; border-radius: 22px; padding: 1.1rem 1.2rem; background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.025)); border: 1px solid rgba(255,255,255,.13); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 24px 50px -26px rgba(0,0,0,.8); }
+.tw-over { font: 700 .6rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; color: var(--a1); text-transform: uppercase; }
+.tw-big { font: 700 clamp(1.4rem, 2.6vw, 2.2rem)/1.05 var(--font-family, 'Syne', sans-serif); letter-spacing: -.03em; color: #FFF3EE; }
+.tw-note { font: 400 .8rem/1.45 var(--font-body, 'DM Sans', sans-serif); color: #B8A2C6; max-width: 62ch; }
+.tw-btn { font: 700 .66rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .16em; text-transform: uppercase; color: #FFE0C8; padding: .62rem 1.05rem; border-radius: 999px; border: 1.5px solid rgba(255,185,142,.6); background: rgba(255,255,255,.04); cursor: pointer; transition: background .25s, transform .25s, border-color .25s; }
+.tw-btn:hover { background: rgba(255,185,142,.16); transform: translateY(-2px); }
+.tw-btn[aria-pressed="true"], .tw-btn.on { background: linear-gradient(90deg, var(--a1), var(--a2)); color: #1a0f2c; border-color: transparent; }
+.tw-btn:focus-visible, .tw-pick:focus-visible, .tw-range:focus-visible { outline: 2px solid #FFC79A; outline-offset: 3px; }
+.tw-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.tw-pick { cursor: pointer; font: 600 .78rem var(--font-body, 'DM Sans', sans-serif); color: #f5e9f7; padding: .4rem .8rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.05); transition: all .2s; }
+.tw-pick:hover { border-color: var(--a1); }
+.tw-pick.on { background: color-mix(in oklab, var(--a1) 35%, transparent); border-color: var(--a1); color: #fff; }
+.tw-range { width: 100%; accent-color: var(--a1); }
+.tw-flag { display: inline-block; font: 700 .55rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .18em; padding: .25rem .6rem; border-radius: 999px; border: 1.5px dashed rgba(255,199,154,.55); color: #FFD0A8; text-transform: uppercase; }
+.tw-chapter { margin-top: clamp(4.5rem, 9vw, 7.5rem); }
+.tw-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.tw-svg text { font-family: var(--font-body, 'DM Sans', sans-serif); fill: #E6D0E4; }
+.tw-two { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(1rem, 2.4vw, 2rem); align-items: start; }
+@media (max-width: 900px) { .tw-two { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .tw-btn, .tw-pick { transition: none; } }
