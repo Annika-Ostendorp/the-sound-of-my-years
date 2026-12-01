@@ -2,6 +2,7 @@
   // WORLD 02 · Section 1: Portal-Übergang -> Einführung -> Waveform-Uhr -> Daten vs. Erinnerung.
   // Der Fingerprint-Abschnitt entfällt (er zeigte dieselben 24 Stunden in anderer Form);
   // Wochentagsunterschiede bleiben über die Tag-Auswahl der Uhr sichtbar.
+  import StudioFrame from './world01/StudioFrame.svelte';
   import World01Intro from './world01/World01Intro.svelte';
   import LeitmotifBand from './fatfish/LeitmotifBand.svelte';
   import WaveformClock from './world01/WaveformClock.svelte';
@@ -14,8 +15,10 @@
 <section id="rhythm" class="rhythm-world-root" aria-labelledby="rhythm-title">
   <World01Intro />
   <LeitmotifBand />
-  <WaveformClock />
-  <MemoryCheck />
+  <StudioFrame>
+    <WaveformClock />
+    <MemoryCheck />
+  </StudioFrame>
   <Fingerprints />
   <SeasonsAmp />
   <SkipsMeter />

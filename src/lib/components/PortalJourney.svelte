@@ -7,7 +7,7 @@
     particleVertexShader, particleFragmentShader
   } from '../portal/shaders.js';
   import { PORTAL_TIMING, PORTAL_IDLE, MEMORY_CUES, SIDE_FLIGHT, cueOpacity, rangeProgress, sideCardState } from '../portal/portalTimeline.js';
-  import { cards as portalCards, waveBars } from '../portal/portalContent.js';
+  import { cards as portalCards, habitArt } from '../portal/portalContent.js';
   import CardBody from './portal/CardBody.svelte';
   import QuoteArt from './portal/QuoteArt.svelte';
   import rhythmPreview from '../data/rhythm_2026_preview.json';
@@ -88,8 +88,8 @@
 
         const loader = new THREE.TextureLoader();
         [texture1, texture2] = await Promise.all([
-          loader.loadAsync('/portal/capsule.jpg'),
-          loader.loadAsync('/portal/tunnel.jpg')
+          loader.loadAsync(`${import.meta.env.BASE_URL}portal/capsule.jpg`),
+          loader.loadAsync(`${import.meta.env.BASE_URL}portal/tunnel.jpg`)
         ]);
         if (disposed) { texture1.dispose(); texture2.dispose(); return; }
         for (const t of [texture1, texture2]) {
@@ -396,8 +396,9 @@
   <p class="memory-thought">{thought.title}<br /><em>{thought.emphasis}</em></p>
   <div class="qc-foot" aria-hidden="true">
  <svg class="mc-wave" viewBox="0 0 112 28" preserveAspectRatio="none">
-      {#each waveBars(i * 7 + 5) as h, k (k)}
-        <rect x={k * 4} y={14 - h * 13} width="2.2" height={h * 26} rx="1.1" />
+      {#each habitArt.bars as v, k (k)}
+        {@const h = 0.12 + 0.88 * v}
+        <rect x={k * 4.65} y={14 - h * 13} width="2.8" height={h * 26} rx="1.2" />
       {/each}
     </svg>
     <span class="qc-cue">KEEP SCROLLING <b>↓</b></span>
@@ -413,7 +414,7 @@
   <div class="portal-stage">
     <div bind:this={portalVisual} class="portal-visual">
       {#if fallback}
-        <img class="static-portal" src="/portal/capsule.jpg" alt="Iridescent violet, pink and gold liquid-glass portal" />
+        <img class="static-portal" src={`${import.meta.env.BASE_URL}portal/capsule.jpg`} alt="Iridescent violet, pink and gold liquid-glass portal" />
       {:else}
         <canvas bind:this={canvas} class="portal-canvas" aria-hidden="true"></canvas>
       {/if}
@@ -428,7 +429,7 @@
       <!-- Schwebende Erinnerungskarten auf der Z-Achse (Depth-of-Field, siehe cardState). -->
       <div class="cards-layer" aria-hidden="true">
         {#each cardData as card, i (i)}
-          <article bind:this={cardEls[i]} class="mem-card" style:visibility="hidden" style:opacity="0">
+          <article bind:this={cardEls[i]} class="mem-card {card.format}" style:visibility="hidden" style:opacity="0">
             {@render cardBody(card, i)}
           </article>
         {/each}
@@ -477,7 +478,7 @@
       </ol>
       <ul class="static-cards" aria-label="Memory moments from 2018 to 2026">
         {#each cardData as card, i (i)}
-          <li class="mem-card static-card">{@render cardBody(card, i)}</li>
+          <li class="mem-card static-card {card.format}">{@render cardBody(card, i)}</li>
         {/each}
       </ul>
     </div>
@@ -630,25 +631,9 @@
   /* ---- Liquid-Glass-Erinnerungskarten ------------------------------------------ */
   .cards-layer { position:absolute; inset:0; z-index:3; pointer-events:none;
     perspective:900px; perspective-origin:50% 46%; }
-  .mem-card { --focus:0; position:absolute; left:50%; top:50%; width:18.5rem; padding:1.05rem 1.15rem 1.1rem;
-    border-radius:1.6rem; color:#fff0fa; overflow:hidden; isolation:isolate;
-    background:
-      linear-gradient(145deg, rgba(255,255,255,calc(.14 + var(--focus)*.08)), rgba(255,255,255,.035) 55%, rgba(246,96,185,.07)),
-      rgba(24,13,46,.78);
-    border:1px solid rgba(255,238,248,calc(.28 + var(--focus)*.3));
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,calc(.28 + var(--focus)*.3)),
-      inset 0 -18px 40px rgba(246,96,185,calc(.05 + var(--focus)*.12)),
-      0 30px 70px rgba(4,1,12,.5),
-      0 0 calc(18px + var(--focus)*60px) rgba(255,148,90,calc(var(--focus)*.32));
+  .mem-card { --focus:0; position:absolute; left:50%; top:50%; width:18.5rem; padding:0; border-radius:0; color:#fff0fa; overflow:visible; background:none; border:0; box-shadow:none;
     will-change:transform,opacity,filter; backface-visibility:hidden; }
-  /* Irisierender Schimmer, der im Fokus aufleuchtet */
-  .mem-card::before { content:''; position:absolute; z-index:-1; inset:-40%;
-    background:conic-gradient(from 210deg at 30% 20%, rgba(255,148,90,.0), rgba(246,96,185,.30), rgba(156,137,220,.26), rgba(255,148,90,.0) 60%);
-    opacity:calc(.15 + var(--focus)*.7); mix-blend-mode:screen; filter:blur(18px); }
-  /* Spekularer Lichtstreifen */
-  .mem-card::after { content:''; position:absolute; z-index:-1; inset:0; border-radius:inherit;
-    background:linear-gradient(115deg, transparent 28%, rgba(255,255,255,calc(.05 + var(--focus)*.16)) 42%, transparent 56%); }
+  .mem-card.polaroid { width:15rem; } .mem-card.cassette { width:19rem; } .mem-card.sleeve { width:17rem; } .mem-card.ticket { width:19.5rem; }
   .mc-top { display:flex; justify-content:space-between; align-items:baseline; }
   .mc-year { font-family:var(--font-family,'Syne',sans-serif); font-weight:800; font-size:2.35rem; line-height:1; letter-spacing:-.04em;
     background:linear-gradient(100deg,#ffd0a8,#F660B9); -webkit-background-clip:text; background-clip:text; color:transparent; }
@@ -664,11 +649,11 @@
   /* ---- Statische Übersicht (Reduced Motion / ohne WebGL) ------------------------ */
   .still { height:auto; }
   .still .portal-stage { position:relative; height:100svh; }
-  .static-overview { position:relative; background:#100B1E; padding:clamp(3rem,8vw,7rem) 6vw; display:grid; gap:clamp(2.5rem,6vw,5rem); }
+  .static-overview { overflow-x:clip; position:relative; background:#100B1E; padding:clamp(3rem,8vw,7rem) 6vw; display:grid; gap:clamp(2.5rem,6vw,5rem); }
   .static-quotes { list-style:none; margin:0; padding:0; display:grid; gap:1.6rem; max-width:48rem; }
   .static-quote { --lock:.6; position:relative; left:auto; right:auto; top:auto; width:auto; transform:none; filter:none; opacity:1; pointer-events:auto; }
   .static-quote .qc-cue, .static-quote .qc-progress { display:none; }
-  .static-cards { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(15rem,1fr)); gap:1.2rem; }
+  .static-cards { list-style:none; margin:0; padding:.8rem .6rem; overflow-x:clip; display:grid; grid-template-columns:repeat(auto-fill,minmax(15rem,1fr)); gap:1.2rem; }
   .static-card { --focus:.6; position:relative; left:auto; top:auto; width:auto !important; filter:none; transform:none; }
 
   .skip { position:absolute; z-index:8; bottom:4rem; right:6vw; font-size:.62rem; letter-spacing:.18em; text-decoration:none; color:#f7e8f5; opacity:.88; text-shadow:0 2px 12px #05020a; }

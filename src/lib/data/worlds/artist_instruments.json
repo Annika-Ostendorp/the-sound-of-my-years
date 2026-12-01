@@ -1,0 +1,739 @@
+{
+ "_meta": {
+  "note": "Editorial assignment: each artist is shown as the instrument that fits their main genre. Spotify provides no genre field in my export, so genres come from web lookups (source \"web\": Wikipedia/Apple Music/Shazam) or general knowledge (\"knowledge\", not yet checked); \"unknown\" = no genre found, shown with a microphone. Edit freely.",
+  "sources": {
+   "web": "looked up on the web",
+   "knowledge": "general knowledge, please check",
+   "unknown": "no genre found, default instrument"
+  }
+ },
+ "instruments": {
+  "synth": "Synthesizer",
+  "drummachine": "Drum machine",
+  "rhodes": "Electric piano",
+  "guitar": "Guitar",
+  "bass": "Bass",
+  "sampler": "Turntable & sampler",
+  "mic": "Microphone",
+  "piano": "Piano",
+  "laptop": "Laptop & pads"
+ },
+ "default": "mic",
+ "artists": {
+  "raye": {
+   "genre": "pop, R&B, soul",
+   "instrument": "rhodes",
+   "source": "knowledge"
+  },
+  "absolutely": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "michael-jackson": {
+   "genre": "pop, funk, disco",
+   "instrument": "bass",
+   "source": "knowledge"
+  },
+  "agnes": {
+   "genre": "R&B, electropop, dance-pop, disco",
+   "instrument": "synth",
+   "source": "web"
+  },
+  "taylor-swift": {
+   "genre": "pop, country",
+   "instrument": "guitar",
+   "source": "knowledge"
+  },
+  "dagny": {
+   "genre": "pop, synth-pop, dance-pop",
+   "instrument": "synth",
+   "source": "web"
+  },
+  "amma": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "bts": {
+   "genre": "K-pop, hip-hop",
+   "instrument": "drummachine",
+   "source": "knowledge"
+  },
+  "amber-mark": {
+   "genre": "R&B, soul",
+   "instrument": "rhodes",
+   "source": "knowledge"
+  },
+  "dua-lipa": {
+   "genre": "dance-pop, disco",
+   "instrument": "bass",
+   "source": "knowledge"
+  },
+  "dove-cameron": {
+   "genre": "pop",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "ariana-grande": {
+   "genre": "pop, R&B",
+   "instrument": "rhodes",
+   "source": "knowledge"
+  },
+  "faouzia": {
+   "genre": "pop, ballad",
+   "instrument": "piano",
+   "source": "knowledge"
+  },
+  "lisa-2": {
+   "genre": "K-pop",
+   "instrument": "drummachine",
+   "source": "knowledge"
+  },
+  "nina-chuba": {
+   "genre": "hip-hop, pop (German)",
+   "instrument": "sampler",
+   "source": "knowledge"
+  },
+  "blackpink": {
+   "genre": "K-pop",
+   "instrument": "drummachine",
+   "source": "knowledge"
+  },
+  "tate-mcrae": {
+   "genre": "pop",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "emotional-oranges": {
+   "genre": "R&B, soul, alt R&B",
+   "instrument": "rhodes",
+   "source": "web"
+  },
+  "abba": {
+   "genre": "pop, disco",
+   "instrument": "piano",
+   "source": "knowledge"
+  },
+  "bebe-rexha": {
+   "genre": "pop",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "tame-impala": {
+   "genre": "psychedelic rock, synth-pop",
+   "instrument": "guitar",
+   "source": "knowledge"
+  },
+  "felicia-lu": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "marina": {
+   "genre": "art pop, electropop",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "jennie": {
+   "genre": "K-pop",
+   "instrument": "drummachine",
+   "source": "knowledge"
+  },
+  "ive": {
+   "genre": "K-pop",
+   "instrument": "drummachine",
+   "source": "knowledge"
+  },
+  "lady-gaga": {
+   "genre": "pop, dance-pop",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "perrie": {
+   "genre": "pop",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "ros": {
+   "genre": "K-pop, pop",
+   "instrument": "drummachine",
+   "source": "knowledge"
+  },
+  "stromae": {
+   "genre": "electro-pop, house (French)",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "tony-anderson": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "ad-la": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "christian-kuria": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "david-guetta": {
+   "genre": "EDM, house",
+   "instrument": "drummachine",
+   "source": "knowledge"
+  },
+  "iniko": {
+   "genre": "alternative soul, R&B, pop",
+   "instrument": "rhodes",
+   "source": "web"
+  },
+  "julien-bam": {
+   "genre": "hip-hop, web video (German)",
+   "instrument": "sampler",
+   "source": "web"
+  },
+  "madonna": {
+   "genre": "pop, dance",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "barrie": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "myles-smith": {
+   "genre": "pop, soul",
+   "instrument": "piano",
+   "source": "knowledge"
+  },
+  "ed-sheeran": {
+   "genre": "folk-pop",
+   "instrument": "guitar",
+   "source": "knowledge"
+  },
+  "florrie": {
+   "genre": "synth-pop",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "post-malone": {
+   "genre": "hip-hop, pop",
+   "instrument": "sampler",
+   "source": "knowledge"
+  },
+  "tove-lo": {
+   "genre": "electropop",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "aaron-hibell": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "olivia-dean": {
+   "genre": "soul, jazz-pop",
+   "instrument": "rhodes",
+   "source": "knowledge"
+  },
+  "meghan-trainor": {
+   "genre": "pop, doo-wop",
+   "instrument": "bass",
+   "source": "knowledge"
+  },
+  "paul-frege": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "raury": {
+   "genre": "alternative, folk, hip-hop",
+   "instrument": "guitar",
+   "source": "web"
+  },
+  "fatoni": {
+   "genre": "hip-hop, rap (German)",
+   "instrument": "sampler",
+   "source": "web"
+  },
+  "vancouver-sleep-clinic": {
+   "genre": "ambient electronic, alternative",
+   "instrument": "laptop",
+   "source": "web"
+  },
+  "labrinth": {
+   "genre": "pop, soul, electronic",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "brainy": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "loreen": {
+   "genre": "electropop, dance",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "usher": {
+   "genre": "R&B",
+   "instrument": "rhodes",
+   "source": "knowledge"
+  },
+  "klangkarussell": {
+   "genre": "deep house, melodic house",
+   "instrument": "drummachine",
+   "source": "web"
+  },
+  "say-now": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "laura": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "sub-urban": {
+   "genre": "dark pop, alternative",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "yebba": {
+   "genre": "soul, R&B, alternative",
+   "instrument": "rhodes",
+   "source": "web"
+  },
+  "goldy": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "maggie-rogers": {
+   "genre": "indie folk-pop",
+   "instrument": "guitar",
+   "source": "knowledge"
+  },
+  "ashe": {
+   "genre": "pop, singer-songwriter",
+   "instrument": "piano",
+   "source": "knowledge"
+  },
+  "true-damage": {
+   "genre": "hip-hop, pop (virtual group)",
+   "instrument": "sampler",
+   "source": "knowledge"
+  },
+  "litany": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "odesza": {
+   "genre": "electronic, chillwave",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "active-child": {
+   "genre": "synth-pop, art pop",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "alok": {
+   "genre": "Brazilian bass, EDM",
+   "instrument": "drummachine",
+   "source": "knowledge"
+  },
+  "apache-207": {
+   "genre": "German hip-hop",
+   "instrument": "sampler",
+   "source": "knowledge"
+  },
+  "arcane": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "astrid-s": {
+   "genre": "pop",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "aurora": {
+   "genre": "art pop, electro-folk",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "ava-max": {
+   "genre": "pop, dance-pop",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "beyonc": {
+   "genre": "R&B, pop",
+   "instrument": "rhodes",
+   "source": "knowledge"
+  },
+  "billie-eilish": {
+   "genre": "alt pop, electropop",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "calvin-harris": {
+   "genre": "EDM, house",
+   "instrument": "drummachine",
+   "source": "knowledge"
+  },
+  "camila-cabello": {
+   "genre": "pop, Latin pop",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "cassoe": {
+   "genre": "dance, house",
+   "instrument": "drummachine",
+   "source": "knowledge"
+  },
+  "gracie-abrams": {
+   "genre": "indie pop, singer-songwriter",
+   "instrument": "guitar",
+   "source": "knowledge"
+  },
+  "gwen-stefani": {
+   "genre": "pop, ska, new wave",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "jorja-smith": {
+   "genre": "R&B, soul",
+   "instrument": "rhodes",
+   "source": "knowledge"
+  },
+  "jungle": {
+   "genre": "funk, soul, electronic",
+   "instrument": "bass",
+   "source": "knowledge"
+  },
+  "k-da": {
+   "genre": "K-pop, virtual group",
+   "instrument": "drummachine",
+   "source": "knowledge"
+  },
+  "katseye": {
+   "genre": "pop, K-pop style",
+   "instrument": "drummachine",
+   "source": "knowledge"
+  },
+  "kendrick-lamar": {
+   "genre": "hip-hop",
+   "instrument": "sampler",
+   "source": "knowledge"
+  },
+  "le-sserafim": {
+   "genre": "K-pop",
+   "instrument": "drummachine",
+   "source": "knowledge"
+  },
+  "madison-beer": {
+   "genre": "pop, R&B",
+   "instrument": "rhodes",
+   "source": "knowledge"
+  },
+  "mark-ronson": {
+   "genre": "pop, funk, soul production",
+   "instrument": "bass",
+   "source": "knowledge"
+  },
+  "martin-phipps": {
+   "genre": "film score",
+   "instrument": "piano",
+   "source": "knowledge"
+  },
+  "massive-attack": {
+   "genre": "trip-hop",
+   "instrument": "laptop",
+   "source": "knowledge"
+  },
+  "miley-cyrus": {
+   "genre": "pop, pop-rock",
+   "instrument": "guitar",
+   "source": "knowledge"
+  },
+  "nf": {
+   "genre": "hip-hop",
+   "instrument": "sampler",
+   "source": "knowledge"
+  },
+  "niall-horan": {
+   "genre": "pop, folk-pop",
+   "instrument": "guitar",
+   "source": "knowledge"
+  },
+  "one-direction": {
+   "genre": "pop",
+   "instrument": "guitar",
+   "source": "knowledge"
+  },
+  "paloma-faith": {
+   "genre": "soul, pop",
+   "instrument": "rhodes",
+   "source": "knowledge"
+  },
+  "paramore": {
+   "genre": "pop-punk, rock",
+   "instrument": "guitar",
+   "source": "knowledge"
+  },
+  "r3hab": {
+   "genre": "EDM, house",
+   "instrument": "drummachine",
+   "source": "knowledge"
+  },
+  "sabrina-carpenter": {
+   "genre": "pop",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "samra": {
+   "genre": "German hip-hop",
+   "instrument": "sampler",
+   "source": "knowledge"
+  },
+  "selena-gomez": {
+   "genre": "pop",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "sofia-carson": {
+   "genre": "pop",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "stephen-sanchez": {
+   "genre": "retro pop, soul",
+   "instrument": "guitar",
+   "source": "knowledge"
+  },
+  "the-jacksons": {
+   "genre": "pop, funk, soul",
+   "instrument": "bass",
+   "source": "knowledge"
+  },
+  "the-temper-trap": {
+   "genre": "indie rock",
+   "instrument": "guitar",
+   "source": "knowledge"
+  },
+  "troye-sivan": {
+   "genre": "pop, synth-pop",
+   "instrument": "synth",
+   "source": "knowledge"
+  },
+  "willy-william": {
+   "genre": "dance, house",
+   "instrument": "drummachine",
+   "source": "knowledge"
+  },
+  "allday-project": {
+   "genre": "K-pop",
+   "instrument": "drummachine",
+   "source": "knowledge"
+  },
+  "charli-d-amelio": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "damiano-david": {
+   "genre": "rock, pop",
+   "instrument": "guitar",
+   "source": "knowledge"
+  },
+  "china-anne-mcclain": {
+   "genre": "pop, R&B",
+   "instrument": "rhodes",
+   "source": "knowledge"
+  },
+  "the-score": {
+   "genre": "alt rock, electro-pop",
+   "instrument": "guitar",
+   "source": "knowledge"
+  },
+  "01099": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "agst": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "aiyo": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "c-line": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "chandler-leighton": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "cloudy-june": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "dajana": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "daniel-kadawatha": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "elif": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "eveline": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "fayan": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "flyana-boss": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "freya-skye": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "grott": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "ingrid-witt": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "isabel-larosa": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "jerro": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "kash-doll": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "kaynah": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "lina": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "michael-shynes": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "naits": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "naomi-scott": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "neoni": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "new-chemistry": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "ote": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "pa-sports": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "regard": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "roya": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "sarah-jeffery": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "sofia-lafuente": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "team-salut": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "unlike-pluto": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  },
+  "zerb": {
+   "genre": null,
+   "instrument": "mic",
+   "source": "unknown"
+  }
+ }
+}

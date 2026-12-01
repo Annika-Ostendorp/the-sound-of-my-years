@@ -334,6 +334,7 @@ def build_raye_albums(events):
     month = {k: defaultdict(float) for k in list(keys) + ["other"]}
     first = {}
     total = defaultdict(float)
+    toptr = defaultdict(lambda: defaultdict(float))
     for e in events:
         if e["artist"] != FOCUS or e["ms"] < T.LISTEN_MS:
             continue
@@ -342,6 +343,7 @@ def build_raye_albums(events):
         m = e["end"].strftime("%Y-%m")
         month[k][m] += e["ms"] / 60000
         total[k] += e["ms"] / 60000
+        toptr[k][e["title"]] += e["ms"] / 60000
         if k not in first or e["end"] < first[k]:
             first[k] = e["end"]
     seen = sorted({m for d in month.values() for m in d})
@@ -353,6 +355,7 @@ def build_raye_albums(events):
         n, rel, note = keys.get(k, ("Everything else", None, "Singles, EPs, features and older releases"))
         out.append({"key": k, "name": n, "release": rel, "note": note, "totalMinutes": T.r1(total[k]),
                     "firstListen": first[k].strftime("%Y-%m-%d") if k in first else None,
+                    "coverTrack": max(toptr[k], key=toptr[k].get) if toptr[k] else None,
                     "monthly": {m: T.r1(month[k].get(m, 0)) for m in months}})
     return out
 
@@ -537,6 +540,24 @@ def build_sessions(A):
     pick("night", "After midnight", "A session that began late at night.", lambda s: s["start"].hour in (22, 23, 0, 1, 2) and s["start"].year >= cur - 1 and 12 <= len(s["listens"]) <= 90, lambda s: len(s["listens"]))
     pick("morning", "The morning ritual", "A session that started before nine.", lambda s: 5 <= s["start"].hour <= 8 and s["start"].year >= cur - 1 and len(s["listens"]) <= 45, lambda s: len(s["listens"]))
     pick("recent", "The most recent long session", "The latest session with 15+ songs.", lambda s: len(s["listens"]) >= 15 and len(s["listens"]) <= 70, lambda s: s["start"])
+    # Verteilungen je Gewohnheit (für das klickbare Sendepult in Welt 07)
+    by = {}
+    for k in patterns:
+        sub = [s for s in S if pattern[id(s)] == k]
+        sp = [(s["end"] - s["start"]).total_seconds() / 60 for s in sub]
+        na = Counter(min(len(s["artists"]), 10) for s in sub)
+        hs = [0] * 24
+        sa, stt = Counter(), Counter()
+        for s in sub:
+            hs[s["start"].hour] += 1
+            e0 = s["listens"][0]
+            sa[e0["artist"]] += 1
+            stt[(e0["title"], e0["artist"])] += 1
+        by[k] = {"durationBins": [sum(1 for x in sp if a <= x < b) for a, b in zip(edges[:-1], edges[1:])],
+                 "artistCountBins": [na[j] for j in range(1, 11)], "hourlySessionStarts": hs,
+                 "startersArtists": [[D(a), c] for a, c in sa.most_common(5)],
+                 "startersTracks": [[t, D(a), c] for (t, a), c in stt.most_common(3)],
+                 "medianMinutes": round(float(np.median(sp)), 1) if sp else None}
     data = {
         "schemaVersion": 1,
         "provenance": provenance(A, "Sessions group recorded plays whose pause to the previous play is at most 30 minutes; start = ts - ms_played.",
@@ -550,6 +571,7 @@ def build_sessions(A):
         "pathways": chosen,
         "sessionCount": n,
         "patterns": patterns,
+        "byPattern": by,
         "starters": {"artists": [[D(a), c] for a, c in st_a.most_common(8)], "tracks": [[t, D(a), c] for (t, a), c in st_t.most_common(8)]},
         "stayRate": round(stay / (stay + switch), 3) if stay + switch else None,
         "medianMinutes": round(float(np.median(spans)), 1),

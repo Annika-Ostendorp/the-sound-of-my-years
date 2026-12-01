@@ -21,6 +21,10 @@
   // Auswahl-Schiene & Daten-Walze (landet nicht zufällig, sondern auf dem nächsten Eintrag einer Rangliste)
   let rail, cursor = $state(0), running = $state(false), tm, why = $state(reel[0]?.reason ?? '');
   const scrollTo = (i) => { const el = rail?.children[i]; if (el) rail.scrollTo({ left: el.offsetLeft - rail.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' }); };
+  const code = (i) => String.fromCharCode(65 + Math.floor(i / 3)) + (i % 3 + 1);
+  const gmax = Math.max(...tracks.map((t) => t.gapDays)), gmin = Math.min(...tracks.map((t) => t.gapDays));
+  const dust = $derived(0.12 + 0.88 * ((sel.gapDays - gmin) / Math.max(1, gmax - gmin)));
+  const SP = 30; const spoke = $derived(Math.round((selIdx / Math.max(1, tracks.length - 1)) * (SP - 1)));
   $effect(() => { selIdx; scrollTo(selIdx); });
   function pull() {
     if (running) return; running = true; why = '';
@@ -37,6 +41,7 @@
   const ST = returning.firstSpark.types;
   let kind = $state('immediate');
   const RULE = { immediate: 'Three or more listens in the first week, and the peak within the first two months.', slow: 'A quiet first month, then the peak at least three months after the first listen.', lasting: 'Listened to in four or more different years.', returning: 'A silence of a year or more, then at least three listening days within 90 days.', other: 'None of the other patterns fits clearly.' };
+  const TAG = { immediate: 'NEW ENTRY', slow: 'SLEEPER HIT', lasting: 'EVERGREEN', returning: 'RE-ENTRY', other: 'NO PATTERN' };
   const examples = $derived(ST[kind].examples.slice(0, 3));
   function curve(e) {
     const ms = monthsBetween(e.life[0][0], e.life.at(-1)[0]), d = Object.fromEntries(e.life), mx = Math.max(...e.life.map((l) => l[1]));
@@ -48,7 +53,7 @@
 
   // ---------- Invisible favourites ---------------------------------------------------------------------------------
   const inv = returning.invisibleFavourites;
-  const lmax = Math.max(...inv.map((s) => s.listens));
+  const lmax = Math.max(...inv.map((s) => s.listens)), lmin = Math.min(...inv.map((s) => s.listens));
   let sh = $state(0);
 </script>
 
@@ -72,34 +77,54 @@
         </div>
         <ol class="how" use:cinematicReveal>
           <li><span><b>{fmt(returning.returnsFound)} songs</b> went quiet for 365+ days. These {tracks.length} came back loudest.</span></li>
-          <li><span><b>Pick a record</b> from the rail, or press <b>Let the data pick</b>.</span></li>
+          <li><span><b>Pick a selection strip</b> on the jukebox, or press <b>Let the data pick</b>. Dusty records were silent longest.</span></li>
           <li><span>The bars at the bottom are <b>minutes per month</b>: first encounter, the gap, the return.</span></li>
         </ol>
       </div>
-      <div class="juke" use:cinematicReveal={{ y: 50 }}>
-        <div class="top"><span class="neon">NOW PLAYING</span><span class="np"><b>{sel.track.title}</b> · {nameOf(sel.track.artistId)}</span><button class="coin" onclick={pull} disabled={running}>{running ? 'searching…' : '● Let the data pick'}</button></div>
-        <div class="rail" bind:this={rail} role="listbox" aria-label="Returning songs">
-          {#each tracks as t (t.track.id)}
-            <button class="rc" class:on={t.track.id === selId} role="option" aria-selected={t.track.id === selId} onclick={() => pick(t.track.id)} aria-label="{t.track.title}, {nameOf(t.track.artistId)}">
-              <span class="vin"><Cover src={coverOf(t.track.artistId, t.track.title)} label={nameOf(t.track.artistId)} round size="46%" /></span>
-              <span class="rt">{t.track.title}</span>
-            </button>
-          {/each}
-        </div>
-        {#if why}<p class="why">★ {why}</p>{:else}<p class="why">&nbsp;</p>{/if}
-        <div class="stage">
-          <div class="plat"><div class="disc" class:spin={true} style="--c:{out.c}"><span class="lab"><Cover src={coverOf(sel.track.artistId, sel.track.title)} label={nameOf(sel.track.artistId)} round size="100%" /></span></div><i class="tone"></i></div>
-          <div class="info">
-            <p class="tw-over" style="color:{out.c}">{out.l}</p>
-            <p class="tw-big">{sel.track.title}</p>
-            <p class="tw-note">{nameOf(sel.track.artistId)}</p>
-            <div class="facts"><div><span>First observed</span><b>{dateLabel(sel.firstPlayed)}</b></div><div><span>Silence</span><b>{fmt(sel.gapDays)} days</b><small>{(sel.gapDays / 365).toFixed(1)} years</small></div><div><span>Came back</span><b>{dateLabel(sel.returnDate)}</b></div></div>
-            <p class="story">{story}</p>
+      <div class="jb" use:cinematicReveal={{ y: 50 }}>
+        <div class="cab5">
+          <div class="crown" aria-hidden="true"><span>BACK AGAIN</span></div>
+          <div class="win">
+            <div class="mech">
+              <svg class="fan" viewBox="0 0 900 400" preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0cf7a" /><stop offset="1" stop-color="#a8791f" /></linearGradient></defs>
+                <path d="M40 40 Q40 12 70 12 H830 Q860 12 860 40 V400 H40 Z" fill="#f6f1e4" /><path d="M120 150 H780" stroke="#cfc7b0" stroke-width="2" /><path d="M120 175 H780" stroke="#cfc7b0" stroke-width="2" />
+                <path d="M270 150 Q450 -10 630 150 L690 230 H210 Z" fill="url(#gd)" /><path d="M300 150 Q450 30 600 150" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="6" />
+                {#each Array(SP) as _, i}{@const t = i / (SP - 1)}{@const ang = -74 + t * 148}
+                  <g transform="translate(450 560) rotate({ang}) translate(0 {i === spoke ? -352 : -330})"><ellipse rx="12" ry="130" fill="#0d0d10" stroke="#555560" stroke-width="2" /><ellipse rx="4" ry="116" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.5" />{#if i === spoke}<ellipse rx="12" ry="130" fill="none" stroke="#ffd36b" stroke-width="3.5" />{/if}</g>
+                {/each}
+                {#key selId}<g class="armg"><path d="M820 56 C 800 70 700 120 560 196" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" /><path d="M820 56 C 800 70 700 120 560 196" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="8" stroke-linecap="round" /><rect x="520" y="178" width="58" height="30" rx="8" transform="rotate(-28 549 193)" fill="#e9e4d6" stroke="#9a937f" stroke-width="2" /><circle cx="820" cy="56" r="30" fill="url(#gd)" stroke="#7b5a16" stroke-width="3" /></g>{/key}
+              </svg>
+              <div class="rec" style="--c:{out.c};--dust:{dust}">
+                <div class="disc5 spin"><span class="lab5"><Cover src={coverOf(sel.track.artistId, sel.track.title)} label={nameOf(sel.track.artistId)} round size="100%" /></span></div>
+                <div class="dustl" aria-hidden="true"></div>
+                <svg class="web" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width=".6"><path d="M0 0 L70 70 M0 0 L100 25 M0 0 L25 100 M0 0 L92 60" /><path d="M14 0 Q9 9 0 14 M30 0 Q20 20 0 30 M48 0 Q34 34 0 48 M66 0 Q48 48 0 66" /></g></svg>
+              </div>
+              {#key selId}<div class="beam5" style="--c:{out.c}" aria-hidden="true"></div>{/key}
+              <span class="hifi" aria-hidden="true">back again</span>
+            </div>
+          </div>
+          <div class="sel" bind:this={rail} role="listbox" aria-label="Returning songs">
+            {#each tracks as t, i (t.track.id)}
+              <button class="st" class:on={t.track.id === selId} role="option" aria-selected={t.track.id === selId} onclick={() => pick(t.track.id)} aria-label="{t.track.title}, {nameOf(t.track.artistId)}">
+                <b class="cd">{code(i)}</b><span class="tx"><span>{t.track.title}</span><i>{nameOf(t.track.artistId)}</i></span><em></em>
+              </button>
+            {/each}
           </div>
         </div>
-        <div class="tube" role="img" aria-label="Minutes per month for {sel.track.title}: first encounter, silence, return">
-          <div class="bars">{#each life.ms as m, i}{@const v = life.d[m] ?? 0}<i class:ret={i >= life.ri} class:gap={i > life.li && i < life.ri} style="height:{v ? Math.max(8, (v / life.mx) * 100) : 0}%;--c:{out.c}"></i>{/each}</div>
-          <div class="tl"><span>{monthLabel(sel.life[0][0])}</span><span class="gp">⏩ {fmt(sel.gapDays)} days of silence</span><span>{monthLabel(sel.life.at(-1)[0])}</span></div>
+        <div class="dt">
+          <div class="top"><span class="neon">NOW PLAYING</span><button class="coin" onclick={pull} disabled={running}>{running ? 'searching…' : '● Let the data pick'}</button></div>
+          <p class="tw-over" style="color:{out.c}">{out.l}</p>
+          <p class="tw-big">{sel.track.title}</p>
+          <p class="tw-note">{nameOf(sel.track.artistId)}</p>
+          <div class="facts"><div><span>First observed</span><b>{dateLabel(sel.firstPlayed)}</b></div><div><span>Silence</span><b>{fmt(sel.gapDays)} days</b><small>{(sel.gapDays / 365).toFixed(1)} years</small></div><div><span>Came back</span><b>{dateLabel(sel.returnDate)}</b></div></div>
+          <p class="story">{story}</p>
+          {#if why}<p class="why5">★ {why}</p>{/if}
+          <p class="dnote">The dust on the record shows the silence: the longer the gap, the dustier the record.</p>
+          <div class="tube" role="img" aria-label="Minutes per month for {sel.track.title}: first encounter, silence, return">
+            <div class="bars">{#each life.ms as m, i}{@const v = life.d[m] ?? 0}<i class:ret={i >= life.ri} class:gap={i > life.li && i < life.ri} style="height:{v ? Math.max(8, (v / life.mx) * 100) : 0}%;--c:{out.c}"></i>{/each}</div>
+            <div class="tl"><span>{monthLabel(sel.life[0][0])}</span><span class="gp">⏩ {fmt(sel.gapDays)} days of silence</span><span>{monthLabel(sel.life.at(-1)[0])}</span></div>
+          </div>
         </div>
       </div>
       <p class="tw-note foot">A recorded gap is not proof that a song was forgotten. First observed is not first ever heard.</p>
@@ -127,15 +152,15 @@
             </button>
           {/each}
         </div>
-        <div class="vch-stage ex">
+        <div class="vch-stage ex sheet"><p class="hd"><b>THE FIRST SPARK CHART</b><span>{KINDS.find((x) => x[0] === kind)[1]}</span><span class="cols">TITLE · PEAK · MONTHS ON CHART</span></p>
           <p class="rule"><b>{KINDS.find((x) => x[0] === kind)[1]} · {pct(ST[kind].share, 0)} of songs.</b> {RULE[kind]}</p>
-          {#each examples as e (kind + e.title)}
+          {#each examples as e, i (kind + e.title)}
             {@const c = curve(e)}
-            <article class="tk tw-card">
+            <article class="tk chart"><span class="rk">{i + 1}</span><span class="tag" data-k={kind}>{TAG[kind]}</span>
               <Cover src={coverOf(e.artistId, e.title)} label={nameOf(e.artistId)} size="clamp(4rem, 7vh, 6.4rem)" />
               <div><p class="tw-big">{e.title}</p><p class="tw-note">{nameOf(e.artistId)} · {e.listens} listens · {fmt(e.minutes)} min</p><p class="tw-note">First listen {monthLabel(e.life[0][0])} · peak {monthLabel(e.peak)}</p></div>
               <div class="cv">
-                <svg viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true"><path d={c.area} fill="url(#cva)" /><path d={c.line} fill="none" stroke="#FFB98E" stroke-width="2" vector-effect="non-scaling-stroke" /><defs><linearGradient id="cva" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F660B9" stop-opacity=".55" /><stop offset="1" stop-color="#F660B9" stop-opacity="0" /></linearGradient></defs></svg>
+                <svg viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true"><path d={c.area} fill="url(#cva)" /><path d={c.line} fill="none" stroke="#1b1030" stroke-width="2.2" vector-effect="non-scaling-stroke" /><defs><linearGradient id="cva" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F660B9" stop-opacity=".55" /><stop offset="1" stop-color="#F660B9" stop-opacity="0" /></linearGradient></defs></svg>
                 <i class="pk" style="left:{(c.px / 300) * 100}%;top:{(c.py / 96) * 100}%"><em>peak</em></i>
                 <span class="ax l">first listen</span><span class="ax r">{c.n} months later</span>
               </div>
@@ -155,7 +180,7 @@
         </div>
         <ol class="how" use:cinematicReveal>
           <li><span>Each sleeve is a song with <b>25+ listens</b> over at least three years that never made a monthly top ten.</span></li>
-          <li><span><b>Hover or click a sleeve</b> to pull it out of the shelf and read its numbers.</span></li>
+          <li><span><b>Hover or click a sleeve</b> to read its numbers. The <b>ring wear</b> on the cover grows with every listen.</span></li>
         </ol>
       </div>
       <div class="vch-split inv-split">
@@ -167,7 +192,7 @@
         <div class="crate vch-stage" use:cinematicReveal={{ y: 40 }}>
           {#each inv as s, i}
             <button class="sl" class:on={sh === i} onclick={() => (sh = i)} onmouseenter={() => (sh = i)} aria-label="{s.title}, {nameOf(s.artistId)}, {s.listens} listens">
-              <Cover src={coverOf(s.artistId, s.title)} label={nameOf(s.artistId)} size="100%" />
+              <span class="sv" style="--w:{(s.listens - lmin) / Math.max(1, lmax - lmin)}"><Cover src={coverOf(s.artistId, s.title)} label={nameOf(s.artistId)} size="100%" /></span>
               <span class="lb"><i style="width:{(s.listens / lmax) * 100}%"></i><b>{s.listens}×</b></span>
             </button>
           {/each}
@@ -179,24 +204,8 @@
 </section>
 
 <style>
-  .juke { position: relative; margin-top: 2.6rem; padding: clamp(1.2rem, 2.4vw, 2.6rem); border-radius: 36px 36px 22px 22px; background: linear-gradient(180deg, rgba(246,96,185,.14), rgba(16,11,30,.9) 30%), #140c22; border: 3px solid var(--a1); box-shadow: 0 0 30px color-mix(in oklab, var(--a1) 55%, transparent), inset 0 0 60px color-mix(in oklab, var(--a2) 22%, transparent), 0 50px 90px -40px #000; display: grid; gap: 1.2rem; }
-  .top { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.6rem; padding: .8rem 1.4rem; border-radius: 14px; background: #0b0713; border: 1px solid color-mix(in oklab, var(--a2) 50%, transparent); }
-  .neon { font: 800 clamp(.8rem, 1vw, 1.2rem) var(--font-family, 'Syne', sans-serif); letter-spacing: .3em; color: #F660B9; text-shadow: 0 0 12px #F660B9, 0 0 28px #F660B9; } .np { flex: 1; min-width: 12rem; font: 500 clamp(1.05rem, 1.5vw, 1.7rem) var(--font-body, 'DM Sans', sans-serif); color: #ffe3d0; } .np b { color: #fff; }
-  .coin { cursor: pointer; font: 700 clamp(.8rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .12em; text-transform: uppercase; color: #1b1030; padding: .8rem 1.4rem; border-radius: 999px; border: 0; background: linear-gradient(180deg, #FFD0A8, #FF945A); box-shadow: 0 5px 0 #8a4a2a, 0 0 24px rgba(255,148,90,.5); transition: transform .12s, box-shadow .12s; } .coin:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #8a4a2a; } .coin:disabled { opacity: .7; } .coin:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  .rail { display: flex; gap: clamp(.6rem, 1.2vw, 1.4rem); overflow-x: auto; padding: 1.4rem .6rem 1rem; scrollbar-width: thin; scrollbar-color: #FF945A #1a1230; border-radius: 16px; background: rgba(0,0,0,.28); }
-  .rc { all: unset; box-sizing: border-box; cursor: pointer; flex: none; width: clamp(7rem, 9vw, 11rem); display: grid; gap: .5rem; justify-items: center; opacity: .6; transition: opacity .3s, transform .3s; } .rc:hover { opacity: 1; } .rc.on { opacity: 1; transform: translateY(-8px) scale(1.06); } .rc:focus-visible .vin { outline: 3px solid #fff; outline-offset: 4px; }
-  .vin { width: 100%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: repeating-radial-gradient(circle, #0b0716 0 3px, #1d1432 3px 4px); box-shadow: 0 10px 18px -8px #000; } .rc.on .vin { box-shadow: 0 0 0 3px #FF945A, 0 0 36px #FF945A; }
-  .rt { font: 600 clamp(.72rem, .85vw, 1rem) var(--font-body, 'DM Sans', sans-serif); text-align: center; line-height: 1.15; color: #f5e9f7; max-height: 2.4em; overflow: hidden; }
-  .why { margin: 0; font: italic 400 clamp(1.1rem, 1.6vw, 1.8rem) var(--font-editorial, 'Instrument Serif', serif); color: #FFB98E; min-height: 1.4em; }
-  .stage { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(1rem, 3vw, 3rem); align-items: center; } @media (max-width: 900px) { .stage { grid-template-columns: 1fr; } }
-  .plat { position: relative; width: min(100%, clamp(16rem, 28vw, 34rem)); aspect-ratio: 1; margin: 0 auto; border-radius: 50%; background: #1d1432; box-shadow: 0 0 0 .6rem #261b40, 0 40px 60px -20px #000; display: grid; place-items: center; }
-  .disc { width: 94%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(from 30deg, rgba(255,255,255,.16), transparent 14%, transparent 50%, rgba(255,255,255,.16) 64%, transparent 78%), repeating-radial-gradient(circle, #05030a 0 3px, #2a1f45 3px 4px), conic-gradient(from 0deg, transparent, color-mix(in oklab, var(--c) 50%, transparent), transparent 40%); box-shadow: 0 0 60px color-mix(in oklab, var(--c) 40%, transparent); } .disc.spin { animation: spin 5s linear infinite; }
-  .lab { display: block; width: 54%; aspect-ratio: 1; box-shadow: 0 0 0 5px color-mix(in oklab, var(--c) 70%, #000); border-radius: 50%; }
-  .tone { position: absolute; right: -4%; top: 4%; width: 9px; height: 50%; background: linear-gradient(#e8dff0, #8c7fae); border-radius: 6px; transform-origin: top; transform: rotate(28deg); box-shadow: 0 6px 10px #0008; }
   .info { display: grid; gap: .7rem; align-content: center; } .facts { display: flex; flex-wrap: wrap; gap: .8rem 2.4rem; margin-top: .4rem; } .facts div { display: grid; gap: .1rem; } .facts span { font: 700 clamp(.7rem, .85vw, 1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .16em; text-transform: uppercase; color: #CDB5D2; } .facts b { font: 800 clamp(1.4rem, 2.2vw, 2.6rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.03em; color: #fff; } .facts small { color: #FFB98E; font: 600 1rem var(--font-body, 'DM Sans', sans-serif); }
   .story { margin: .4rem 0 0; font: 400 clamp(1.1rem, 1.5vw, 1.7rem)/1.3 var(--font-editorial, 'Instrument Serif', serif); color: #f0dde8; max-width: 40ch; }
-  .tube { display: grid; gap: .5rem; padding: 1rem 1.2rem; border-radius: 16px; background: #0b0713; border: 1px solid rgba(255,255,255,.12); } .tube .bars { display: flex; align-items: end; gap: 1px; height: clamp(7rem, 10vw, 12rem); } .tube i { flex: 1; min-width: 2px; border-radius: 2px 2px 0 0; background: #6a4ba8; transition: height .6s; } .tube i.ret { background: var(--c); box-shadow: 0 0 10px var(--c); } .tube i.gap { background: transparent; }
-  .tl { display: flex; justify-content: space-between; font: 700 clamp(.75rem, .9vw, 1.05rem) var(--font-body, 'DM Sans', sans-serif); color: #B8A2C6; } .gp { color: #FFB98E; letter-spacing: .14em; text-transform: uppercase; }
   .btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(clamp(9rem, 12vw, 16rem), 1fr)); gap: 1rem; margin-top: 2rem; }
   .bt { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: grid; gap: .35rem; justify-items: start; padding: 1.3rem 1.2rem 1.5rem; border-radius: 20px; background: linear-gradient(180deg, #2c2148, #1a1230); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 6px 0 #0b0716, 0 16px 24px -10px #000; transition: transform .15s, box-shadow .15s, border-color .3s; } .bt:hover { border-color: #FFB98E; } .bt:active { transform: translateY(5px); box-shadow: 0 1px 0 #0b0716; } .bt:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   .led { position: absolute; right: 1rem; top: 1rem; width: .9rem; aspect-ratio: 1; border-radius: 50%; background: #3a2d5c; } .bt.on .led { background: #FF945A; box-shadow: 0 0 14px #FF945A, 0 0 30px #FF945A; } .bt.on { border-color: #FF945A; background: linear-gradient(180deg, #4a2c3c, #261629); }
@@ -210,10 +219,6 @@
   .pull { display: flex; gap: 1.4rem; align-items: center; padding: clamp(1.1rem, 2vw, 2rem); }
   /* viewport-chapter overrides */
   .info { gap: .35rem; } .info :global(p) { margin: 0; } .facts b { font-size: clamp(1.2rem, 1.8vw, 2.1rem); } .stage { gap: 1.5rem; } .why { min-height: 0; line-height: 1.2; }
-  .juke { margin-top: 0; padding: clamp(.8rem, 1.4vw, 1.6rem); gap: .7rem; flex: 1; }
-  .rail { padding: 1rem .6rem .6rem; } .rc { width: clamp(5.4rem, 6.4vw, 8.4rem); }
-  .plat { width: min(100%, 20.5vh); }
-  .tube .bars { height: clamp(3.5rem, 5.2vh, 7rem); }
   .spark-split { grid-template-columns: minmax(18rem, 28%) minmax(0, 1fr); min-height: 0; }
   .btns { display: grid; gap: .7rem; margin: 0; grid-template-columns: 1fr; align-content: start; }
   .bt { grid-template-columns: auto 1fr; align-items: center; gap: 1rem; padding: .8rem 1.2rem 1.1rem; justify-items: start; } .bt b { font-size: clamp(1.6rem, 2.6vw, 3rem); } .bl { display: grid; } .bt small { display: block; }
@@ -229,7 +234,52 @@
   .sl { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: .45rem; transition: transform .35s cubic-bezier(.3,.8,.2,1), filter .3s; filter: saturate(.75) brightness(.82); transform: perspective(900px) rotateY(-8deg); } .sl :global(.cov) { width: 100%; height: auto; aspect-ratio: 1; }
   .sl:hover, .sl.on { transform: translateY(-.8rem) scale(1.04); filter: none; } .sl.on :global(.cov) { box-shadow: 0 0 0 3px #FF945A, 0 0 36px rgba(255,148,90,.7); } .sl:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
   .lb { position: relative; display: block; height: 1.4rem; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; } .lb i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #F660B9, #FF945A); opacity: .85; } .lb b { position: relative; padding-left: .5rem; font: 700 .85rem/1.4rem var(--font-body, 'DM Sans', sans-serif); color: #fff; }
+
+  /* ---------- Kapitel 2: Chart ---------- */
+  .sheet { background: #F8EEE8; color: #1b1030; border-radius: 12px; padding: 0 clamp(1rem, 1.6vw, 2rem) 1rem; border-top: .9rem solid #d9262c; box-shadow: 0 30px 50px -30px #000; align-content: start; }
+  .sheet .hd { margin: 0; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; align-items: baseline; padding: .7rem 0; border-bottom: 3px solid #1b1030; font: 800 clamp(.8rem, 1vw, 1.15rem) var(--font-family, 'Syne', sans-serif); letter-spacing: .14em; } .sheet .hd span { color: #d9262c; } .sheet .hd .cols { margin-left: auto; color: #6b5a7a; letter-spacing: .1em; font-weight: 700; }
+  .sheet .rule { color: #3a2a4f; } .sheet .rule b { color: #d9262c; }
+  .tk.chart { position: relative; background: transparent; border: 0; border-bottom: 2px solid rgba(27,16,48,.2); border-radius: 0; box-shadow: none; padding: .5rem 0 .5rem clamp(3.4rem, 5vw, 6rem); grid-template-columns: auto minmax(0, .9fr) minmax(0, 1.3fr); } .tk.chart :global(.tw-big) { color: #1b1030; } .tk.chart :global(.tw-note) { color: #5a4a6a; }
+  .rk { position: absolute; left: 0; top: 50%; transform: translateY(-50%); font: 800 clamp(2.4rem, 4.4vw, 5.4rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.06em; color: #1b1030; line-height: 1; }
+  .tag { position: absolute; left: clamp(3.4rem, 5vw, 6rem); top: .35rem; font: 800 clamp(.6rem, .72vw, .85rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .12em; color: #fff; background: #d9262c; border-radius: 3px; padding: .1rem .45rem; z-index: 1; } .tag[data-k='slow'], .tag[data-k='lasting'] { background: #2d8aa3; } .tag[data-k='returning'] { background: #6a4ba8; } .tk.chart .cv svg path:first-child { opacity: .22; }
+  .tk.chart .pk { background: #d9262c; box-shadow: 0 0 0 4px rgba(217,38,44,.25); } .tk.chart .pk em { color: #d9262c; } .tk.chart .ax { color: #6b5a7a; }
+  /* ---------- Kapitel 3: abgenutzte Hüllen ---------- */
+  .sv { position: relative; display: block; padding: 7%; border-radius: 4px; background: linear-gradient(135deg, #f0e4cf, #cdb996 70%, #b8a27e); box-shadow: 0 10px 18px -8px #000, inset 0 0 0 1px rgba(0,0,0,.15); overflow: hidden; }
+  .sv::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 0 63%, rgba(255,255,255,calc(.06 + var(--w) * .55)) 64% 66.5%, rgba(0,0,0,calc(var(--w) * .22)) 67% 69%, transparent 70%), radial-gradient(circle at 92% 6%, rgba(0,0,0,calc(var(--w) * .35)), transparent 14%), repeating-linear-gradient(115deg, transparent 0 9px, rgba(255,255,255,calc(var(--w) * .08)) 9px 10px); mix-blend-mode: normal; }
+  .sv::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: calc(var(--w) * .45); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .9  0 0 0 0 .85  0 0 0 0 .75  0 0 0 1.6 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
   @media (max-width: 1000px) { .spark-split, .inv-split { grid-template-columns: 1fr; } .crate { grid-template-columns: repeat(3, 1fr); } .tk { grid-template-columns: auto 1fr; } .cv { grid-column: 1 / -1; } }
   @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .disc.spin { animation: none; } .rc, .sp2, .tube i { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .disc.spin { animation: none; } .sp2, .tube i, .dustl { transition: none; } .arm5, .beam5 { animation: none; } }
+
+  /* ---------- Kapitel 1: Jukebox (Referenz: Wurlitzer-Mechanik, Marshall-Glaskuppel) ---------- */
+  .jb { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(1.2rem, 2.4vw, 3rem); align-items: center; flex: 1; min-height: 0; }
+  .cab5 { container-type: inline-size; position: relative; border-radius: 50cqw 50cqw 2cqw 2cqw / 17cqw 17cqw 2cqw 2cqw; padding: 1.3cqw 1.3cqw 1.5cqw; background: linear-gradient(135deg, #fdfdfd, #8f9aa0 18%, #f2f5f6 35%, #7b868c 55%, #eef2f3 75%, #8a949a); box-shadow: 0 5cqw 6cqw -3cqw #000, 0 0 30px color-mix(in oklab, var(--a2) 35%, transparent); display: grid; gap: .9cqw; }
+  .crown { position: relative; height: 10.5cqw; margin: 0 4cqw; border-radius: 40cqw 40cqw 0 0 / 9cqw 9cqw 0 0; overflow: hidden; background: repeating-linear-gradient(45deg, rgba(255,255,255,.4) 0 .25cqw, transparent .25cqw 1.5cqw), repeating-linear-gradient(-45deg, rgba(0,0,0,.18) 0 .25cqw, transparent .25cqw 1.5cqw), linear-gradient(180deg, #62c7b8, #3f9d93); box-shadow: inset 0 0 0 .3cqw rgba(0,0,0,.35); display: grid; place-items: end center; }
+  .crown span { margin-bottom: 1.1cqw; font: 800 max(1rem, 2.6cqw) var(--font-family, 'Syne', sans-serif); letter-spacing: .6em; padding-left: .6em; color: #2c1b02; text-shadow: 0 .15cqw 0 rgba(255,255,255,.45); }
+  .win { padding: 1.4cqw; border-radius: 3cqw; background: radial-gradient(circle at 30% 30%, #d8955a 0 .5cqw, #8a4a22 .55cqw 1cqw, transparent 1.1cqw) 0 0 / 2.2cqw 2.2cqw, radial-gradient(circle at 70% 70%, #c07a42 0 .5cqw, #6d3517 .55cqw 1cqw, transparent 1.1cqw) 1.1cqw 1.1cqw / 2.2cqw 2.2cqw, #7a3d1c; box-shadow: inset 0 .6cqw 1.6cqw rgba(0,0,0,.55); }
+  .mech { position: relative; height: 41cqw; border-radius: 2.4cqw; overflow: hidden; background: linear-gradient(180deg, #f4efe2, #d9d2bd 70%, #b5ac95); box-shadow: inset 0 0 0 .3cqw rgba(0,0,0,.25), inset 0 0 4cqw rgba(0,0,0,.25); }
+  .fan { position: absolute; inset: 0; width: 100%; height: 100%; } .armg { transform-box: view-box; transform-origin: 820px 56px; animation: drop .9s cubic-bezier(.3,1.2,.4,1); filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+  .hifi { position: absolute; left: 7cqw; top: 3.6cqw; font: 400 max(1.2rem, 3.4cqw) var(--font-hand, 'Mansalva', cursive); color: #2f8f93; transform: rotate(-4deg); }
+  .rec { position: absolute; left: 50%; top: 54%; width: 31%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; filter: drop-shadow(0 1.2cqw 1.2cqw rgba(0,0,0,.55)); }
+  .disc5 { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(from 30deg, rgba(255,255,255,.2), transparent 14%, transparent 50%, rgba(255,255,255,.2) 64%, transparent 78%), repeating-radial-gradient(circle, #05030a 0 .25cqw, #2a1f45 .25cqw .38cqw); } .disc5.spin { animation: spin 5s linear infinite; }
+  .lab5 { display: block; width: 36%; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 .5cqw color-mix(in oklab, var(--c) 75%, #000); }
+  .dustl { position: absolute; inset: 0; border-radius: 50%; opacity: var(--dust); transition: opacity .8s; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .78  0 0 0 0 .74  0 0 0 0 .66  0 0 0 1.9 -.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); mix-blend-mode: screen; pointer-events: none; }
+  .web { position: absolute; left: -2%; top: -2%; width: 46%; aspect-ratio: 1; opacity: calc(var(--dust) * .75); transition: opacity .8s; pointer-events: none; }
+  .arm5 { position: absolute; right: 10%; top: 6%; width: 28%; height: 36%; transform-origin: 88% 8%; animation: drop .9s cubic-bezier(.3,1.2,.4,1); } .arm5 i { position: absolute; inset: 0; border-radius: 3cqw 8cqw 8cqw 2cqw / 3cqw 8cqw 8cqw 2cqw; border: 1.1cqw solid #fff; border-left-color: transparent; border-bottom-color: transparent; border-top-color: #fff; transform: rotate(18deg); box-shadow: 0 .6cqw .8cqw rgba(0,0,0,.35); }
+  @keyframes drop { from { transform: rotate(-24deg); } to { transform: rotate(0); } }
+  .beam5 { position: absolute; left: 22%; right: 22%; top: 0; bottom: 30%; background: conic-gradient(from 180deg at 50% 0%, transparent 0 164deg, color-mix(in oklab, var(--c) 40%, #fff) 180deg, transparent 196deg 360deg); opacity: .0; mix-blend-mode: soft-light; pointer-events: none; animation: flash 1.4s ease-out; }
+  @keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+  .sel { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); grid-auto-columns: calc((100% - 3 * .6cqw) / 3.6); gap: .6cqw; overflow-x: auto; padding: 1cqw; border-radius: 1.4cqw; background: linear-gradient(180deg, #4fb1c7, #2d8aa3); box-shadow: inset 0 .4cqw 1cqw rgba(0,0,0,.4); scrollbar-width: thin; scrollbar-color: #fff #2d8aa3; }
+  .st { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8cqw; padding: .55cqw .9cqw; border-radius: .5cqw; background: linear-gradient(180deg, #fbf6e4, #e8dfc0); color: #2a1a0e; box-shadow: 0 .25cqw .4cqw rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.15); transition: transform .2s; } .st:hover { transform: translateY(-.2cqw); } .st:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .cd { font: 800 max(.7rem, 1.2cqw) 'Courier New', monospace; color: #fff; background: #2d8aa3; padding: .1cqw .5cqw; border-radius: .3cqw; } .tx { display: grid; line-height: 1.15; min-width: 0; } .tx span { font: 800 max(.72rem, 1.3cqw) var(--font-body, 'DM Sans', sans-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tx i { font: 500 max(.66rem, 1.05cqw) var(--font-body, 'DM Sans', sans-serif); font-style: normal; color: #6b4a3a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st em { width: 1.8cqw; height: .4cqw; background: #d9432b; position: relative; } .st em::after { content: ''; position: absolute; right: -.1cqw; top: 50%; border: .6cqw solid transparent; border-left: .9cqw solid #d9432b; border-right: 0; transform: translateY(-50%); }
+  .st.on { background: linear-gradient(180deg, #fff1b8, #f0c85a); box-shadow: 0 0 0 .3cqw #F660B9, 0 0 2cqw #FF945A; }
+  .dt { display: grid; gap: .55rem; align-content: center; min-width: 0; } .dt :global(p) { margin: 0; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.6rem; padding: .6rem 1.2rem; border-radius: 14px; background: #0b0713; border: 1px solid color-mix(in oklab, var(--a2) 50%, transparent); }
+  .neon { font: 800 clamp(.8rem, 1vw, 1.2rem) var(--font-family, 'Syne', sans-serif); letter-spacing: .3em; color: #F660B9; text-shadow: 0 0 12px #F660B9, 0 0 28px #F660B9; }
+  .coin { cursor: pointer; font: 700 clamp(.8rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .12em; text-transform: uppercase; color: #1b1030; padding: .7rem 1.3rem; border-radius: 999px; border: 0; background: linear-gradient(180deg, #FFD0A8, #FF945A); box-shadow: 0 5px 0 #8a4a2a, 0 0 24px rgba(255,148,90,.5); } .coin:disabled { opacity: .6; cursor: wait; } .coin:active { transform: translateY(4px); box-shadow: 0 1px 0 #8a4a2a; } .coin:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .why5 { font: italic 400 clamp(1.05rem, 1.5vw, 1.7rem) var(--font-editorial, 'Instrument Serif', serif); color: #FFB98E; } .dnote { font: 500 clamp(.8rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); color: #B8A2C6; }
+  .tube { display: grid; gap: .4rem; padding: .8rem 1rem; border-radius: 16px; background: #0b0713; border: 1px solid rgba(255,255,255,.12); } .tube .bars { display: flex; align-items: end; gap: 1px; height: clamp(4rem, 8vh, 8rem); } .tube i { flex: 1; min-width: 2px; border-radius: 2px 2px 0 0; background: #6a4ba8; transition: height .5s; } .tube i.ret { background: var(--c); } .tube i.gap { background: transparent; }
+  .tl { display: flex; justify-content: space-between; font: 700 clamp(.75rem, .9vw, 1.05rem) var(--font-body, 'DM Sans', sans-serif); color: #B8A2C6; } .gp { color: #FFB98E; letter-spacing: .14em; text-transform: uppercase; }
+  @media (max-width: 1000px) { .jb { grid-template-columns: 1fr; } }
 </style>
