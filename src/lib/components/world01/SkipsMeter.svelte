@@ -37,11 +37,11 @@
         <h3 class="vch-h" use:cinematicReveal>How impatient <em>am I?</em></h3>
         <p class="vch-q"><b>THE QUESTION</b>At which hours do I skip the most, and which songs do I skip and still keep coming back to?</p>
       </div>
-      <ol class="how" use:cinematicReveal>
+      <details class="dsc howd"><summary>How to read this</summary><ol class="how">
         <li><span>The <b>needle</b> shows how many plays end before 30 seconds at the chosen hour.</span></li>
         <li><span>Pick an <b>hour</b> below the meter or press Play to sweep through the day.</span></li>
         <li><span>The <b>record sleeves</b> on the right are songs I skip often and still choose again and again.</span></li>
-      </ol>
+      </ol></details>
     </div>
 
     <div class="vch-split skx">
@@ -89,7 +89,7 @@
         </div>
         {/key}
         <div class="nav"><button type="button" class="tw-btn" onclick={() => go(-1)} aria-label="Previous song">←</button><span>{ci + 1} / {songs.length}</span><button type="button" class="tw-btn" onclick={() => go(1)} aria-label="Next song">→</button></div>
-        <p class="cap">{extras.skipParadox.definition}</p>
+        <details class="dsc noted"><summary>Note</summary><p class="cap">{extras.skipParadox.definition}</p></details>
       </div>
     </div>
   </div>

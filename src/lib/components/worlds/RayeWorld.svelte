@@ -9,6 +9,7 @@
 
   // PERSÖNLICH: hier den eigenen Erinnerungstext eintragen. Er wird bewusst als Erinnerung gekennzeichnet, nicht als Messwert.
   const MEMORY = { title: 'A concert in Berlin', when: 'January 2026', text: 'Add your own words here: what the evening was like.' };
+  const B = import.meta.env?.BASE_URL ?? '/'; // GitHub Pages: Projekt liegt unter /<repo>/
   const M = raye.monthly, share = raye.monthlyShare;
   const MOM = raye.moments, momOf = (k) => MOM.find((x) => x.key === k);
   let drawn = $state(false), host;
@@ -37,7 +38,7 @@
   const beforeAvg = (() => { const i = albMonths.indexOf(relM); const xs = albMonths.slice(Math.max(0, i - 12), i); return xs.reduce((a, m) => a + tot(m), 0) / xs.length; })();
   const FOUND = '2024-06';
   const quietMonths = albMonths.indexOf(FOUND) - albMonths.indexOf(ax('blues').release.slice(0, 7));
-  const LOCALCOVER = { blues: '/raye/cover-blues.jpg', symphony: '/raye/cover-symphony.jpg', hope: '/raye/cover-hope.jpg' }; // Cover-Dateien von dir
+  const LOCALCOVER = { blues: B + 'raye/cover-blues.jpg', symphony: B + 'raye/cover-symphony.jpg', hope: B + 'raye/cover-hope.jpg' }; // Cover-Dateien von dir
   const SLEEVES = ['blues', 'symphony', 'hope'].map((k) => { const a = ax(k); return { k, a, cover: LOCALCOVER[k] ?? (a.coverTrack ? albumCover('raye', a.coverTrack) : null) }; });
   let hovC = $state(null), hovS = $state(null);
 
@@ -47,17 +48,17 @@
   const symA = ax('symphony');
   const TAPES = [
     { id: 'superbloom', mom: sbM, osd: 'AUG 30 2025', label: 'SUPERBLOOM 25', items: [
-      { kind: 'video', src: '/raye/superbloom-escapism.mp4', poster: '/raye/superbloom-escapism-poster.jpg', cap: 'Escapism. on the red stage, Superbloom (100 s)' },
-      { src: '/raye/superbloom.jpg', cap: 'Superbloom, Munich: an evening set' }] },
+      { kind: 'video', src: B + 'raye/superbloom-escapism.mp4', poster: B + 'raye/superbloom-escapism-poster.jpg', cap: 'Escapism. on the red stage, Superbloom (100 s)' },
+      { src: B + 'raye/superbloom.jpg', cap: 'Superbloom, Munich: an evening set' }] },
     { id: 'symphony', mom: null, osd: 'LIVE ALBUM', label: 'SYMPHONY', items: [
-      { kind: 'video', src: '/raye/rah-black-mascara.mp4', poster: '/raye/rah-black-mascara-poster.jpg', cap: 'Black Mascara., Royal Albert Hall (100 s)' },
-      { kind: 'video', src: '/raye/rah-oscar-winning-tears.mp4', poster: '/raye/rah-oscar-winning-tears-poster.jpg', cap: 'Oscar Winning Tears., Royal Albert Hall (100 s)' },
-      { kind: 'video', src: '/raye/rah-thrill-is-gone.mp4', poster: '/raye/rah-thrill-is-gone-poster.jpg', cap: 'The Thrill Is Gone, with Requiem., Royal Albert Hall (100 s)' }] },
+      { kind: 'video', src: B + 'raye/rah-black-mascara.mp4', poster: B + 'raye/rah-black-mascara-poster.jpg', cap: 'Black Mascara., Royal Albert Hall (100 s)' },
+      { kind: 'video', src: B + 'raye/rah-oscar-winning-tears.mp4', poster: B + 'raye/rah-oscar-winning-tears-poster.jpg', cap: 'Oscar Winning Tears., Royal Albert Hall (100 s)' },
+      { kind: 'video', src: B + 'raye/rah-thrill-is-gone.mp4', poster: B + 'raye/rah-thrill-is-gone-poster.jpg', cap: 'The Thrill Is Gone, with Requiem., Royal Albert Hall (100 s)' }] },
     { id: 'berlin', mom: beM, osd: 'JAN 24 2026', label: 'BERLIN 26', items: [
-      { kind: 'video', src: '/raye/berlin-concert.mp4', poster: '/raye/berlin-video-poster.jpg', cap: 'The red act, in motion' },
-      { kind: 'video', src: '/raye/tour-nightclub.mp4', poster: '/raye/tour-nightclub-poster.jpg', cap: 'Tour, nightclub section (100 s)' },
-      { src: '/raye/berlin-blue.jpg', cap: 'Blue hour on the big screen' }, { src: '/raye/berlin-red.jpg', cap: 'The red act' }, { src: '/raye/berlin-arches.jpg', cap: 'The arches' },
-      { src: '/raye/berlin-clouds.jpg', cap: 'Clouds over the stage' }, { src: '/raye/berlin-arena.jpg', cap: 'After the show' }] },
+      { kind: 'video', src: B + 'raye/berlin-concert.mp4', poster: B + 'raye/berlin-video-poster.jpg', cap: 'The red act, in motion' },
+      { kind: 'video', src: B + 'raye/tour-nightclub.mp4', poster: B + 'raye/tour-nightclub-poster.jpg', cap: 'Tour, nightclub section (100 s)' },
+      { src: B + 'raye/berlin-blue.jpg', cap: 'Blue hour on the big screen' }, { src: B + 'raye/berlin-red.jpg', cap: 'The red act' }, { src: B + 'raye/berlin-arches.jpg', cap: 'The arches' },
+      { src: B + 'raye/berlin-clouds.jpg', cap: 'Clouds over the stage' }, { src: B + 'raye/berlin-arena.jpg', cap: 'After the show' }] },
   ];
   let tapeId = $state(null), phase = $state('idle'), itemIdx = $state(0), liveHost, timers = [];
   const tape = $derived(TAPES.find((t) => t.id === tapeId));
@@ -100,10 +101,10 @@
           <h3 class="vch-h" use:cinematicReveal>Sixteen dry months. <em>Then it rained RAYE.</em></h3>
           <p class="vch-q"><b>THE QUESTION</b>When did RAYE become my artist, and what did each album change?</p>
         </div>
-        <ol class="how" use:cinematicReveal>
+        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
           <li><span><b>Each drop is one month.</b> The longer it falls, the more minutes of RAYE.</span></li>
           <li><span>Hover a <b>cover</b> for its numbers. <b>Zoom in</b> to see her second album land in 2026.</span></li>
-        </ol>
+        </ol></details>
       </div>
       <div class="rstage" class:drawn use:cinematicReveal={{ y: 40 }}>
         <div class="curt l" aria-hidden="true"></div><div class="curt r" aria-hidden="true"></div>
@@ -148,10 +149,10 @@
           <h3 class="vch-h" use:cinematicReveal>Three tapes, <em>two nights.</em></h3>
           <p class="vch-q"><b>THE QUESTION</b>What does my listening do around the days I actually see her?</p>
         </div>
-        <ol class="how" use:cinematicReveal>
+        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
           <li><span><b>Pick a ticket</b> and the tape goes into the player: my own video and photos.</span></li>
           <li><span>Below the tickets: <b>one bar per day</b>, 14 days before and after. The red bar is the show.</span></li>
-        </ol>
+        </ol></details>
       </div>
       <div class="vhs" use:cinematicReveal={{ y: 40 }}>
         <div class="deck">
@@ -183,16 +184,16 @@
         <div class="side">
           <button class="tkt sb" class:on={tapeId === 'superbloom'} onclick={() => insert('superbloom')} aria-label="Superbloom Festival 2025, 30 August, Olympiapark Munich. Play the tape">
             <span class="main"><i class="c1"></i><i class="st"></i>
-              <span class="lg">{#if LOGO}<img src="/raye/superbloom-logo.png" alt="Superbloom 2025" />{:else}SUPERBLOOM{/if}</span>
+              <span class="lg">{#if LOGO}<img src={B + 'raye/superbloom-logo.png'} alt="Superbloom 2025" />{:else}SUPERBLOOM{/if}</span>
               <span class="ln"><b>WEEKEND TICKET · DAY 1</b>Olympiapark München</span></span>
             <span class="stub"><em>SAT</em><b>30</b><em>AUG 2025</em></span>
           </button>
           <button class="tkt be" class:on={tapeId === 'berlin'} onclick={() => insert('berlin')} aria-label="RAYE in Berlin, Uber Arena, 24 January 2026. Play the tape">
-            <span class="main"><span class="oval"><small>THE OH-SO FABULOUS GAL</small><b>RAYE</b></span><span class="ph" style="--p:url('/raye/berlin-red.jpg')"></span><span class="ln"><b>LIVE IN BERLIN</b>Uber Arena · my own memory</span><i class="s1">★</i><i class="s2">★</i></span>
+            <span class="main"><span class="oval"><small>THE OH-SO FABULOUS GAL</small><b>RAYE</b></span><span class="ph" style="--p:url('{B}raye/berlin-red.jpg')"></span><span class="ln"><b>LIVE IN BERLIN</b>Uber Arena · my own memory</span><i class="s1">★</i><i class="s2">★</i></span>
             <span class="stub"><small>YOU WENT TO SEE</small><b>RAYE</b><em>★★★★★</em><span>SAT 24 JAN 2026</span><u></u></span>
           </button>
           <button class="tkt sy" class:on={tapeId === 'symphony'} onclick={() => insert('symphony')} aria-label="My 21st Century Symphony, live at the Royal Albert Hall. Play the tape">
-            <span class="main"><span class="cv" style="--p:url('/raye/cover-symphony.jpg')"></span><span class="tt"><small>RAYE</small><b>My 21<sup>st</sup> Century Symphony.</b><i>LIVE · ROYAL ALBERT HALL</i></span><span class="so">THE ALBUM I HEARD LIVE ON SCREEN</span></span>
+            <span class="main"><span class="cv" style="--p:url('{B}raye/cover-symphony.jpg')"></span><span class="tt"><small>RAYE</small><b>My 21<sup>st</sup> Century Symphony.</b><i>LIVE · ROYAL ALBERT HALL</i></span><span class="so">THE ALBUM I HEARD LIVE ON SCREEN</span></span>
             <span class="stub"><small>LIVE ALBUM</small><b>♪</b><em>w/ The Heritage Orchestra</em><u></u></span>
           </button>
           {#key tapeId}
@@ -201,10 +202,10 @@
               {#if tape.mom}<p class="tag">THE 29 DAYS AROUND {tape.id === 'berlin' ? 'BERLIN' : 'SUPERBLOOM'}</p>
               <div class="tbars" aria-hidden="true">{#each tape.mom.days as d}<i class:day={d.offset === 0} style="--h:{Math.max(d.minutes ? 3 : 0, (d.minutes / dmax) * 100)}%"></i>{/each}<span class="wt" style="left:{((14 + .5) / 29) * 100}%">I was there</span></div>
               <div class="nums"><div><b>{fmt(tape.mom.beforeMinutes)}</b><span>min in the 14 days before</span></div><div><b>{fmt(tape.mom.onTheDay)}</b><span>min on the day itself</span></div><div><b>{fmt(tape.mom.afterMinutes)}</b><span>min in the 14 days after</span></div></div>
-              <small>{tape.mom.dateNote}</small>{:else}
+              <details class="dsc noted"><summary>Note</summary><small>{tape.mom.dateNote}</small></details>{:else}
               <p class="tag">THE ALBUM I FOUND ON SCREEN</p>
               <div class="nums"><div><b>{dateLabel(symA.firstListen)}</b><span>first time I played it</span></div><div><b>{fmt(symA.totalMinutes)}</b><span>min in total</span></div></div>
-              <small>I was not in the hall. This album is how I first heard how she sounds live. The numbers are my listening; the feeling is mine.</small>{/if}
+              <details class="dsc noted"><summary>Note</summary><small>I was not in the hall. This album is how I first heard how she sounds live. The numbers are my listening; the feeling is mine.</small></details>{/if}
             {:else}<p class="tag">PICK A TICKET</p><p class="tx2">Each ticket is a tape. Put one in the player.</p>{/if}
           </div>
           {/key}
@@ -220,10 +221,10 @@
           <h3 class="vch-h" use:cinematicReveal>January 2026, <em>through the viewfinder.</em></h3>
           <p class="vch-q"><b>THE QUESTION</b>What does the data show around my concert, and what can only I tell?</p>
         </div>
-        <ol class="how" use:cinematicReveal>
+        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
           <li><span>The <b>film strip</b> is the recorded data: December to February, then week by week.</span></li>
           <li><span>The <b>viewfinder</b> is my memory. It is not a measurement.</span></li>
-        </ol>
+        </ol></details>
       </div>
       <div class="cam" use:cinematicReveal={{ y: 40 }}>
         <svg class="camsvg" viewBox="0 0 420 460" role="img" aria-label="An old 8 millimetre film camera">
@@ -255,7 +256,7 @@
             <svg class="wk" viewBox="0 0 {wk.length * 14} 80" preserveAspectRatio="none" role="img" aria-label="Weekly minutes since October 2025">
               {#each wk as w, i}<rect x={i * 14 + 1} width="11" y={74 - (w.minutes / wmax) * 70} height={Math.max(1.5, (w.minutes / wmax) * 70)} rx="2" fill={inJan(w.week) ? '#E9B96A' : '#8a3a4c'} />{/each}
             </svg>
-            <p class="fn">Minutes per month, then per week since October 2025 (January in gold). Recorded data does not equal personal memory, and the memory does not establish causation.</p>
+            <details class="dsc noted"><summary>Note</summary><p class="fn">Minutes per month, then per week since October 2025 (January in gold). Recorded data does not equal personal memory, and the memory does not establish causation.</p></details>
           </div>
         </div>
       </div>
@@ -269,29 +270,29 @@
           <h3 class="vch-h" use:cinematicReveal>The tapes I <em>played most.</em></h3>
           <p class="vch-q"><b>THE QUESTION</b>Which of her songs did I play most, and who plays alongside her?</p>
         </div>
-        <ol class="how" use:cinematicReveal>
+        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
           <li><span>Each <b>tape</b> is one song. The longer the tape, the more minutes I played it.</span></li>
           <li><span>The tapes on the right stand on the shelf <b>next to her</b>: artists from the same session.</span></li>
-        </ol>
+        </ol></details>
       </div>
       <div class="rack" use:cinematicReveal={{ y: 40 }}>
         <div class="tapes">
           <div class="vbtn" role="group" aria-label="Tape type">{#each [['solo', 'Solo tracks'], ['feat', 'Features'], ['first', 'First heard']] as [k, l]}<button class:on={tab === k} aria-pressed={tab === k} onclick={() => (tab = k)}>{l}</button>{/each}</div>
           {#if tab === 'solo'}
             <ol class="vts">{#each raye.topTracks as t, i}<li style="--w:{55 + 45 * (t.minutes / tmax)}%;--i:{i}"><div class="vt"><span class="win"></span><span class="lab"><b>{i + 1} · {t.title}</b><em>{fmt(t.minutes)} min · {t.plays} plays</em></span><span class="strp">VIDEO<br />CASSETTE</span></div></li>{/each}</ol>
-            <p class="fine">{raye.artistCreditPolicy}</p>
+            <details class="dsc noted"><summary>Note</summary><p class="fine">{raye.artistCreditPolicy}</p></details>
           {:else if tab === 'feat'}
-            {#if raye.featureCandidates.length}<ol class="vts">{#each raye.featureCandidates.slice(0, 6) as f, i}<li style="--w:{70}%;--i:{i}"><div class="vt"><span class="win"></span><span class="lab"><b>? · {f.title}</b><em>{f.artist} · {fmt(f.minutes)} min</em></span><span class="strp">UNSURE</span></div></li>{/each}</ol>{:else}<p class="fine">No verified feature matches yet.</p>{/if}
-            <p class="fine">Features need a verified collaboration match. Candidates are not counted anywhere until confirmed.</p>
+            {#if raye.featureCandidates.length}<ol class="vts">{#each raye.featureCandidates.slice(0, 6) as f, i}<li style="--w:{70}%;--i:{i}"><div class="vt"><span class="win"></span><span class="lab"><b>? · {f.title}</b><em>{f.artist} · {fmt(f.minutes)} min</em></span><span class="strp">UNSURE</span></div></li>{/each}</ol>{:else}<details class="dsc noted"><summary>Note</summary><p class="fine">No verified feature matches yet.</p></details>{/if}
+            <details class="dsc noted"><summary>Note</summary><p class="fine">Features need a verified collaboration match. Candidates are not counted anywhere until confirmed.</p></details>
           {:else}
             <ol class="vts"><li style="--w:90%;--i:0"><div class="vt"><span class="win"></span><span class="lab"><b>{raye.firstObserved.title}</b><em>First observed play: {dateLabel(raye.firstObserved.date)}</em></span><span class="strp">FIRST<br />TAPE</span></div></li></ol>
-            <p class="fine">First observed is not first ever heard: the archive may start later than the music did.</p>
+            <details class="dsc noted"><summary>Note</summary><p class="fine">First observed is not first ever heard: the archive may start later than the music did.</p></details>
           {/if}
         </div>
         <div class="shelf">
           <p class="tag">NEXT TO HER ON THE SHELF</p>
           <div class="spines">{#each raye.neighboursAll.slice(0, 5) as [id, sh, , lift], i}<div class="sp" style="--h:{60 + Math.min(40, lift * 5)}%;--i:{i}"><span><b>{nameOf(id)}</b></span><small>{sh} sessions · {lift}×</small></div>{/each}</div>
-          <p class="fine">Height shows how much more often the artist appears in her sessions than by chance.</p>
+          <details class="dsc noted"><summary>Note</summary><p class="fine">Height shows how much more often the artist appears in her sessions than by chance.</p></details>
         </div>
       </div>
     </div>

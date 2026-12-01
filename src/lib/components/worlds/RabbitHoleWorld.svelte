@@ -58,7 +58,7 @@
   const PC = { loop: '#F660B9', wanderer: '#9ad0ff', focus: '#FF945A', steady: '#C39BFF', quick: '#FFD0A8' };
   const binLabel = (b) => (b.maxMinutes >= 1440 ? `${b.minMinutes}+` : `${b.minMinutes}–${b.maxMinutes}`);
   const pats = Object.entries(sessions.patterns).sort((a, b) => b[1].count - a[1].count);
-  let hab = $state(null), hv = $state({ c: -1, i: -1 });
+  let tab = $state(0), hab = $state(null), hv = $state({ c: -1, i: -1 });
   const DS = $derived(hab ? sessions.byPattern[hab] : ALL);
   const nSess = $derived(hab ? sessions.patterns[hab].count : sessions.sessionCount);
   const mx = (a) => Math.max(1, ...a);
@@ -84,11 +84,11 @@
           <h3 class="vch-h" use:cinematicReveal>Every session begins somewhere. <em>Where does it lead?</em></h3>
           <p class="vch-q"><b>THE QUESTION</b>How does one song lead to the next, and when do I get lost?</p>
         </div>
-        <ol class="how" use:cinematicReveal>
+        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
           <li><span>Each <b>station</b> is one real session of mine. <b>Turn the dial</b> or press a station key to tune in.</span></li>
           <li><span>Press <b>Fall in</b> or step with <b>▶▶</b>. The path reveals one song at a time, with how it relates to the song before.</span></li>
           <li><span>A <b>dashed line</b> means an earlier song came back. At the last step the whole session shows up.</span></li>
-        </ol>
+        </ol></details>
       </div>
       <div class="hole" use:cinematicReveal={{ y: 50 }}>
         <div class="radw">
@@ -168,11 +168,11 @@
           <h3 class="vch-h" use:cinematicReveal>{fmt(sessions.sessionCount)} sessions. <em>Five habits.</em></h3>
           <p class="vch-q"><b>THE QUESTION</b>What does a typical session of mine look like?</p>
         </div>
-        <ol class="how" use:cinematicReveal>
+        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
           <li><span><b>Press a knob</b>. The desk goes on air for that habit and all charts below change to it.</span></li>
           <li><span>The <b>LED columns</b> count sessions by length, start hour and number of artists. <b>Hover</b> a column for its number.</span></li>
           <li><span>The median session lasts <b>{sessions.medianMinutes} minutes</b>. In {pct(sessions.stayRate, 0)} of song changes I stay with the same artist.</span></li>
-        </ol>
+        </ol></details>
       </div>
       <div class="desk" use:cinematicReveal={{ y: 40 }}>
         <div class="onair">
@@ -190,17 +190,17 @@
             </button>
           {/each}
         </div>
+        <div class="gtabs" role="tablist" aria-label="Chart"><button role="tab" class:on={tab === 0} aria-selected={tab === 0} onclick={() => (tab = 0)}>How long</button><button role="tab" class:on={tab === 1} aria-selected={tab === 1} onclick={() => (tab = 1)}>When they start</button><button role="tab" class:on={tab === 2} aria-selected={tab === 2} onclick={() => (tab = 2)}>How many artists</button></div>
         <div class="gr">
-          <div class="ch"><p class="tw-over">How long? (minutes)</p><div class="led" role="group" aria-label="Sessions by length">{#each hist as b, i}<div role="presentation" onmouseenter={() => (hv = { c: 0, i })} onmouseleave={() => (hv = { c: -1, i: -1 })}><i style="--h:{(DS.durationBins[i] / dm) * 100}%"></i><span>{binLabel(b)}</span></div>{/each}</div></div>
-          <div class="ch"><p class="tw-over">When do they start? (hour)</p><div class="led h24" role="group" aria-label="Sessions by start hour">{#each DS.hourlySessionStarts as c, h}<div role="presentation" onmouseenter={() => (hv = { c: 1, i: h })} onmouseleave={() => (hv = { c: -1, i: -1 })}><i style="--h:{(c / sm) * 100}%"></i><span>{h % 3 === 0 ? String(h).padStart(2, '0') : ''}</span></div>{/each}</div></div>
-          <div class="ch"><p class="tw-over">How many artists?</p><div class="led" role="group" aria-label="Sessions by number of artists">{#each nart as b, i}<div role="presentation" onmouseenter={() => (hv = { c: 2, i })} onmouseleave={() => (hv = { c: -1, i: -1 })}><i style="--h:{(DS.artistCountBins[i] / am) * 100}%"></i><span>{b.artistCount === 10 ? '10+' : b.artistCount}</span></div>{/each}</div></div>
+          {#if tab === 0}<div class="ch"><p class="tw-over">How long? (minutes)</p><div class="led" role="group" aria-label="Sessions by length">{#each hist as b, i}<div role="presentation" onmouseenter={() => (hv = { c: 0, i })} onmouseleave={() => (hv = { c: -1, i: -1 })}><i style="--h:{(DS.durationBins[i] / dm) * 100}%"></i><span>{binLabel(b)}</span></div>{/each}</div></div>{/if}
+          {#if tab === 1}<div class="ch"><p class="tw-over">When do they start? (hour)</p><div class="led h24" role="group" aria-label="Sessions by start hour">{#each DS.hourlySessionStarts as c, h}<div role="presentation" onmouseenter={() => (hv = { c: 1, i: h })} onmouseleave={() => (hv = { c: -1, i: -1 })}><i style="--h:{(c / sm) * 100}%"></i><span>{h % 3 === 0 ? String(h).padStart(2, '0') : ''}</span></div>{/each}</div></div>{/if}
+          {#if tab === 2}<div class="ch"><p class="tw-over">How many artists?</p><div class="led" role="group" aria-label="Sessions by number of artists">{#each nart as b, i}<div role="presentation" onmouseenter={() => (hv = { c: 2, i })} onmouseleave={() => (hv = { c: -1, i: -1 })}><i style="--h:{(DS.artistCountBins[i] / am) * 100}%"></i><span>{b.artistCount === 10 ? '10+' : b.artistCount}</span></div>{/each}</div></div>{/if}
         </div>
         <p class="ro" aria-live="polite">{readout}</p>
-        <div class="stt">
-          <p class="tw-over">Where {hab ? `“${PL[hab]}” sessions` : 'sessions'} begin</p>
+        <details class="dsc noted stt"><summary>Where sessions begin</summary>
           <div class="starters">{#each DS.startersArtists.slice(0, 5) as [id, c]}<span><Cover src={imgOf(id)} label={nameOf(id)} round size="clamp(2.6rem, 4vh, 4.4rem)" /><b>{nameOf(id)}</b><small>{c} sessions</small></span>{/each}</div>
-          <p class="tw-note">Most frequent opening songs: {DS.startersTracks.map(([t, a, c]) => `${t} (${nameOf(a)}, ${c}×)`).join(' · ')}.</p>
-        </div>
+          <details class="dsc noted"><summary>Note</summary><p class="tw-note">Most frequent opening songs: {DS.startersTracks.map(([t, a, c]) => `${t} (${nameOf(a)}, ${c}×)`).join(' · ')}.</p></details>
+        </details>
       </div>
     </div>
   </div>
@@ -259,7 +259,7 @@
   .tb { display: flex; gap: .5rem; justify-content: flex-end; } .tk2 { cursor: pointer; font: 800 clamp(.95rem, 1.1vw, 1.3rem) var(--font-body, 'DM Sans', sans-serif); color: #e6d0e4; padding: .6rem 1.1rem; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: linear-gradient(180deg, #3b3160, #231a3d); box-shadow: 0 5px 0 #0b0716; transition: transform .1s, box-shadow .1s; } .tk2:active { transform: translateY(4px); box-shadow: 0 1px 0 #0b0716; } .tk2 small { font-size: .7em; letter-spacing: .12em; text-transform: uppercase; } .pl2 { background: linear-gradient(180deg, #F660B9, #b73a86); color: #1b1030; } .tk2:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
   /* ---------- Kapitel 2: Sendepult ---------- */
-  .desk { flex: 1; min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: clamp(.6rem, 1.2vh, 1.1rem); padding: clamp(.9rem, 1.5vw, 1.8rem); border-radius: 22px; background: linear-gradient(180deg, #17122c, #0d0a1c); border: 1px solid rgba(154,208,255,.25); box-shadow: 0 40px 70px -30px #000, inset 0 1px 0 rgba(255,255,255,.12); }
+  .desk { flex: 1; min-height: 0; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; gap: clamp(.6rem, 1.2vh, 1.1rem); padding: clamp(.9rem, 1.5vw, 1.8rem); border-radius: 22px; background: linear-gradient(180deg, #17122c, #0d0a1c); border: 1px solid rgba(154,208,255,.25); box-shadow: 0 40px 70px -30px #000, inset 0 1px 0 rgba(255,255,255,.12); }
   .onair { display: flex; align-items: center; gap: .9rem; padding: .5rem 1rem; border-radius: 12px; background: #06040f; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); flex-wrap: wrap; }
   .lamp { width: 1.1rem; aspect-ratio: 1; border-radius: 50%; background: #3a1018; box-shadow: inset 0 0 0 2px #000; transition: background .3s, box-shadow .3s; } .lamp.on { background: #ff3b52; box-shadow: 0 0 16px 4px #ff3b52, inset 0 0 0 2px #000; }
   .onair b { font: 800 clamp(.85rem, 1vw, 1.2rem) var(--font-family, 'Syne', sans-serif); letter-spacing: .24em; color: #ff6b7d; } .ttl { font: 400 clamp(1.4rem, 2vw, 2.4rem) var(--font-editorial, 'Instrument Serif', serif); font-style: italic; color: #fff; } .onair i { font: 500 clamp(.8rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); font-style: normal; color: #9ad0ff; margin-right: auto; }
@@ -271,7 +271,9 @@
   .don::before { content: ''; position: absolute; inset: 12%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5a5266, #1a1620 62%, #050407); box-shadow: 0 4px 10px #000a, inset 0 1px 0 rgba(255,255,255,.3); }
   .don i { position: absolute; left: 50%; top: 12%; width: 3px; height: 26%; margin-left: -1.5px; background: #fff; border-radius: 2px; transform-origin: 50% 146%; transform: rotate(calc(var(--p) - 135deg)); box-shadow: 0 0 6px var(--c); z-index: 1; transition: transform .5s cubic-bezier(.3,1.4,.4,1); }
   .don b { position: relative; z-index: 2; margin-top: 34%; font: 800 clamp(.7rem, .9vw, 1.05rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.03em; color: #fff; }
-  .gr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; min-height: 0; }
+  details.stt > summary { width: max-content; }
+  .gtabs { display: flex; gap: .5rem; flex-wrap: wrap; } .gtabs button { all: unset; cursor: pointer; padding: .4rem 1rem; border-radius: 99px; border: 1px solid rgba(255,255,255,.2); color: rgba(255,255,255,.75); font: 600 .78rem 'DM Sans', sans-serif; letter-spacing: .08em; text-transform: uppercase; } .gtabs button.on { background: #9fd3ff; color: #0b1830; border-color: transparent; } .gtabs button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .gr { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; min-height: 0; }
   .ch { display: flex; flex-direction: column; min-height: 0; padding: .7rem 1rem; border-radius: 12px; background: #07050b; border: 1px solid rgba(255,255,255,.1); }
   .led { flex: 1; display: flex; align-items: end; gap: clamp(3px, .5vw, 8px); min-height: 5rem; margin-top: .6rem; } .led > div { flex: 1; display: grid; grid-template-rows: 1fr auto; height: 100%; text-align: center; cursor: crosshair; }
   .led i { align-self: end; height: var(--h); min-height: 3px; border-radius: 3px; background: repeating-linear-gradient(to top, var(--a1) 0 .55rem, transparent .55rem .7rem); filter: drop-shadow(0 0 6px color-mix(in oklab, var(--a1) 60%, transparent)); transition: height .6s cubic-bezier(.3,.8,.3,1); } .led > div:hover i { filter: brightness(1.5) drop-shadow(0 0 10px var(--a1)); } .led span { font: 600 clamp(.65rem, .8vw, .95rem) var(--font-body, 'DM Sans', sans-serif); color: #B8A2C6; height: 1.3em; margin-top: .3rem; } .led.h24 { gap: 2px; }

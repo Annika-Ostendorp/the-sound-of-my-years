@@ -149,3 +149,27 @@
 - `ExpectationWorld.svelte`: Plattenspieler/Hüllen-Prinzip ersetzt durch eine handgeschriebene Setlist, mit Gaffa-Tape auf einen Bühnenboden geklebt (Holzdielen, Kabel, Pedal-Ecke). Jede der drei Vermutungen ist ein Songtitel in `--font-hand`. Zeile wählen → Stift kreist sie ein, danach fällt der Stempel (✓ Supported / ~ Mixed / ✗ Not supported) und daneben steht die Kernzahl (z. B. `#1 = 7,386 min`, `x vs y min/h`, `a% → b%`). Bereits geprüfte Zeilen bleiben gestempelt („n of 3 checked“). Rechts bleiben Liner Notes mit Gauge, Zahlen und Einschränkung.
 - Daten und Texte (`reveal.hypotheses`) unverändert. Kapitel 1664 px bei 2560×1664, 900 px bei 1440×900.
 - Die Schrift Mansalva war in meiner Test-Umgebung nicht geladen (Ersatzschrift breiter), die echte Schrift wird eher schmaler wirken.
+
+## Dreiundzwanzigste Etappe – Feinschliff Teil 1: weniger Info auf einen Blick
+
+- Alle „So liest du das"-Anleitungen (`.how`, 19 Stück) sind jetzt hinter einem kleinen „How to read this"-Knopf (`<details class="disc howd">`) – geschlossen beim Ankommen, ein Klick klappt sie auf.
+- Alle Methoden-Fußnoten (`.tw-note.foot`, 6 Stück) liegen hinter „Method & notes" (`.disc.noted`).
+- Styles in `worlds/world.css` (`.disc`). Kapitelhöhen unverändert (alle = Viewport), der gewonnene Platz bleibt als Weißraum.
+
+## Vierundzwanzigste Etappe – Feinschliff Teil 2: Nebentexte einklappbar
+
+- W08: Einleitung nennt jetzt „Seven guesses"; Aria-Label und Kommentar angepasst; die Einschränkung („Caveat" + „Partially testable") pro Vermutung liegt hinter einem Knopf.
+- Erklärende Nebentexte hinter `.disc.noted`: W06 (Fußnoten, Datumsnotiz, Symphony-Hinweis, 3× „fine"), W03 (Nachbar-Definition, „New"-Definition), W05 (Staub-Hinweis, Regeltext), W04 (Check-Zeile Déjà-vu), W07 (häufigste Startsongs), W02 (Captions Amp, Skips-Definition, Fingerprints-Detailtext).
+- Kurze Bildschirme (≤1000 px Höhe): globale Verdichtung in `world.css`, W05 Kapitel 2 mit kleineren Kurven. Alle Kapitel passen bei 2560×1664 und 1440×900.
+
+## Fünfundzwanzigste Etappe – Feinschliff Teil 3: Inhalte statt nur Nebentexte
+
+- W07 Kapitel 2: statt drei LED-Diagrammen gleichzeitig ein Umschalter (How long / When they start / How many artists); „Where sessions begin" ist eingeklappt.
+- W03 Kapitel 3: „Top newcomers" eingeklappt. W04 Kapitel 1: „New at the top" eingeklappt.
+- Nicht angefasst: W02 Kapitel 2/3 (MemoryCheck, Tourbus) und die Portal-Karten.
+
+## Sechsundzwanzigste Etappe – Feinschliff Teil 4
+
+- Klassenkonflikt behoben: Aufklapp-Elemente heißen jetzt `.dsc` (vorher `.disc`, kollidierte mit der Schallplatte in W02 Kapitel 5 und W05).
+- W02 Kapitel 3 (Fingerprints): Setlist-Zettel und Wappen nur beim aktiven/gehoverten Tag sichtbar.
+- W03 Kapitel 2: „After X comes most often" eingeklappt.

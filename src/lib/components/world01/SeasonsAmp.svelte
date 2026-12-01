@@ -53,11 +53,11 @@
         <h3 class="vch-h" use:cinematicReveal>The year has <em>a volume knob.</em></h3>
         <p class="vch-q"><b>THE QUESTION</b>Does my day sound different in winter than in summer?</p>
       </div>
-      <ol class="how" use:cinematicReveal>
+      <details class="dsc howd"><summary>How to read this</summary><ol class="how">
         <li><span><b>Turn the SEASON knob</b> (drag it, click a season, or use the arrow keys).</span></li>
         <li><span>The <b>24 bars</b> are the hours of the day, the taller, the more minutes I listen in that hour.</span></li>
         <li><span>The <b>12 pads</b> below are the months, the brighter, the more minutes per day.</span></li>
-      </ol>
+      </ol></details>
     </div>
 
     <div class="vch-split amp">
@@ -86,14 +86,14 @@
             </div>
           {/each}
         </div>
-        <p class="cap">Average minutes per hour of the day · full years {extras.fullYears[0]}–{extras.fullYears.at(-1)}, music only</p>
+        <details class="dsc noted"><summary>Note</summary><p class="cap">Average minutes per hour of the day · full years {extras.fullYears[0]}–{extras.fullYears.at(-1)}, music only</p></details>
         <div class="pads" role="group" aria-label="Months">
           {#each MN as m, i}
             {@const mm = i + 1}{@const inS = cur.months.includes(mm)}
             <div class="mpad" class:in={inS} style="--v:{(mp[mm] / mmax).toFixed(3)};--c:{cur.c}" title="{Math.round(mp[mm])} min per day"><b>{Math.round(mp[mm])}</b><span>{m}</span></div>
           {/each}
         </div>
-        <p class="cap">Pads: average minutes per day in that calendar month. The glowing frame marks the months of the chosen season.</p>
+        <details class="dsc noted"><summary>Note</summary><p class="cap">Pads: average minutes per day in that calendar month. The glowing frame marks the months of the chosen season.</p></details>
       </div>
     </div>
   </div>

@@ -55,17 +55,6 @@
   const maxScore = $derived(Math.max(0.01, ...near.map((n) => n.score)));
   const maxSess = $derived(Math.max(1, ...Object.values(table).map((t) => t.sessions)));
   // Amp-Bühne (Prozent der Bühne): oben das goldene Panel mit den Buchsen, unten die Pedale der Nachbarn.
-  const ICON = {
-    synth: '<rect x="3" y="10" width="42" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 10v16M15 10v16M21 10v16M27 10v16M33 10v16M39 10v16" stroke="currentColor" stroke-width="1.5"/><rect x="7" y="4" width="34" height="5" rx="1" fill="currentColor" opacity=".5"/>',
-    drummachine: '<rect x="3" y="4" width="42" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><rect x="8" y="10" width="7" height="6" rx="1"/><rect x="18" y="10" width="7" height="6" rx="1"/><rect x="28" y="10" width="7" height="6" rx="1"/><rect x="8" y="19" width="7" height="6" rx="1" opacity=".5"/><rect x="18" y="19" width="7" height="6" rx="1"/><rect x="28" y="19" width="7" height="6" rx="1" opacity=".5"/></g>',
-    rhodes: '<rect x="3" y="8" width="42" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8v12M17 8v12M24 8v12M31 8v12M38 8v12" stroke="currentColor" stroke-width="1.5"/><path d="M8 20l-3 10M40 20l3 10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
-    guitar: '<path d="M5 26l22-12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M27 14l12-8" stroke="currentColor" stroke-width="2"/><ellipse cx="16" cy="22" rx="9" ry="7" transform="rotate(-28 16 22)" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="15" cy="22" r="2" fill="currentColor"/>',
-    bass: '<path d="M4 27l26-14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M30 13l15-8" stroke="currentColor" stroke-width="2"/><ellipse cx="14" cy="23" rx="8" ry="6" transform="rotate(-28 14 23)" fill="none" stroke="currentColor" stroke-width="2"/><path d="M36 9l-2-3M40 7l-2-3" stroke="currentColor" stroke-width="2"/>',
-    sampler: '<rect x="4" y="4" width="40" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="19" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="19" cy="16" r="2" fill="currentColor"/><path d="M38 7l-8 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-    mic: '<rect x="19" y="3" width="10" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 15a10 10 0 0020 0M24 25v4M18 29h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-    piano: '<path d="M5 24V12c0-4 8-8 20-8 10 0 18 4 18 10v10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 24v5M38 24v5M18 24v5M26 24v5" stroke="currentColor" stroke-width="2"/>',
-    laptop: '<rect x="9" y="4" width="30" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 26h42l-3 3H6z" fill="currentColor" opacity=".7"/><path d="M14 18l5-6 4 4 5-7" fill="none" stroke="currentColor" stroke-width="2"/>'
-  };
 
   const IN = (id) => { const a = instr.artists[id]; const k = a?.instrument ?? instr.default; return { key: k, label: instr.instruments[k], genre: a?.genre ?? null, src: a?.source ?? 'unknown' }; };
   const NN = $derived(near.length);
@@ -131,11 +120,11 @@
           <div use:cinematicReveal><ChapterMark n={1} total={3} title="The mixing desk" /></div>
           <h3 class="vch-h" use:cinematicReveal>Who was <em>loudest</em> this month?</h3>
         </div>
-        <ol class="how" use:cinematicReveal>
+        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
           <li><span><b>Each channel is one artist.</b> More lit LEDs and a higher fader mean more minutes.</span></li>
           <li><span><b>Turn the wheel</b> (drag in a circle) or press a month pad to change the month.</span></li>
           <li><span>Press <b>Play</b> to watch the year, channels slide up and down the ranking.</span></li>
-        </ol>
+        </ol></details>
       </div>
 
       <div class="desk" bind:this={desk} use:cinematicReveal={{ y: 50 }}>
@@ -174,7 +163,7 @@
           </div>
         </div>
       </div>
-      <p class="tw-note foot">Recorded minutes, music only. Select a channel to follow one artist. {cur.month === months[months.length - 1].month ? `History ends ${coverage.to}; this month is incomplete.` : ''}</p>
+      <details class="dsc noted"><summary>Method &amp; notes</summary><p class="tw-note foot">Recorded minutes, music only. Select a channel to follow one artist. {cur.month === months[months.length - 1].month ? `History ends ${coverage.to}; this month is incomplete.` : ''}</p></details>
     </div>
 
     <!-- 02 KONSTELLATION -->
@@ -184,22 +173,21 @@
           <div use:cinematicReveal><ChapterMark n={2} total={3} title="Musical neighbours" /></div>
           <h3 class="vch-h" use:cinematicReveal>The artists that <em>travel together.</em></h3>
         </div>
-        <ol class="how" use:cinematicReveal>
+        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
           <li><span><b>The amp is one artist.</b> Each socket is a neighbour from my sessions, with the instrument of its genre. <b>Click or drag a plug</b> to unplug it.</span></li>
           <li><span>A <b>thicker cable</b> = more shared sessions. <b>↻ amp</b> makes that artist the amp. Instruments are <b>my own genre assignment</b>.</span></li>
-        </ol>
+        </ol></details>
       </div>
       <div class="vch-split">
         <div class="vch-side">
           <div class="tw-row per">{#each periods as p}<button class="tw-btn" aria-pressed={period === p} onclick={() => (period = p)}>{p === 'all' ? 'All years' : p}</button>{/each}</div>
           {#if nextList.length}
-            <div class="next">
-              <span class="tw-over">After {nameOf(sel)} comes most often</span>
+            <details class="dsc noted next"><summary>After {nameOf(sel)} comes most often</summary>
               {#each nextList as [id, c]}<button class="nx" onclick={() => pick(id)}><Cover src={imgOf(id)} label={nameOf(id)} round size="clamp(2.6rem, 4vh, 3.6rem)" /><b>{nameOf(id)}</b><small>{c}×</small></button>{/each}
-            </div>
+            </details>
           {/if}
           <div class="chs"><span class="tw-over">Choose the amp</span><div class="chg">{#each nodes as id}<button class="cb" class:on={id === sel} onclick={() => pick(id)} aria-label={nameOf(id)} aria-pressed={id === sel}><Cover src={imgOf(id)} label={nameOf(id)} round size="clamp(2.4rem, 4.2vh, 3.6rem)" /></button>{/each}</div></div>
-          <p class="fl-t">{gravity.neighbourDefinition}</p>
+          <details class="dsc noted"><summary>What does this mean?</summary><p class="fl-t">{gravity.neighbourDefinition}</p></details>
         </div>
         <div class="amp" bind:this={stage} use:cinematicReveal={{ y: 40 }}>
           <div class="gold">
@@ -223,7 +211,7 @@
           {#each near as n, i (n.id)}
             {@const pp = plugPos(n, i)}
             <div class="ped" class:on={plugged.includes(n.id)} style="left:{px(i)}%;top:{PY}%;--c:{colorOf(n.id)};--w:{NN > 1 ? 80 / (NN - 1) : 20}cqw">
-              <span class="led"></span><svg class="ico" viewBox="0 0 48 32" aria-hidden="true">{@html ICON[IN(n.id).key] ?? ICON.mic}</svg><Cover src={imgOf(n.id)} label={nameOf(n.id)} round size="clamp(2rem, 5cqh, 3.4rem)" /><b>{nameOf(n.id)}</b><small>{IN(n.id).label} · {n.shared}×</small>
+              <span class="led"></span><Cover src={imgOf(n.id)} label={nameOf(n.id)} round size="clamp(2rem, 5cqh, 3.4rem)" /><b>{nameOf(n.id)}</b><small>{IN(n.id).label} · {n.shared}×</small>
               <button class="mk" onclick={() => pick(n.id)} aria-label="Make {nameOf(n.id)} the amp" title="Make {nameOf(n.id)} the amp">↻ amp</button>
             </div>
             <button class="plg" class:drag={drag?.id === n.id && drag.moved} style="left:{pp[0]}%;top:{pp[1]}%;--c:{colorOf(n.id)}" onpointerdown={(e) => pdown(e, n, i)} onclick={(e) => { if (e.detail === 0) toggle(n.id); }} onfocus={() => (foc = n.id)} onmouseenter={() => (foc = n.id)} aria-pressed={plugged.includes(n.id)} aria-label="Cable of {nameOf(n.id)}: {plugged.includes(n.id) ? 'plugged in' : 'unplugged'}, {n.shared} sessions together"><i></i></button>
@@ -240,11 +228,11 @@
           <h3 class="vch-h" use:cinematicReveal>New voices, <em>or old friends?</em></h3>
           <p class="vch-q"><b>THE QUESTION</b>Do I mostly play artists I already know, or keep finding new ones?</p>
         </div>
-        <ol class="how" use:cinematicReveal>
+        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
           <li><span><b>One column = one month</b>, 2019 to today. Its height is how much I listened, compared to my busiest month.</span></li>
           <li><span><b class="pk">Pink</b> top of the bar: minutes with artists I played for the very first time that month. <b class="vi">Violet</b>: artists I already knew.</span></li>
           <li><span>Hover a column to see <b>who was new</b> that month.</span></li>
-        </ol>
+        </ol></details>
       </div>
       <div class="vch-split dsp">
         <div class="vch-side">
@@ -253,8 +241,8 @@
             <span class="big"><em>{Math.round(hr.newShare * 100)}%</em> new</span>
             <span class="sm">{hr.newArtists} new artist{hr.newArtists === 1 ? '' : 's'} · {Math.round(hr.totalMinutes)} min in total</span>
             {#if hr.newTop?.length}
-              <p class="tw-over">The newcomers with most minutes</p>
-              <ul class="newl">{#each hr.newTop as [id, m]}<li><Cover src={imgOf(id)} label={nameOf(id)} round size="clamp(2.6rem, 4.2vh, 3.8rem)" /><b>{nameOf(id)}</b><small>{Math.round(m)} min</small></li>{/each}</ul>
+              <details class="dsc noted"><summary>Top newcomers</summary><p class="tw-over">The newcomers with most minutes</p>
+              <ul class="newl">{#each hr.newTop as [id, m]}<li><Cover src={imgOf(id)} label={nameOf(id)} round size="clamp(2.6rem, 4.2vh, 3.8rem)" /><b>{nameOf(id)}</b><small>{Math.round(m)} min</small></li>{/each}</ul></details>
             {/if}
           </div>
           <div class="tw-row">
@@ -272,7 +260,7 @@
             {/each}
           </div>
           <div class="ys">{#each years as y}<span>{y}</span>{/each}</div>
-          <p class="fl-t">Across all years, {pct(avgNew, 0)} of my minutes went to artists in their first month with me. "New" means the first month an artist appears in the history. Early years count too many artists as new because the archive starts in 2018.</p>
+          <details class="dsc noted"><summary>What does this mean?</summary><p class="fl-t">Across all years, {pct(avgNew, 0)} of my minutes went to artists in their first month with me. "New" means the first month an artist appears in the history. Early years count too many artists as new because the archive starts in 2018.</p></details>
         </div>
       </div>
     </div>
@@ -341,7 +329,7 @@
   .mk { all: unset; cursor: pointer; margin-top: .2rem; padding: .1rem .55rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); font: 700 max(.6rem, .9cqw) var(--font-body, 'DM Sans', sans-serif); color: #e8e8f0; } .mk:hover { background: rgba(255,255,255,.14); } .mk:focus-visible { outline: 2px solid #fff; }
   .plg { all: unset; cursor: grab; position: absolute; z-index: 4; width: 3.2cqw; height: 5cqw; min-width: 1.4rem; transform: translate(-50%, -50%); transition: left .7s cubic-bezier(.3,1.2,.4,1), top .7s cubic-bezier(.3,1.2,.4,1); touch-action: none; } .plg.drag { transition: none; cursor: grabbing; z-index: 6; }
   .plg i { position: absolute; inset: 0; border-radius: .6cqw .6cqw 1.2cqw 1.2cqw; background: linear-gradient(90deg, #6e6e6e, #fafafa 40%, #8a8a8a); box-shadow: 0 0 0 .35cqw var(--c), 0 5px 8px #000a; } .plg i::after { content: ''; position: absolute; left: 30%; right: 30%; top: -26%; height: 30%; border-radius: .5cqw .5cqw 0 0; background: linear-gradient(90deg, #888, #fff 45%, #999); } .plg:focus-visible i { outline: 3px solid #fff; outline-offset: 3px; }
-  .ico { width: 46%; max-width: 2.8rem; color: var(--c); } .ci { position: relative; z-index: 3; font: 600 max(.65rem, .95cqw) var(--font-body, 'DM Sans', sans-serif); color: #e8d6c2; }
+  .ci { position: relative; z-index: 3; font: 600 max(.65rem, .95cqw) var(--font-body, 'DM Sans', sans-serif); color: #e8d6c2; }
   @media (max-height: 1000px) { #gravity-neighbours .fl-t { font-size: .74rem; line-height: 1.3; } #gravity-neighbours .vch-side { gap: .5rem; } #gravity-neighbours .nx { padding: .15rem .6rem .15rem .15rem; } #gravity-neighbours .next { gap: .3rem; } }
   .chs { display: grid; gap: .5rem; } .chg { display: flex; flex-wrap: wrap; gap: .5rem; } .cb { all: unset; cursor: pointer; border-radius: 50%; transition: transform .2s; } .cb:hover { transform: scale(1.08); } .cb.on :global(.cov) { box-shadow: 0 0 0 3px #FFB98E, 0 0 18px rgba(255,148,90,.7); } .cb:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   /* ---------- Kapitel 3: Spektrumanalyzer ---------- */

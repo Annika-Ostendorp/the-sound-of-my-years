@@ -115,11 +115,11 @@
           <h3 class="vch-h" use:cinematicReveal>Eight chapters <em>pressed into vinyl.</em></h3>
           <p class="vch-q"><b>THE QUESTION</b>Did my taste change slowly, or in clear phases?</p>
         </div>
-        <ol class="how" use:cinematicReveal>
+        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
           <li><span><b>The needle travels through time:</b> outside is 2018, the centre is today. The years sit along the scale.</span></li>
           <li><span>Each <b>ring</b> is one era, a stretch of months with a similar artist mix. The lit ring is where the needle is.</span></li>
           <li><span><b>Drag the needle</b> across the record, press <b>Play</b>, or pick an era below.</span></li>
-        </ol>
+        </ol></details>
       </div>
       <div class="era-split">
         <div class="rec" use:cinematicReveal={{ y: 40 }}>
@@ -179,11 +179,11 @@
               <li><Cover src={imgOf(t[0])} label={nameOf(t[0])} round size="clamp(2.6rem, 4.4vh, 4rem)" /><span class="tn"><b>{nameOf(t[0])}</b><i style="--w:{(t[2] / era.top[0][2]) * 100}%"></i></span><em>{pct(t[2], 0)}</em></li>
             {/each}
           </ol>
-          {#if era.rising.length}<p class="tw-over up">New at the top</p><div class="tw-row">{#each era.rising as id}<span class="tw-pick on"><Cover src={imgOf(id)} label={nameOf(id)} round size="1.8rem" />{nameOf(id)}</span>{/each}</div>{:else}<p class="tw-note">The first era in the archive.</p>{/if}
+          {#if era.rising.length}<details class="dsc noted"><summary>New at the top</summary><p class="tw-over up">New at the top</p><div class="tw-row">{#each era.rising as id}<span class="tw-pick on"><Cover src={imgOf(id)} label={nameOf(id)} round size="1.8rem" />{nameOf(id)}</span>{/each}</div></details>{:else}<p class="tw-note">The first era in the archive.</p>{/if}
           <div class="tw-row eb">{#each bands as b}<button class="tw-pick" class:on={b.k === era.k} onclick={() => goEra(b)}>{String(b.k + 1).padStart(2, '0')} · {b.from.slice(0, 4)}</button>{/each}</div>
         </div>
       </div>
-      <p class="tw-note foot">Method: monthly artist shares (Hellinger distance), 8 segments of at least 4 months.</p>
+      <details class="dsc noted"><summary>Method &amp; notes</summary><p class="tw-note foot">Method: monthly artist shares (Hellinger distance), 8 segments of at least 4 months.</p></details>
     </div>
 
     <!-- 02 REGAL -->
@@ -194,11 +194,11 @@
           <h3 class="vch-h" use:cinematicReveal>Two decks, <em>one crossfader.</em></h3>
           <p class="vch-q"><b>THE QUESTION</b>Who did I leave behind, and who moved in?</p>
         </div>
-        <ol class="how" use:cinematicReveal>
+        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
           <li><span><b>Press a pad</b> on deck A or deck B to load an era or a year onto that deck.</span></li>
           <li><span>Switch the pads between <b>eras</b> and <b>years</b> in the mixer.</span></li>
           <li><span><b>Move the crossfader</b> (or press Mix): the artists blend from A to B and re-sort. The numbers show A → B.</span></li>
-        </ol>
+        </ol></details>
       </div>
       <div class="booth" use:cinematicReveal={{ y: 40 }}>
         {#each [0, 1] as d}
@@ -239,11 +239,11 @@
           <h3 class="vch-h" use:cinematicReveal>A day in {year} that <em>sounds like another.</em></h3>
           <p class="vch-q"><b>THE QUESTION</b>Is there a day in my past that sounded like today?</p>
         </div>
-        <ol class="how" use:cinematicReveal>
+        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
           <li><span><b>Pick a day</b> in {year}. The darker pink the dot, the stronger its twin.</span></li>
           <li><span>The lower spectrogram spins back through the years and stops at the day with the <b>most similar mix of artists</b>.</span></li>
           <li><span>Each <b>column</b> is one hour of the day, the taller it glows the more I listened. The <b>similarity line</b> between the two spectrograms shows how alike the two days are by artists.</span></li>
-        </ol>
+        </ol></details>
       </div>
       <div class="vch-split dj-split">
         <div class="vch-side">
@@ -254,7 +254,7 @@
             {/each}
           </div>
           <div class="tw-row"><button class="tw-btn" onclick={surprise}>Surprise me</button><button class="tw-btn" onclick={() => choose(pairs[0].dateA)}>Strongest twin</button></div>
-          <p class="tw-note chk">{#if !spinning}Shared artists: {pr.sharedArtists}. Without {nameOf(pr.sharedArtistId)}, the strongest link, the match is still {pct(pr.withoutTop, 0)}{pr.withoutTop > 0.35 ? ': it does not hang on one artist.' : ': this twin leans on that one artist.'}{/if}</p>
+          <details class="dsc noted"><summary>Check</summary><p class="tw-note chk">{#if !spinning}Shared artists: {pr.sharedArtists}. Without {nameOf(pr.sharedArtistId)}, the strongest link, the match is still {pct(pr.withoutTop, 0)}{pr.withoutTop > 0.35 ? ': it does not hang on one artist.' : ': this twin leans on that one artist.'}{/if}</p></details>
         </div>
         <div class="duo">
           {#each [{ d: dA, date: pr.dateA, col: '#FF945A', lab: `A day in ${year}`, spin: false }, { d: dBshow, date: spinning ? shown : pr.dateB, col: '#F660B9', lab: 'The echo from the past', spin: spinning }] as r, i}
@@ -284,7 +284,7 @@
           {/each}
         </div>
       </div>
-      <p class="tw-note foot">{eras.dejaVuMethod}</p>
+      <details class="dsc noted"><summary>Method &amp; notes</summary><p class="tw-note foot">{eras.dejaVuMethod}</p></details>
     </div>
   </div>
 </section>

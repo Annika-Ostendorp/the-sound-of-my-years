@@ -1,5 +1,5 @@
 <script>
-  // WORLD 08 · Expectation vs. Reality (Szene 08): drei vorab formulierte Hypothesen, aufgedeckt per Flip-Karte.
+  // WORLD 08 · Expectation vs. Reality (Szene 08): sieben vorab formulierte Hypothesen, aufgedeckt per Flip-Karte.
   import { onDestroy } from 'svelte';
   import WorldEntrance from './WorldEntrance.svelte';
   import ChapterMark from '../world01/ChapterMark.svelte';
@@ -48,7 +48,7 @@
 <section id="expectation" aria-label="World 08 · Expectation versus reality">
   <WorldEntrance kind="sleeves"
     eyebrow="WORLD EIGHT · THE REVEAL" numeral="08" title="Expectation" em="vs. reality."
-    lead="Three guesses written down before looking at the data."
+    lead="Seven guesses written down before looking at the data."
     chips={[{ id: 'expectation-cards', n: '01', label: 'Guess, then look' }]}
     palette={{ a1: '#FF945A', a2: '#F660B9', a3: '#C39BFF', bg: '#100B1E' }} />
 
@@ -61,18 +61,18 @@
             <h3 class="vch-h" use:cinematicReveal>What I expected. <em>What the data says.</em></h3>
             <p class="vch-q"><b>THE QUESTION</b>Was I right about my own listening?</p>
           </div>
-          <ol class="how" use:cinematicReveal>
+          <details class="dsc howd"><summary>How to read this</summary><ol class="how">
             <li><span>Seven guesses I wrote down <b>before</b> looking at the data: the four from the tunnel and three more. Each one is a song title on my setlist.</span></li>
             <li><span><b>Tap a line</b>. The pen circles it, then the stamp comes down.</span></li>
             <li><span>The stamp says <b>✓ supported, ~ mixed or ✗ not supported</b>, the number is written next to it.</span></li>
-          </ol>
+          </ol></details>
         </div>
 
         <div class="xs" use:cinematicReveal={{ y: 40 }}>
           <div class="floor">
             <svg class="cab" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 250 C 90 210, 150 300, 260 260 S 380 200, 420 230" fill="none" stroke="#0b0a0c" stroke-width="9" stroke-linecap="round"/><path d="M-10 250 C 90 210, 150 300, 260 260 S 380 200, 420 230" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2" transform="translate(0,-3)"/></svg>
             <i class="ped" aria-hidden="true"><b></b><b></b><s></s></i>
-            <div class="sheet8" role="group" aria-label="Setlist with three guesses">
+            <div class="sheet8" role="group" aria-label="Setlist with seven guesses">
               <i class="tape t1" aria-hidden="true"></i><i class="tape t2" aria-hidden="true"></i>
               <p class="sh-t">SETLIST <span>· what I guessed</span></p>
               {#each H as h, i}
@@ -112,8 +112,7 @@
                     <span class="mv two"><span><b>{pct(cur.metrics.prev.share, 1)}</b>2025</span><span><b>{pct(cur.metrics.now.share, 1)}</b>2026</span></span>
                   {/if}
                   <p class="obs">{cur.observed}</p>
-                  {#if cur.testability === 'partial'}<span class="tw-flag">Partially testable</span>{/if}
-                  <small class="lim">{cur.limitations[0]}</small>
+                  <details class="dsc noted"><summary>Caveat</summary>{#if cur.testability === 'partial'}<span class="tw-flag">Partially testable</span>{/if}<small class="lim">{cur.limitations[0]}</small></details>
                 </div>
               </div>
               {/key}
@@ -121,7 +120,7 @@
           </div>
         </div>
         <p class="close" use:cinematicReveal>{reveal.closingQuestion}</p>
-        <p class="tw-note foot">{reveal.provenance.limitations[0]}</p>
+        <details class="dsc noted"><summary>Method &amp; notes</summary><p class="tw-note foot">{reveal.provenance.limitations[0]}</p></details>
       </div>
   </div>
 </section>

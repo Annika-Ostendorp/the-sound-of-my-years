@@ -75,11 +75,11 @@
           <h3 class="vch-h" use:cinematicReveal>A long silence. <em>Then the return.</em></h3>
           <p class="vch-q"><b>THE QUESTION</b>Which songs vanished for a year, then came back?</p>
         </div>
-        <ol class="how" use:cinematicReveal>
+        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
           <li><span><b>{fmt(returning.returnsFound)} songs</b> went quiet for 365+ days. These {tracks.length} came back loudest.</span></li>
           <li><span><b>Pick a selection strip</b> on the jukebox, or press <b>Let the data pick</b>. Dusty records were silent longest.</span></li>
           <li><span>The bars at the bottom are <b>minutes per month</b>: first encounter, the gap, the return.</span></li>
-        </ol>
+        </ol></details>
       </div>
       <div class="jb" use:cinematicReveal={{ y: 50 }}>
         <div class="cab5">
@@ -120,14 +120,14 @@
           <div class="facts"><div><span>First observed</span><b>{dateLabel(sel.firstPlayed)}</b></div><div><span>Silence</span><b>{fmt(sel.gapDays)} days</b><small>{(sel.gapDays / 365).toFixed(1)} years</small></div><div><span>Came back</span><b>{dateLabel(sel.returnDate)}</b></div></div>
           <p class="story">{story}</p>
           {#if why}<p class="why5">★ {why}</p>{/if}
-          <p class="dnote">The dust on the record shows the silence: the longer the gap, the dustier the record.</p>
+          <details class="dsc noted"><summary>Note</summary><p class="dnote">The dust on the record shows the silence: the longer the gap, the dustier the record.</p></details>
           <div class="tube" role="img" aria-label="Minutes per month for {sel.track.title}: first encounter, silence, return">
             <div class="bars">{#each life.ms as m, i}{@const v = life.d[m] ?? 0}<i class:ret={i >= life.ri} class:gap={i > life.li && i < life.ri} style="height:{v ? Math.max(8, (v / life.mx) * 100) : 0}%;--c:{out.c}"></i>{/each}</div>
             <div class="tl"><span>{monthLabel(sel.life[0][0])}</span><span class="gp">⏩ {fmt(sel.gapDays)} days of silence</span><span>{monthLabel(sel.life.at(-1)[0])}</span></div>
           </div>
         </div>
       </div>
-      <p class="tw-note foot">A recorded gap is not proof that a song was forgotten. First observed is not first ever heard.</p>
+      <details class="dsc noted"><summary>Method &amp; notes</summary><p class="tw-note foot">A recorded gap is not proof that a song was forgotten. First observed is not first ever heard.</p></details>
     </div>
 
     <!-- 02 SPARK -->
@@ -138,11 +138,11 @@
           <h3 class="vch-h" use:cinematicReveal>How does a song <em>begin?</em></h3>
           <p class="vch-q"><b>THE QUESTION</b>Do songs hit me at once, or grow on me slowly?</p>
         </div>
-        <ol class="how" use:cinematicReveal>
+        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
           <li><span><b>Press a button.</b> Each one is a way a song enters my life, counted over {fmt(returning.firstSpark.total)} songs with 8+ listens.</span></li>
           <li><span>Each <b>curve</b> shows one song: minutes per month, from the first listen (left) to today (right).</span></li>
           <li><span>The <b>dot</b> marks the peak month. Early dot: love at first listen. Late dot: a slow burner.</span></li>
-        </ol>
+        </ol></details>
       </div>
       <div class="vch-split spark-split">
         <div class="btns vch-side" use:cinematicReveal={{ y: 40 }}>
@@ -153,7 +153,7 @@
           {/each}
         </div>
         <div class="vch-stage ex sheet"><p class="hd"><b>THE FIRST SPARK CHART</b><span>{KINDS.find((x) => x[0] === kind)[1]}</span><span class="cols">TITLE · PEAK · MONTHS ON CHART</span></p>
-          <p class="rule"><b>{KINDS.find((x) => x[0] === kind)[1]} · {pct(ST[kind].share, 0)} of songs.</b> {RULE[kind]}</p>
+          <details class="dsc noted"><summary>Note</summary><p class="rule"><b>{KINDS.find((x) => x[0] === kind)[1]} · {pct(ST[kind].share, 0)} of songs.</b> {RULE[kind]}</p></details>
           {#each examples as e, i (kind + e.title)}
             {@const c = curve(e)}
             <article class="tk chart"><span class="rk">{i + 1}</span><span class="tag" data-k={kind}>{TAG[kind]}</span>
@@ -178,10 +178,10 @@
           <h3 class="vch-h" use:cinematicReveal>Never on top, <em>never gone.</em></h3>
           <p class="vch-q"><b>THE QUESTION</b>Which songs stayed with me for years without ever being a hit?</p>
         </div>
-        <ol class="how" use:cinematicReveal>
+        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
           <li><span>Each sleeve is a song with <b>25+ listens</b> over at least three years that never made a monthly top ten.</span></li>
           <li><span><b>Hover or click a sleeve</b> to read its numbers. The <b>ring wear</b> on the cover grows with every listen.</span></li>
-        </ol>
+        </ol></details>
       </div>
       <div class="vch-split inv-split">
         <div class="pull tw-card vch-side" aria-live="polite">
@@ -198,7 +198,7 @@
           {/each}
         </div>
       </div>
-      <p class="tw-note foot">{returning.invisibleDefinition} The bar under each sleeve shows its listens.</p>
+      <details class="dsc noted"><summary>Method &amp; notes</summary><p class="tw-note foot">{returning.invisibleDefinition} The bar under each sleeve shows its listens.</p></details>
     </div>
   </div>
 </section>
@@ -282,4 +282,5 @@
   .tube { display: grid; gap: .4rem; padding: .8rem 1rem; border-radius: 16px; background: #0b0713; border: 1px solid rgba(255,255,255,.12); } .tube .bars { display: flex; align-items: end; gap: 1px; height: clamp(4rem, 8vh, 8rem); } .tube i { flex: 1; min-width: 2px; border-radius: 2px 2px 0 0; background: #6a4ba8; transition: height .5s; } .tube i.ret { background: var(--c); } .tube i.gap { background: transparent; }
   .tl { display: flex; justify-content: space-between; font: 700 clamp(.75rem, .9vw, 1.05rem) var(--font-body, 'DM Sans', sans-serif); color: #B8A2C6; } .gp { color: #FFB98E; letter-spacing: .14em; text-transform: uppercase; }
   @media (max-width: 1000px) { .jb { grid-template-columns: 1fr; } }
+  @media (min-width: 1001px) and (max-height: 1000px) { .tk.chart .cv { height: 9.5rem; min-height: 0; align-self: center; } .tk.chart { padding-top: .25rem; padding-bottom: .25rem; } .tk.chart :global(.tw-big) { font-size: 1.05rem; line-height: 1.1; } .tk.chart :global(.tw-note) { font-size: .75rem; margin: .15rem 0 0; } }
 </style>

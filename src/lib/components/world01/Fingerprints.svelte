@@ -67,11 +67,11 @@
         <h3 id="fp-title" class="vch-h" use:cinematicReveal={{ y: 40, blur: 12, start: 'top 96%', end: 'top 66%' }}>Seven days, <em>seven arenas.</em></h3>
         <p class="vch-q"><b>THE QUESTION</b>Which days of the week sound the same?</p>
       </div>
-      <ol class="how" use:cinematicReveal={{ y: 20, blur: 6, start: 'top 96%', end: 'top 72%', lock: false }}>
+      <details class="dsc howd"><summary>How to read this</summary><ol class="how">
         <li><span><b>Each arena is one weekday.</b> The lights on its front are the 24 hours, 00:00 to 23:00, a taller light means more listening in that hour.</span></li>
         <li><span><b>Click an arena</b> and the tour bus drives there. The crests and lights of the other days turn pinker the more their day sounds like it (♥ = closest twin).</span></li>
         <li><span>Move over an arena or press <b>Play</b> to sweep through the day.</span></li>
-      </ol>
+      </ol></details>
     </div>
 
     <div class="vch-split tour-split">
@@ -85,7 +85,7 @@
         <div class="tw-card clk">
           <p class="tw-over">{FULL[active]} sounds most like</p>
           <b class="who">{FULL[nearest]} <em>{pct(R[active][nearest])}%</em></b>
-          <p class="fl-t">and least like <b>{FULL[farthest]}</b> ({pct(R[active][farthest])}%). Overall the closest twins are {FULL[best.a]} and {FULL[best.b]}, the odd pair {FULL[worst.a]} and {FULL[worst.b]}. Monday to Friday are {pct(wkAvg)}% alike on average, Saturday and Sunday {pct(R.SAT.SUN)}%.</p>
+          <details class="dsc noted"><summary>Details</summary><p class="fl-t">and least like <b>{FULL[farthest]}</b> ({pct(R[active][farthest])}%). Overall the closest twins are {FULL[best.a]} and {FULL[best.b]}, the odd pair {FULL[worst.a]} and {FULL[worst.b]}. Monday to Friday are {pct(wkAvg)}% alike on average, Saturday and Sunday {pct(R.SAT.SUN)}%.</p></details>
         </div>
       </div>
 
@@ -161,4 +161,9 @@
   @keyframes road { to { background-position: -6cqw 0; } } @keyframes spin { to { transform: rotate(360deg); } } @keyframes bounce { 50% { transform: translateY(-2px); } } .bus.rev.go svg { animation-name: bounce2; } @keyframes bounce2 { 0%,100% { transform: scaleX(-1) translateY(0); } 50% { transform: scaleX(-1) translateY(-2px); } }
   @media (max-width: 1000px) { .vch { min-height: 0; } .tour { min-height: 30rem; } }
   @media (prefers-reduced-motion: reduce) { .arena { opacity: 1; transform: none; transition: none; } .bus { transition: none; } .road.go .dash, .bus.go svg, .bus.go .wh { animation: none; } }
+  /* Fokus: Setlist-Zettel und Wappen nur beim aktiven/gehoverten Tag */
+  .arena .tk { opacity: 0; transition: opacity .25s; }
+  .arena:hover .tk, .arena:focus-visible .tk, .arena.anchor .tk, .arena.twin .tk { opacity: 1; }
+  .arena .crest { opacity: 0; transition: opacity .25s; }
+  .arena:hover .crest, .arena:focus-visible .crest, .arena.anchor .crest, .arena.twin .crest { opacity: 1; }
 </style>
