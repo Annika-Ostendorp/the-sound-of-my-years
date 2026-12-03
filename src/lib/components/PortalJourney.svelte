@@ -33,7 +33,8 @@
   let fallback = false;
 
   // Platzhalter-Daten: siehe src/lib/data/portal_cards.json (Mapping auf capsule.json / memories.json dort erklärt).
-  const cardData = portalCards;
+  // Ruhiger Flug: genau ein Fundstück je Hypothese (2018, 2022, 2026), immer dieselbe Form, damit pro Moment nur eine Sache im Fokus steht.
+  const cardData = (portalCards.cards ?? portalCards).filter((_, i) => [0, 3, 6].includes(i)).map((c) => ({ ...c, format: 'polaroid' }));
   // Seitenlage der Karten (vw/vh vom Zentrum), bewusst gegenüber dem jeweils sichtbaren Zitat und
   // oberhalb/unterhalb des Textbandes, damit Zitate lesbar bleiben.
   // Jede Seitenkarte steht auf der Seite GEGENÜBER der gerade sichtbaren Hypothesen-Karte und gleitet von dort herein.
@@ -449,19 +450,15 @@
       <div bind:this={handoff} class="portal-handoff" aria-hidden="true" style:opacity="0"></div>
       <div class="arrival-horizon" aria-hidden="true"></div>
       <div bind:this={arrival} class="arrival" aria-hidden="true" style:opacity="0">
-        <span class="arrival-overline"><b>02</b> WORLD TWO <i aria-hidden="true"></i> LISTENING PATTERNS</span>
-        <p class="arrival-title">A day measured<br /><em>in music.</em></p>
-        <div class="arrival-day" aria-hidden="true">{#each dayBars as b}<i class:peak={b.peak} style:--h={b.h}></i>{/each}</div>
-        <span class="arrival-axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></span>
-        <p class="arrival-subtitle">An ordinary clock tells the time.<br />Mine tells me when I listened.</p>
+        <span class="arrival-overline"><b>01</b> WORLD ONE <i aria-hidden="true"></i> THE PORTAL</span>
+        <p class="arrival-title">Eight years.<br /><em>Pick a door.</em></p>
+        <p class="arrival-subtitle">Every card is a world built from my own listening history.<br />Start wherever your curiosity pulls.</p>
       </div>
       <div bind:this={finaleHint} class="finale-hint" aria-hidden="true" style:opacity="0">SCROLL TO EXPLORE THE DATA <span>↓</span></div>
     {/if}
 
-    <a bind:this={skip} class="skip" href="#rhythm">SKIP TO THE DATA ↓</a>
+    <a bind:this={skip} class="skip" href="#pack">SKIP TO THE CARDS ↓</a>
     <div bind:this={hint} class="scroll-cue" aria-hidden="true">
-      <span class="sc-script">scroll to dive in</span>
-      <svg class="sc-arrow" viewBox="0 0 40 64" fill="none"><path d="M20 4 C 8 18, 32 30, 20 56" /><path d="M9 45 L20 57 L31 44" /></svg>
       <span class="sc-pill"><i class="sc-mouse"><b></b></i><span>SCROLL TO ENTER THE PORTAL</span></span>
     </div>
     <div class="progress-track" aria-hidden="true"><div bind:this={progressBar} class="progress-fill"></div></div>
@@ -504,20 +501,7 @@
   .portal-canvas, .static-portal { position:absolute; inset:0; width:100%; height:100%; display:block; }
   .static-portal { object-fit:contain; opacity:.85; }
   .portal-stage:after { content:''; position:absolute; z-index:2; inset:0; background:linear-gradient(to bottom,rgba(4,2,9,.28),transparent 25%,transparent 72%,rgba(4,2,9,.43)); pointer-events:none; }
-  .hero-copy {
-  position: absolute;
-  z-index: 4;
-
-  top: clamp(6rem, 10vh, 8rem);
-  left: 50%;
-  width: min(94vw, 1500px);
-
-  transform: translateX(-50%);
-  text-align: center;
-  pointer-events: none;
-
-  will-change: opacity, transform;
-}
+  .hero-copy { position: absolute; z-index: 4; top: 0; left: 50%; width: 100vw; height: 100vh; height: 100svh; transform: translateX(-50%); pointer-events: none; will-change: opacity, transform; }
   /* Hypothesen-Karten: gleiche Gestaltung wie die Erinnerungskarten (Cover, Waveform, Glas),
      aber größer, dunkler hinterlegt und damit gut lesbar. Kein backdrop-filter über dem
      animierten Canvas (zu teuer) -> dunkle Glasfläche mit Lichtkanten. */
@@ -533,6 +517,20 @@
       inset 0 -22px 50px rgba(246,96,185,calc(.05 + var(--lock)*.12)),
       0 34px 80px rgba(4,1,12,.55),
       0 0 calc(10px + var(--lock)*70px) rgba(255,148,90,calc(var(--lock)*.4)); }
+
+  /* Fragenkarten im Sammelkarten-Look (gleiche Sprache wie das Kartenpack): Chromrand, Foil-Streifen, eine Ecke abgerundet. */
+  .memory { border-radius:1.5rem 1.5rem 1.5rem 3.4rem; border:0;
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(246,96,185,calc(.22 + var(--lock)*.18)), transparent 60%),
+      linear-gradient(155deg, #3a2470 0%, #1d1240 40%, #100b1e 66%, #4a1f5c 100%);
+    box-shadow:
+      0 0 0 1px rgba(230,220,255,.6), 0 0 0 .3rem #120c24, 0 0 0 .36rem rgba(195,155,255,.75),
+      0 34px 80px rgba(4,1,12,.6),
+      0 0 calc(10px + var(--lock)*70px) rgba(246,96,185,calc(var(--lock)*.38)); }
+  .memory::after { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; mix-blend-mode:color-dodge; opacity:calc(.1 + var(--lock)*.22);
+    background:linear-gradient(115deg, transparent 22%, rgba(255,150,160,.5) 36%, rgba(255,230,150,.5) 44%, rgba(140,230,200,.5) 52%, rgba(150,180,255,.45) 60%, transparent 74%);
+    background-size:240% 240%; background-position:calc(100% - var(--prog) * 100%) 40%; filter:saturate(.45); }
+  .memory-counter { color:#ffb98e; }
   .memory.right { left:auto; right:8vw; top:54%; }
   .qc-clip { position:absolute; z-index:-1; inset:0; border-radius:inherit; overflow:hidden; pointer-events:none; }
   .qc-sheen { position:absolute; inset:-40%; pointer-events:none; mix-blend-mode:screen; filter:blur(20px);
@@ -659,7 +657,7 @@
   .skip { position:absolute; z-index:8; bottom:4rem; right:6vw; font-size:.62rem; letter-spacing:.18em; text-decoration:none; color:#f7e8f5; opacity:.88; text-shadow:0 2px 12px #05020a; }
   .skip:hover { text-decoration:underline; }
   /* Deutlicher Scroll-Hinweis: Glas-Pille mit Maus-Icon, handgeschriebener Zusatz und Pfeil, atmendes Leuchten. */
-  .scroll-cue { position:absolute; z-index:7; left:50%; bottom:clamp(1.6rem,5.5vh,3.6rem); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:.2rem; pointer-events:none; }
+  .scroll-cue { position:absolute; z-index:7; left:50%; bottom:clamp(.9rem,2.6vh,1.6rem); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:.2rem; pointer-events:none; }
   .scroll-cue::before { content:''; position:absolute; z-index:-1; inset:-3rem -5rem -2rem; background:radial-gradient(ellipse at 50% 55%, rgba(5,2,10,.62), transparent 70%); }
   .sc-script { font-family:var(--font-hand,'Mansalva',cursive); font-size:clamp(1.5rem,2.3vw,2.2rem); line-height:1; color:#FFD9B8; transform:rotate(-3deg); text-shadow:0 3px 18px rgba(5,2,10,.85); }
   .sc-arrow { width:1.9rem; height:3rem; overflow:visible; animation:sc-bob 1.7s ease-in-out infinite; }
@@ -670,7 +668,7 @@
     animation:sc-glow 2.4s ease-in-out infinite; }
   .sc-mouse { position:relative; width:1.15rem; height:1.8rem; border-radius:1rem; border:1.6px solid #FFD0A8; flex:none; }
   .sc-mouse b { position:absolute; left:50%; top:.28rem; width:.24rem; height:.42rem; margin-left:-.12rem; border-radius:.2rem; background:#FF945A; animation:sc-wheel 1.5s ease-in-out infinite; }
-  @keyframes sc-wheel { 0% { transform:translateY(0); opacity:0; } 25% { opacity:1; } 80% { transform:translateY(.62rem); opacity:0; } 100% { opacity:0; } }
+  @keyframes sc-wheel { 0% { transform:translateY(.62rem); opacity:0; } 25% { opacity:1; } 80% { transform:translateY(0); opacity:0; } 100% { opacity:0; } }
   @keyframes sc-bob { 50% { transform:translateY(7px); } }
   @keyframes sc-glow { 0%,100% { box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 14px 40px rgba(5,2,10,.55), 0 0 0 0 rgba(255,148,90,.45); } 50% { box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 14px 40px rgba(5,2,10,.55), 0 0 0 14px rgba(255,148,90,0); } }
   .progress-track { position:absolute; z-index:8; bottom:0; left:0; width:100%; height:3px; background:rgba(255,255,255,.08); opacity:calc(1 - var(--horizon,0)); }
@@ -683,7 +681,6 @@
     .arrival-kicker { letter-spacing:.17em; }
     .arrival-subtitle { font-size:clamp(1rem,3.5vw,1.3rem); }
     .finale-hint { bottom:4rem; font-size:.56rem; letter-spacing:.12em; }
-    .hero-copy { top:clamp(5.4rem,10vh,6.5rem); width:94%; }
     .portal-visual {
   position: absolute;
   inset: 0;

@@ -3,8 +3,9 @@
   // kind: rings | vinyl | jukebox | curtain | spiral | sleeves | marquee
   import { onMount } from 'svelte';
   import { cinematicReveal } from '../../motion/cinematicReveal.js';
+  import Aura from '../hardware/Aura.svelte';
   import './world.css';
-  let { id = '', kind = 'rings', eyebrow = '', numeral = '02', title = '', em = '', lead = '', chips = [], palette = {}, hint = 'scroll to enter' } = $props();
+  let { id = '', kind = 'rings', eyebrow = '', numeral = '02', title = '', em = '', lead = '', chips = [], palette = {}, hint = 'scroll to enter', bars = null } = $props();
   let on = $state(false), host;
   onMount(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { on = true; return; }
@@ -14,7 +15,7 @@
 
 <header class="we {kind}" class:on bind:this={host} {id} style="--a1:{palette.a1 ?? '#FF945A'};--a2:{palette.a2 ?? '#F660B9'};--a3:{palette.a3 ?? '#C39BFF'};--bg:{palette.bg ?? '#100B1E'}">
   <div class="vis" aria-hidden="true">
-    {#if kind === 'rings'}<i></i><i></i><i></i><i></i>
+    {#if kind === 'rings' || kind === 'day'}<Aura bg="transparent" pulse={.38} bpm={9} colors={[palette.a1 ?? '#FF945A', palette.a2 ?? '#F660B9', palette.a3 ?? '#C39BFF']} />
     {:else if kind === 'vinyl'}<div class="rec"><div class="lbl"></div></div><div class="arm"></div>
     {:else if kind === 'jukebox'}<div class="arch"><span></span><span></span><span></span><span></span></div>
     {:else if kind === 'curtain'}<div class="cur l"></div><div class="cur r"></div><div class="spot"></div>
@@ -22,6 +23,7 @@
     {:else if kind === 'spiral'}<div class="sw"></div><div class="sw s2"></div>
     {:else if kind === 'sleeves'}<div class="sl a"></div><div class="sl b"></div><div class="sl c"></div>{/if}
   </div>
+  {#if bars}<div class="daybars" aria-hidden="true"><div class="bars">{#each bars as b}<i class:peak={b.peak} style:--h={b.h}></i>{/each}</div><span class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></span></div>{/if}
   <div class="num" aria-hidden="true">{numeral}</div>
   <div class="in">
     <p class="eye" use:cinematicReveal={{ y: 20, blur: 8 }}><b class="pl">{numeral}</b>{eyebrow.split(' · ')[0]}<span></span>{eyebrow.split(' · ').slice(1).join(' · ')}</p>
@@ -60,7 +62,14 @@
   .hint span { display: inline-block; margin-left: .4rem; animation: bob 1.8s ease-in-out infinite; color: var(--a1); }
   @keyframes bob { 50% { transform: translateY(5px); } }
 
-  /* rings */
+  .daybars { position: absolute; right: clamp(1.4rem, 7vw, 8rem); bottom: clamp(5rem, 14vh, 9rem); z-index: 1; width: min(34vw, 30rem); }
+  .daybars .bars { display: flex; align-items: flex-end; justify-content: space-between; height: clamp(90px, 18vh, 190px); }
+  .daybars .bars i { display: block; width: 3.2%; height: calc(var(--h) * 100%); border-radius: 99px; background: linear-gradient(180deg, color-mix(in oklab, var(--a2) 80%, white), color-mix(in oklab, var(--a3) 85%, #000)); transform-origin: bottom; transform: scaleY(0); transition: transform 1.4s cubic-bezier(.16,1,.3,1); }
+  .on .daybars .bars i { transform: scaleY(1); } .daybars .bars i:nth-child(n) { transition-delay: calc(.3s + var(--n, 0) * 0s); }
+  .daybars .bars i.peak { background: linear-gradient(180deg, #FFD0A8, var(--a1)); box-shadow: 0 0 26px color-mix(in oklab, var(--a1) 70%, transparent); }
+  .daybars .axis { display: flex; justify-content: space-between; margin-top: .6rem; font: 600 .62rem var(--font-body,'DM Sans',sans-serif); letter-spacing: .16em; color: #A98DB6; }
+  @media (max-width: 900px) { .daybars { left: 1.4rem; right: 1.4rem; width: auto; bottom: 6rem; opacity: .7; } }
+  /* rings (ersetzt durch Aura, Klasse bleibt für alte Kinds) */
   .rings i, .vis > i { position: absolute; left: 50%; top: 50%; width: 60vmin; height: 60vmin; margin: -30vmin; border-radius: 50%; border: 1px solid color-mix(in oklab, var(--a3) 45%, transparent); animation: pull 9s linear infinite; opacity: 0; }
   .vis > i:nth-child(2) { animation-delay: -2.2s; } .vis > i:nth-child(3) { animation-delay: -4.5s; } .vis > i:nth-child(4) { animation-delay: -6.7s; }
   @keyframes pull { 0% { transform: scale(2.4); opacity: 0; } 25% { opacity: .55; } 100% { transform: scale(.08); opacity: 0; } }

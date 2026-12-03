@@ -6,6 +6,7 @@
   import RhythmWorld from "./lib/components/RhythmWorld.svelte";
   import AboutProject from "./lib/components/AboutProject.svelte";
   import PillNavbar from './lib/components/PillNavbar.svelte';
+  import WorldPack from './lib/components/WorldPack.svelte';
   import TimelinePath from './lib/components/TimelinePath.svelte';
   import GravityWorld from './lib/components/worlds/GravityWorld.svelte';
   import ErasWorld from './lib/components/worlds/ErasWorld.svelte';
@@ -38,6 +39,7 @@
 
 <PillNavbar />
 <PortalJourney />
+<WorldPack />
 <main id="data-journey" class="data-journey">
   <TimelinePath />
   <RhythmWorld />

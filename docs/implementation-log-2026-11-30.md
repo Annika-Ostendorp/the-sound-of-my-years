@@ -173,3 +173,46 @@
 - Klassenkonflikt behoben: Aufklapp-Elemente heißen jetzt `.dsc` (vorher `.disc`, kollidierte mit der Schallplatte in W02 Kapitel 5 und W05).
 - W02 Kapitel 3 (Fingerprints): Setlist-Zettel und Wappen nur beim aktiven/gehoverten Tag sichtbar.
 - W03 Kapitel 2: „After X comes most often" eingeklappt.
+
+## Siebenundzwanzigste Etappe – Fassung 2 (Tonband + Diaprojektor), erster Wurf
+- Neu in `src/v2/`: `story.js` (6 Akte, 17 Folien = Frage an die Daten, Jahr-Marker an Datenjahren 2018–2026 ausgerichtet), `Prologue.svelte` (Dachboden, Kamerafahrt, Kiste öffnen, Tonband/Magazin per Drag in die Geräte, „Überspringen“), `QuestionSlide.svelte` (Frage → handschriftliche Vermutung → „Und die Daten?“), `Rig.svelte` (Zählwerk mit interpoliertem Jahr, Spulen drehen mit Scroll, Magazin-Sprungmenü), `V2App.svelte`.
+- `src/main.js`: `?v=2` startet Fassung 2, sonst unverändert v1. `?v=2&skip` überspringt den Prolog.
+- Übergangs-Dias: die bestehenden Kapitel werden je Folie lazy gemountet, die übrigen Kapitel der Welt per CSS ausgeblendet (noch kein `only`-Prop). Alte Kapitel-Optik (Lila in W02) bleibt, bis sie nativ ersetzt werden.
+- Getestet im Harness (1440×900): Prolog-Ablauf bis Start, Fragen-Folien, Zählwerk. Nicht getestet: echter Build, Mobile, Ton.
+
+## Achtundzwanzigste Etappe – Metall-Farbsystem + echte Regler (auf Basis von `_8.zip`)
+- Farbsystem global umgestellt (Skript `remap`): alle gesättigten Farben in Komponenten/CSS/JS auf Messing, Kupfer, Silber, Stahl, Oliv-Messing abgebildet (Helligkeit bleibt). `RayeWorld.svelte` unverändert (eigene Welt); `WorldEntrance.svelte` behält Rot/Gold-Töne für die RAYE-Marquee.
+- LED-Pegel (Gravity W03, 2 Dateien) von Violett-Rosa auf Bernstein→Warmweiß; Glas-Uhr-Shader (`createGlassClock.js`) von Lila/Pfirsich/Eisblau auf Silber/Messing/Stahl.
+- Neu: `hardware/Knob.svelte` – drehbarer Knopf (geriffelter Messingkörper, Skala 0–10, Ziehen/Pfeiltasten/Mausrad, optional Raster-Stufen, ARIA-Slider). Eingesetzt im Radio (W07): TUNING stellt echte Sender ein, VOLUME ist Deko.
+- Vorgängerstand: Feinschliff-5 (Marke/Farbe) ist in dieser Etappe enthalten.
+- Neu: `hardware/DiaOpener.svelte` – Diaprojektor-Motiv aus Fassung 2 in der bestehenden Version: jedes der sieben Welten-Intros hat ein Kapitel-Eröffner-Dia (Frage an die Daten im Dia-Rahmen, Aufblitzen „klack“, Zettel „My memory“, Übergangssatz). Eingebaut in `RhythmWorld` und alle sechs Worlds-Dateien direkt nach dem Welt-Eingang.
+
+## Neunundzwanzigste Etappe – Fundament nach Wrapped-Analyse
+- Analyse der 30 Wrapped-2026-Screens: Prinzipien (ein Satz/eine Zahl/ein Bild, Aura als Datenhintergrund, Ergebnis als Sammelobjekt, Receipts, Label, Zeitreise) vs. Alleinstellung (acht Jahre, Erinnerung gegen Messung).
+- Neu: `hardware/Aura.svelte` (Canvas-Metallbögen, atmen im Takt, Töne brass/silver/ember, dezenter Spektralsaum, Grain), `hardware/TradingCard.svelte` (Kippen, Glanz, Folie, Umdrehen; Slots front/back), `hardware/CardDemo.svelte` (Test: `?c=hardware/CardDemo`, Demo-Karte RAYE mit Wrapped-Werten).
+- Befund: RAYE-Minuten Wrapped 7.805 vs. 7.386 in der Excel-Auswertung – Zählweise/Zeitraum klären, Methodenhinweis auf die Seite.
+- Fingerprints zeigen dieselben 24 Stunden wie die Uhr (RhythmWorld rendert sie noch trotz Kommentar „entfällt“) – zum Entfernen vorgemerkt.
+
+## Dreißigste Etappe – Kartenpack-Portal (auf Basis von `_9.zip`, deine Farben bleiben)
+- Neu: `WorldPack.svelte` zwischen Portal-Flug und Welten (in `App.svelte` eingebunden): holografisches Pack („Womit fängst du an?“), öffnet per Klick oder nach 7 s im Blickfeld; acht Weltkarten als Fächer, Hover = Karte kippt + Klangprobe, Karte anklicken = umdrehen (Frage · Meine Erinnerung · Gemessen), „Hineingehen“ = Sog (Kreis-Wipe in Kartenfarbe) und Sprung zur Welt.
+- Zahlen auf den Karten aus `src/lib/data`: 17:00 (Uhr-Vorschau), 3,9× (RAYE 7.385,6 min vs. Platz 2 1.890,9), 8 Epochen, 158 starke Rückkehrer, 16 % (raye.yearly 2026 = 16,3 %), 8.309 Sessions (Median 23,6 min), 7 Vermutungen.
+- Neu: `hardware/soundFx.js` (Ton nur nach Klick auf „Ton an“, Web-Audio-Motiv je Welt; RAYE spielt 6 s aus `/raye/berlin-concert.mp4` ab 0:40; echte Hörproben später als `sample`-Eintrag pro Karte), `hardware/ChromeGlyph.svelte` (Chrom-Objekte), `TradingCard.svelte` umgebaut (div statt button, Tönung, Hover-Callbacks). RAYE-Karte zeigt ihr Profilbild aus `portal_data.json`.
+- Nicht getan: Der alte Portal-Flug (Fundstücke/Fragenkarten) ist unverändert; Pack ist die Auswahl danach.
+
+## Einunddreißigste Etappe — Karten beruhigt, Welt-02-Einstieg zusammengelegt, Startseite
+- TradingCard: Glanz/Folie folgen dem Zeiger mit Trägheit, Kippwinkel kleiner, Lichtkegel 45 % → 24 %, Folie dezenter. Aura hinter dem Pack langsamer (bpm 11, pulse .32).
+- WorldPack komplett englisch.
+- Portal-Ende ("A day measured in music") zeigt nun die Überleitung "Eight years. Pick a door."; Titel + 24 Stundenbalken wandern in den einzigen Welt-02-Einstieg (World01Intro). Chips: 2 Kapitel. Fingerprints-Abschnitt entfernt.
+- Hero: "Ready to listen back?" → Titel → Frage → Zeitraum, gestaffelt.
+
+## Zweiunddreißigste Etappe — Startseite neu, Welt-02-Einstieg wie die anderen, Portal-Karten
+- WorldPack wieder deutsch (Titel, Fragen, Messwerte).
+- Welt 02 nutzt jetzt WorldEntrance (kind="day") mit vier Kapitel-Chips (Uhr, Vermutung vs. Daten, Seasons, Skips) und den 24 Stundenbalken; World01Intro ist nicht mehr eingebunden.
+- WorldEntrance: pulsierende Kreise (rings) durch ruhige Aura ersetzt (Aura bekommt `colors`, `bg`).
+- HeroContent komplett neu: Titel links (drei Zeilen), Frage rechts, Kapsel mittig; mobil Titel oben, Frage unten.
+- Portal: Hypothesen-Karten im Sammelkarten-Look (Chromrand, Foil, Eckenform).
+
+## Dreiunddreißigste Etappe — Portal beruhigt
+- Portal-Flug: statt 7 wechselnder Fundstücke nur noch 3 (2018, 2022, 2026), immer Polaroid, je eines gegenüber der Hypothese.
+- Startseite: Zeitraum-Info rechts entfernt, Frage kürzer; Scroll-Hinweis nur noch Pill am unteren Rand (Rad-Punkt läuft von unten nach oben), ohne Schrift/Pfeil über der Kapsel.
+- Welt 02: Mini-Diagramm entfernt (überlappte die Chips). Kartentitel wieder englisch wie die Welten.

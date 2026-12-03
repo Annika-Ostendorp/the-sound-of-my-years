@@ -11,6 +11,10 @@
   import rhythmData from '../../data/rhythm_2026_preview.json';
 
   let { note = 'one day, twelve positions' } = $props();
+  // Ein einziger Einstieg für Welt 02: Titel + die 24 Stundenbalken (vorher getrennt im Portal-Ende und hier).
+  const _day = rhythmData.profiles.find((p) => p.id === 'ALL').hours;
+  const _max = Math.max(...(_day ?? [1]));
+  const dayBars = _day.map((v) => ({ h: Math.max(0.08, v / _max), peak: v === _max }));
 
   let host, stage, cv, glow, core, eyebrow, title, lead, chips, noteEl, dust;
   const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -120,17 +124,20 @@
 
     <div class="copy">
       <div class="eyebrow" bind:this={eyebrow}>
-        <span class="num">02</span><i></i><span>WORLD TWO · ENTRANCE</span>
+        <span class="num">02</span><i></i><span>WORLD TWO · LISTENING PATTERNS</span>
       </div>
-      <h2 id="rhythm-title" bind:this={title}>The rhythm<br /><em>of my day.</em></h2>
-      <p class="lead" bind:this={lead}>What does my listening history reveal about an ordinary day?</p>
+      <h2 id="rhythm-title" bind:this={title}>A day measured<br /><em>in music.</em></h2>
+      <p class="lead" bind:this={lead}>An ordinary clock tells the time. Mine tells me when I listened.</p>
+      <div class="day" aria-hidden="true">
+        <div class="bars">{#each dayBars as b}<i class:peak={b.peak} style:--h={b.h}></i>{/each}</div>
+        <span class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></span>
+      </div>
 
       <div class="row" bind:this={chips}>
         <a class="chip" href="#chapter-1"><b>1</b><span>The listening<br />clock</span></a>
         <a class="chip" href="#chapter-2"><b>2</b><span>My guess<br />vs. the data</span></a>
-        <a class="chip" href="#chapter-3"><b>3</b><span>Musical<br />fingerprints</span></a>
       </div>
-      <p class="src">THREE CHAPTERS · SPOTIFY EXTENDED STREAMING HISTORY · {rhythmData.period}</p>
+      <p class="src">TWO CHAPTERS · SPOTIFY EXTENDED STREAMING HISTORY · {rhythmData.period}</p>
 
       <div class="note" bind:this={noteEl}>
         <span class="script">{note}</span>
@@ -163,6 +170,11 @@
   h2 em { font: italic 400 1.08em/1 var(--font-editorial, 'Instrument Serif', serif); background: linear-gradient(90deg, #FFB98E, #F660B9); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -.02em; padding-right: .12em; }
   .lead { margin: clamp(1rem, 2.4vh, 1.8rem) 0 0; max-width: 28ch; font: 400 clamp(1.3rem, min(2.4vw, 4vh), 2.4rem)/1.22 var(--font-editorial, 'Instrument Serif', serif); color: #EBD3E6; }
 
+  .day { margin-top: clamp(1rem, 2.6vh, 1.8rem); width: fit-content; }
+  .bars { display: flex; align-items: flex-end; gap: clamp(3px,.45vw,7px); height: clamp(46px, 8vh, 84px); }
+  .bars i { display: block; width: clamp(5px,.75vw,11px); height: calc(var(--h) * 100%); border-radius: 99px; background: linear-gradient(180deg,#F4A9D0,#9B6BE8); }
+  .bars i.peak { background: linear-gradient(180deg,#FFD0A8,#FF945A); box-shadow: 0 0 22px rgba(255,148,90,.7); }
+  .axis { display: flex; justify-content: space-between; margin-top: .45rem; font: 600 .6rem var(--font-body,'DM Sans',sans-serif); letter-spacing: .14em; color: #A98DB6; }
   .row { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: clamp(1.4rem, 3vh, 2.6rem); }
   .chip { display: flex; align-items: center; gap: .85rem; padding: .85rem 1.2rem .85rem 1.05rem; border-radius: 20px;
     background: linear-gradient(145deg, rgba(255,255,255,.11), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.14);
