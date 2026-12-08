@@ -35,3 +35,10 @@
 - Portal abgeschlossen: vier Fragen als Text für Screenreader; Skip-Button nach dem Ausblenden `visibility:hidden` (nicht mehr per Tab erreichbar); Scroll-Hinweis ~14px, Skip ~15px, Ankunfts-Overline größer; Begriffe vereinheitlicht ("Worlds", Overline "01 · THE PORTAL", Titel "Eight years. Seven worlds."); eine Akzentfarbe (Pfirsich #FFD9BF) für hervorgehobene Wörter; Ankunfts-Untertitel in Instrument Serif (Designsystem).
 - Portal-Fragen: Text blendet von links nach rechts ein (Maske `--wipe`, zusätzlich Blur/Herangleiten); Frage 1: animierte Uhr (Stundenring + Zeiger); Frage 2: drei Cover der längsten Pausen, leicht gedreht; Frage 4: zwei Tagesprofile (SAT/SUN) mit Fläche, die sich beim Einrasten übereinanderschieben. `--lock` jetzt weich über die ganze Einblendung.
 - Portal Frage 1: aufgeräumtes Zifferblatt (12 Striche, laufende Zeiger) mit orangem Sektor bei meiner lautesten Stunde statt Balkenring; Frage 2: Cover 2 und 3 voll deckend, weniger Überlappung.
+
+## Kartenauswahl (WorldPack)
+- Texte: Titel/Fragen neu (My day · Which hour is really mine? / Artists · Whose music pulls me in the most? / Eras · Did my taste change, or only my playlists? / Comebacks · Which songs found their way back? / RAYE · Who stayed when everything else moved on? / Rabbit hole · Where does one song lead me? / Expectations · Did I guess myself right?); Eyebrow "Eight years · seven worlds".
+- Ablenkende Ringe + kreisender Punkt und die pulsierende Zahl entfernt; Zahl bleibt statisch, Titel/Frage größer.
+- Hörprobe: Start um 180 ms entprellt (vorbeistreifen startet nichts), Stopp auch beim Verlassen der ganzen Kartenreihe; `spStop()` prüft 3,5 s lang nach und pausiert erneut, falls der Spotify-Embed verspätet startet.
+- Kartenauswahl: Farben reduziert – Karten im Ruhezustand neutral (dunkles Glas), eigene Weltfarbe nur bei Hover/Fokus (`glow` in TradingCard); Buttons als Outline in Pfirsich statt Pink; "you" in Pfirsich; Aura gedämpft.
+- Kartenauswahl: Sound-Button aktiv in Pfirsich (statt Pink), Überschrift "Where do you wanna start?", Hintergrund-Aura wieder farbig wie zuvor.

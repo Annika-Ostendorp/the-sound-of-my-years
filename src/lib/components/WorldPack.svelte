@@ -21,14 +21,18 @@
     Object.entries(DOOR).forEach(([k, [t, a]]) => { if (!previews[k]) findPreview(t, a).then((r) => { if (r) { previews[k] = r; preload(r.url); } }); });
     const unE = subscribeEnabled((v) => (sound = v));
     const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; if (e.isIntersecting && !opened && !collection) timer = setTimeout(() => (opened = true), 7000); }, { threshold: .55 });
-    io.observe(host); return () => { io.disconnect(); clearTimeout(timer); stop(); unE(); };
+    io.observe(host); return () => { io.disconnect(); clearTimeout(timer); clearTimeout(ht); stop(); unE(); };
   });
   // Klick aufs Pack ist eine Nutzergeste: Ton geht gleich an (per Schalter wieder aus), Hörproben werden vorgeladen.
   const open = (e) => { opened = true; clearTimeout(timer); if (e?.isTrusted && !sound) sound = setSound(true); if (sound) { playMotif('portal'); warm(); } };
   const warm = () => Object.entries(previews).forEach(([k, v]) => !k.includes(':') && preload(v.url));
   const toggleSound = () => { sound = setSound(!sound); if (sound) { playMotif('portal'); warm(); } };
   // Hörprobe: previews.json (scripts/fetch_previews.py), sonst public/samples/<id>.mp3. Fehlt die Datei, spielt automatisch das synthetische Motiv.
-  const hover = (w) => { if (!sound) return; const pv = previews[w.id]; pv ? playSample(w.id, pv.url, 0, 30, true, null, true) : playSample(w.id, w.sample?.src ?? `/samples/${w.id}.mp3`, w.sample?.from ?? 30, 6); };
+  const NEUTRAL = ['#2c2448', '#17112c', '#241b3c'];
+  let ht;
+  const leaveCard = () => { clearTimeout(ht); stop(); };
+  const hover = (w) => { clearTimeout(ht); if (!sound) return; ht = setTimeout(() => startHover(w), 180); };
+  const startHover = (w) => { const pv = previews[w.id]; pv ? playSample(w.id, pv.url, 0, 30, true, null, true) : playSample(w.id, w.sample?.src ?? `/samples/${w.id}.mp3`, w.sample?.from ?? 30, 6); };
   function enter(w, e) {
     e.stopPropagation(); stop();
     const r = e.currentTarget.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -44,27 +48,26 @@
   const scrollBy = (d) => fan.scrollBy({ left: d * Math.min(520, innerWidth * .6), behavior: 'smooth' });
 </script>
 
-<section class="pack" id={collection ? 'collection' : 'pack'} bind:this={host} aria-label="Choose a card">
+<section class="pack" id={collection ? 'collection' : 'pack'} bind:this={host} aria-label="Choose a world">
   <Aura pulse={opened ? .32 : .28} bpm={opened ? 11 : 9} />
   <header>
-    <p class="eyebrow">{collection ? 'Your collection' : 'Eight years · eight cards'}</p>
-    <h2>{#if collection}Eight worlds, <em>one</em> archive.{:else}Where do <em>you</em> start?{/if}</h2>
+    <p class="eyebrow">{collection ? 'Your collection' : 'Eight years · seven worlds'}</p>
+    <h2>{#if collection}Seven worlds, <em>one</em> archive.{:else}Where do <em>you</em> wanna start?{/if}</h2>
     <button class="snd" onclick={toggleSound} aria-pressed={sound}>{sound ? 'Sound on' : 'Sound off'}</button>
   </header>
 
   {#if !opened && !collection}
     <button class="foilpack" onclick={open} aria-label="Open the pack">
-      <i class="sheen"></i><span class="k">Collector pack</span><span class="t">The Sound<br/>of My Years</span><span class="n">No. 1–8</span><span class="h">Tap to open</span>
+      <i class="sheen"></i><span class="k">Collector pack</span><span class="t">The Sound<br/>of My Years</span><span class="n">Seven worlds</span><span class="h">Tap to open</span>
     </button>
   {/if}
 
-  <div class="fan" class:on={opened} bind:this={fan} role="list">
+  <div class="fan" class:on={opened} bind:this={fan} role="list" onpointerleave={leaveCard}>
     {#each worlds as w, i}
       <div class="slot" role="listitem" style="--i:{i}">
-        <TradingCard variant="door" flippable={false} width="min(17.5rem, 70vw)" label={w.title} tint={w.tint} onhover={() => hover(w)} onleave={stop}>
+        <TradingCard variant="door" flippable={false} width="min(17.5rem, 70vw)" label={w.title} tint={NEUTRAL} glow={w.tint[0]} onhover={() => hover(w)} onleave={leaveCard}>
           {#snippet front()}
             <span class="dn" aria-hidden="true">{w.no}</span>
-            <span class="arc" aria-hidden="true"><i></i><i></i><i></i><i></i><u></u></span>
             <span class="ttl">{w.title}</span>
             <span class="dq">{w.q}</span>
             {#if previews[w.id]}<span class="np" aria-hidden="true">♪ {previews[w.id].title} · {previews[w.id].artist}</span>{/if}
@@ -87,8 +90,8 @@
   .pack:not(#collection)::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 14vh; z-index: 0; pointer-events: none; background: linear-gradient(#0b0716, transparent); }
   header { text-align: center; padding: 0 1.2rem; }
   .eyebrow { margin: 0 0 .9rem; font: 500 .68rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .28em; text-transform: uppercase; color: #cdb5d2; }
-  h2 { margin: 0; font: 400 clamp(2.4rem, 6.4vw, 5.6rem)/1.02 var(--font-editorial, Georgia, serif) !important; font-size: clamp(2.4rem, 6.4vw, 5.6rem) !important; letter-spacing: -.01em; } h2 em { color: #f660b9; }
-  .snd { margin-top: 1.4rem; background: rgba(255,255,255,.06); border: 1px solid rgba(195,155,255,.45); color: #e6d0e4; border-radius: 99px; padding: .5rem 1.1rem; font: 600 .64rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; text-transform: uppercase; cursor: pointer; } .snd[aria-pressed='true'] { background: #f660b9; border-color: #f660b9; color: #1b0c2c; }
+  h2 { margin: 0; font: 400 clamp(2.4rem, 6.4vw, 5.6rem)/1.02 var(--font-editorial, Georgia, serif) !important; font-size: clamp(2.4rem, 6.4vw, 5.6rem) !important; letter-spacing: -.01em; } h2 em { color: #FFD9BF; }
+  .snd { margin-top: 1.4rem; background: rgba(255,255,255,.06); border: 1px solid rgba(195,155,255,.45); color: #e6d0e4; border-radius: 99px; padding: .5rem 1.1rem; font: 600 .74rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .18em; text-transform: uppercase; cursor: pointer; } .snd[aria-pressed='true'] { background: rgba(255,217,191,.14); border-color: rgba(255,217,191,.7); color: #FFD9BF; }
   .foilpack { position: absolute !important; z-index: 3 !important; top: 50%; left: 50%; width: min(17rem, 62vw); aspect-ratio: 5 / 7.4; transform: translate(-50%, -38%); border: 0; border-radius: 1rem; cursor: pointer; overflow: hidden; display: grid; align-content: space-between; justify-items: start; padding: 1.4rem; text-align: left; color: #14091f;
     background: linear-gradient(125deg, #f6e9ff, #b8d6ff 25%, #ffe0f0 45%, #c9ffe6 62%, #ffe6b8 80%, #e9d1ff); box-shadow: 0 2rem 4rem rgba(0,0,0,.6), 0 0 6rem rgba(246,96,185,.35); animation: bob 3.2s ease-in-out infinite; }
   .foilpack .sheen { position: absolute; inset: -40%; background: linear-gradient(100deg, transparent 40%, rgba(255,255,255,.75) 50%, transparent 60%); animation: sheen 3.4s linear infinite; }
@@ -101,20 +104,15 @@
   .fan.on .slot:hover, .fan.on .slot:focus-within { z-index: 5; transform: translateY(-1.4rem) scale(1.05); transition-delay: 0s; }
   .top { display: flex; justify-content: space-between; align-items: baseline; } .top b { font: 400 1.4rem var(--font-editorial, Georgia, serif); color: #ffb98e; } .top small, .k { font: 600 .52rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; text-transform: uppercase; color: #cdb5d2; }
   .dn { position: absolute; left: 0; right: 0; top: 11%; text-align: center; font: 700 4.6rem/1 var(--font-family, 'Syne', sans-serif); letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px rgba(255,236,220,.85); }
-  .arc { position: absolute; left: 50%; top: 4%; width: 78%; aspect-ratio: 1; translate: -50% 0; pointer-events: none; } .arc i { position: absolute; inset: calc(var(--k, 0) * 9%); border-radius: 50%; border: 1px solid rgba(255,236,220,.28); } .arc i:nth-child(2) { --k: 1; } .arc i:nth-child(3) { --k: 2; } .arc i:nth-child(4) { --k: 3; }
-  .arc i { animation: ring 5.2s ease-in-out infinite; animation-delay: calc(var(--k, 0) * -1.3s); } @keyframes ring { 0%, 100% { transform: scale(1); opacity: .55; } 50% { transform: scale(1.09); opacity: 1; } }
-  .arc u { position: absolute; inset: 0; border-radius: 50%; animation: orbit 9s linear infinite; } .arc u::after { content: ''; position: absolute; left: 50%; top: -.35rem; width: .7rem; height: .7rem; margin-left: -.35rem; border-radius: 50%; background: #fff3ee; box-shadow: 0 0 .9rem .25rem rgba(255,200,230,.85); } @keyframes orbit { to { transform: rotate(360deg); } }
-  .slot:hover .arc i { animation-duration: 2.2s; } .slot:hover .arc u { animation-duration: 3.4s; }
-  .dn { animation: breathe 4.8s ease-in-out infinite; } @keyframes breathe { 50% { -webkit-text-stroke-color: #fff; transform: scale(1.04); } }
   .np { position: absolute; left: 8%; right: 8%; bottom: 17%; font: 600 .62rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .08em; color: #cdb5d2; opacity: 0; transform: translateY(.3rem); transition: opacity .3s, transform .3s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .slot:hover .np, .slot:focus-within .np { opacity: 1; transform: none; }
-  .dq { display: block; margin-top: .6rem; font: italic 400 1.05rem/1.2 var(--font-editorial, Georgia, serif); color: #e6d0e4; }
+  .dq { display: block; margin-top: .6rem; font: italic 400 1.2rem/1.25 var(--font-editorial, Georgia, serif); color: #e6d0e4; }
   .glyph { display: block; width: 56%; aspect-ratio: 1; margin: 6% auto 0; }
   .glyph.photo { border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 .22rem #120c24, 0 0 0 .3rem rgba(255,226,180,.85), 0 .8rem 1.6rem rgba(0,0,0,.55); } .glyph img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .ttl { display: block; margin-top: 62%; font: 400 1.5rem/1.05 var(--font-editorial, Georgia, serif); color: #f8eee8; }
+  .ttl { display: block; margin-top: 62%; font: 400 1.95rem/1.05 var(--font-editorial, Georgia, serif); color: #f8eee8; }
   .hero { position: absolute; left: 8%; right: 8%; bottom: 18%; display: grid; border-top: 1px solid rgba(195,155,255,.35); padding-top: .5rem; } .hero b { font: 700 1.9rem/1 var(--font-body, 'DM Sans', sans-serif); color: #ffb98e; letter-spacing: -.02em; } .hero small { font: 500 .6rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .16em; text-transform: uppercase; color: #cdb5d2; margin-top: .25rem; }
   .q { display: block; margin: 1.2rem 0 1rem; font: 400 1.35rem/1.12 var(--font-editorial, Georgia, serif); } .hand { display: block; margin: .3rem 0 .9rem; font: 400 1.15rem/1.25 var(--font-hand, 'Mansalva', cursive); color: #ffd0a8; } .meas { display: block; margin-top: .3rem; font: 500 .86rem/1.4 var(--font-body, 'DM Sans', sans-serif); color: #f8eee8; }
-  .go { position: absolute; left: 8%; right: auto; bottom: 5%; width: fit-content; gap: .8rem; border: 0; border-radius: 99px; padding: .55rem .9rem; background: #f660b9; color: #1b0c2c; font: 700 .62rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; text-transform: uppercase; cursor: pointer; display: flex; justify-content: space-between; align-items: center; z-index: 6; } .go:hover { background: #ff945a; } .go i { font-style: normal; }
+  .go { position: absolute; left: 8%; right: auto; bottom: 5%; width: fit-content; gap: .8rem; border: 1px solid rgba(255,217,191,.6); border-radius: 99px; padding: .6rem 1rem; background: transparent; color: #FFD9BF; font: 700 .72rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .18em; text-transform: uppercase; cursor: pointer; display: flex; justify-content: space-between; align-items: center; z-index: 6; transition: background .2s, color .2s; } .go:hover, .go:focus-visible { background: #FFD9BF; color: #1b0c2c; } .go i { font-style: normal; }
   .nav { display: flex; align-items: center; gap: 1.2rem; font: 500 .62rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; text-transform: uppercase; color: #cdb5d2; } .nav button { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid rgba(195,155,255,.45); background: rgba(255,255,255,.05); color: #f8eee8; cursor: pointer; font-size: 1rem; } .nav button:hover { background: #f660b9; color: #1b0c2c; }
   .warp { position: fixed !important; inset: 0; z-index: 200 !important; background: radial-gradient(circle at 50% 50%, #fff3ee, var(--c) 35%, #0b0716 100%); }
-  @media (prefers-reduced-motion: reduce) { .arc i, .arc u, .dn { animation: none; } .foilpack, .foilpack .sheen { animation: none; } .slot { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .foilpack, .foilpack .sheen { animation: none; } .slot { transition: none; } }
 </style>

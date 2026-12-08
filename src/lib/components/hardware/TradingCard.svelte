@@ -1,7 +1,7 @@
 <script>
   // Metall-Sammelkarte: Kippen mit dem Zeiger, wandernder Glanz, Folien-Schimmer, Umdrehen per Klick/Enter.
   // Vorderseite = Slot "front" (Messung), Rückseite = Slot "back" (Erinnerung vs. Messung).
-  let { width = '19rem', serial = '', label = 'Karte', front, back, flipped = $bindable(false), variant = 'card', flippable = true, tint = ['#4a3a8c', '#1d1240', '#3a1f5c'], onhover = () => {}, onleave = () => {} } = $props();
+  let { width = '19rem', serial = '', label = 'Karte', front, back, flipped = $bindable(false), variant = 'card', flippable = true, tint = ['#4a3a8c', '#1d1240', '#3a1f5c'], glow = '#c39bff', onhover = () => {}, onleave = () => {} } = $props();
   let el, rx = $state(0), ry = $state(0), mx = $state(50), my = $state(50), hov = $state(false);
   const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Glanz und Folie folgen dem Zeiger mit Trägheit (sanftes Nachziehen statt 1:1), damit nichts flackert.
@@ -20,7 +20,7 @@
 </script>
 
 <div class="card3d {variant}" style="--w:{width}">
-  <div class="tilt" bind:this={el} style="--rx:{rx}deg;--ry:{ry}deg;--mx:{mx}%;--my:{my}%;--ca:{tint[0]};--cb:{tint[1]};--cc:{tint[2]}" onpointermove={move} onpointerleave={leave}>
+  <div class="tilt" bind:this={el} style="--hc:{glow};--rx:{rx}deg;--ry:{ry}deg;--mx:{mx}%;--my:{my}%;--ca:{tint[0]};--cb:{tint[1]};--cc:{tint[2]}" onpointermove={move} onpointerleave={leave}>
     <div class="flipper" class:flipped class:hov onclick={flip} onkeydown={key} role={flippable ? 'button' : 'group'} tabindex={flippable ? 0 : -1} aria-label={flippable ? `${label} – umdrehen` : label} aria-pressed={flippable ? flipped : undefined}>
       <span class="face front"><span class="in">{@render front?.()}</span><i class="foil"></i><i class="glare"></i>{#if serial}<em class="serial">{serial}</em>{/if}</span>
       {#if flippable}<span class="face back"><span class="in">{@render back?.()}</span><i class="foil"></i><i class="glare"></i></span>{/if}
@@ -52,5 +52,9 @@
   .door .face { border-radius: 50% 50% 1.1rem 1.1rem / 22% 22% 1.1rem 1.1rem; background: radial-gradient(120% 70% at 50% 0%, color-mix(in oklab, var(--ca) 80%, #fff 8%), transparent 70%), linear-gradient(180deg, var(--cb), #0b0716 78%); box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--ca) 70%, #fff 20%), 0 1.4rem 2.6rem rgba(0,0,0,.6), 0 0 3rem color-mix(in oklab, var(--ca) 45%, transparent); }
   .door .face.back { background: linear-gradient(180deg, var(--cb), #0b0716 80%); }
   .door .foil, .door .glare { display: none; }
+  /* Eigene Weltfarbe erscheint erst beim Hovern/Fokussieren (Ruhezustand bleibt neutral) */
+  .door .face.front::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .45s ease;
+    background: radial-gradient(120% 70% at 50% 0%, color-mix(in oklab, var(--hc) 75%, #fff 6%), transparent 72%), linear-gradient(180deg, color-mix(in oklab, var(--hc) 30%, #0b0716), transparent 80%); }
+  .door .flipper.hov .face.front::after, .door .tilt:focus-within .face.front::after { opacity: .9; }
   @media (prefers-reduced-motion: reduce) { .tilt, .flipper { transition: none; } }
 </style>

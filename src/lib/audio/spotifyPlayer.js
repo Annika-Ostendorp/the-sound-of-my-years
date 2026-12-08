@@ -51,6 +51,10 @@ export async function spPlay(uri, loop) {
     return false;
   } catch { return false; }
 }
-export function spStop() { want = null; try { ctrl?.pause(); } catch {} clearTimeout(hideT); hideT = setTimeout(() => show(false), 600); }
+let guard = 0;
+export function spStop() { want = null; try { ctrl?.pause(); } catch {}
+  // Der Embed startet manchmal verspätet nach einem Abbruch: ein paar Sekunden lang nachprüfen und erneut pausieren.
+  clearInterval(guard); let n = 0; guard = setInterval(() => { if (want || ++n > 14) return clearInterval(guard); if (!st.paused) { try { ctrl?.pause(); } catch {} } }, 250);
+  clearTimeout(hideT); hideT = setTimeout(() => show(false), 600); }
 export const spPos = () => (st.paused ? st.pos : st.pos + (performance.now() - st.t) / 1000);
 export const spWarm = () => { build().catch(() => {}); };
