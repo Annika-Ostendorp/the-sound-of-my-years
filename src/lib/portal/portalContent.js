@@ -36,7 +36,7 @@ export const habitArt = { bars: norm(profile('ALL')) };
 export const rayeArt = { name: 'RAYE', image: data.raye.image, covers: data.raye.top, hours: data.raye.hours };
 
 export const returningArt = {
-  tiles: data.comebacks.slice(0, 3),
+  tiles: [...data.comebacks].sort((a, b) => b.gapDays - a.gapDays).slice(0, 3), // die drei längsten Pausen
   years: (c) => Math.round((c.gapDays / 365) * 10) / 10
 };
 

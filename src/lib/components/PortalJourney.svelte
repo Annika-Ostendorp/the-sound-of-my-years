@@ -35,7 +35,7 @@
 
   // Platzhalter-Daten: siehe src/lib/data/portal_cards.json (Mapping auf capsule.json / memories.json dort erklärt).
   // Ruhiger Flug: genau ein Fundstück je Hypothese (2018, 2022, 2026), immer dieselbe Form, damit pro Moment nur eine Sache im Fokus steht.
-  const cardData = (portalCards.cards ?? portalCards).filter((_, i) => [0, 3, 6].includes(i)).map((c) => ({ ...c, format: 'polaroid' }));
+  const cardData = []; // Keine schwebenden Karten mehr: Fokus liegt auf den vier Fragen.
   // Seitenlage der Karten (vw/vh vom Zentrum), bewusst gegenüber dem jeweils sichtbaren Zitat und
   // oberhalb/unterhalb des Textbandes, damit Zitate lesbar bleiben.
   // Jede Seitenkarte steht auf der Seite GEGENÜBER der gerade sichtbaren Hypothesen-Karte und gleitet von dort herein.
@@ -295,12 +295,13 @@
             el.style.opacity = String(opacity);
             // Von unten hinein, nach oben hinaus; rückwärts scrollen kehrt die Richtung um.
             const dir = current < (cue.start + cue.end) / 2 ? 1 : -1;
-            el.style.transform = `translate3d(0, calc(-50% + ${Math.round((1 - opacity) * 28 * dir)}px), 0)`;
-            el.style.filter = opacity >= 0.995 ? 'none' : `blur(${((1 - opacity) * 9).toFixed(2)}px)`;
+            el.style.transform = `translate3d(0, calc(-50% + ${Math.round((1 - opacity) * 28 * dir)}px), 0) scale(${(1 + (1 - opacity) * 0.035).toFixed(4)})`;
+            el.style.filter = opacity >= 0.995 ? 'none' : `blur(${((1 - opacity) * 16).toFixed(2)}px)`;
             // Einrasten: sobald die Karte komplett scharf ist, pulsiert ein Glow und der Hinweis
             // "weiterscrollen" erscheint. Beim Zurückscrollen löst sich das wieder (reversibel).
-            const lock = smoothstepLock(opacity);
+            const lock = opacity * opacity * (3 - 2 * opacity);
             el.style.setProperty('--lock', lock.toFixed(3));
+            el.style.setProperty('--wipe', ((t) => t * t * (3 - 2 * t))(Math.min(1, opacity * 1.1)).toFixed(3));
             el.style.setProperty('--prog', Math.max(0, Math.min(1, (current - cue.start) / (cue.end - cue.start))).toFixed(3));
             const isLocked = opacity >= 0.985;
             if (isLocked !== (el.dataset.locked === '1')) {
@@ -344,7 +345,7 @@
           // Colour and luminance bridge into the first world's own backdrop.
           if (handoff) handoff.style.opacity = String(rangeProgress(currentHold, PORTAL_TIMING.handoff.start, PORTAL_TIMING.handoff.end));
           if (hint) hint.style.opacity = String(1 - rangeProgress(current, 0.02, 0.08));
-          if (skip && hero) { skip.style.opacity = hero.style.opacity; skip.style.pointerEvents = Number(hero.style.opacity) > 0.15 ? 'auto' : 'none'; }
+          if (skip && hero) { skip.style.opacity = hero.style.opacity; const on = Number(hero.style.opacity) > 0.15; skip.style.pointerEvents = on ? 'auto' : 'none'; skip.style.visibility = on ? 'visible' : 'hidden'; }
           // The progress line includes the shorter finale section.
           if (progressBar) progressBar.style.transform = `scaleX(${currentOverall})`;
 
@@ -389,23 +390,8 @@
 </script>
 
 {#snippet quoteBody(thought, i)}
-  <span class="qc-clip" aria-hidden="true"><span class="qc-sheen"></span></span>
   <QuoteArt id={thought.id} side={thought.side} />
-  <div class="qc-head">
-    <span class="memory-counter">{thought.eyebrow}</span>
-    <span class="qc-tag">HYPOTHESIS · BEFORE THE DATA</span>
-  </div>
   <p class="memory-thought">{thought.title}<br /><em>{thought.emphasis}</em></p>
-  <div class="qc-foot" aria-hidden="true">
- <svg class="mc-wave" viewBox="0 0 112 28" preserveAspectRatio="none">
-      {#each habitArt.bars as v, k (k)}
-        {@const h = 0.12 + 0.88 * v}
-        <rect x={k * 4.65} y={14 - h * 13} width="2.8" height={h * 26} rx="1.2" />
-      {/each}
-    </svg>
-    <span class="qc-cue">KEEP SCROLLING <b>↓</b></span>
-  </div>
-  <span class="qc-progress" aria-hidden="true"></span>
 {/snippet}
 
 {#snippet cardBody(card, i)}
@@ -451,11 +437,10 @@
       <div bind:this={handoff} class="portal-handoff" aria-hidden="true" style:opacity="0"></div>
       <div class="arrival-horizon" aria-hidden="true"></div>
       <div bind:this={arrival} class="arrival" aria-hidden="true" style:opacity="0">
-        <span class="arrival-overline"><b>01</b> WORLD ONE <i aria-hidden="true"></i> THE PORTAL</span>
-        <p class="arrival-title">Eight years.<br /><em>Pick a door.</em></p>
-        <p class="arrival-subtitle">Every card is a world built from my own listening history.<br />Start wherever your curiosity pulls.</p>
+        <span class="arrival-overline"><b>01</b> THE PORTAL</span>
+        <p class="arrival-title">Eight years.<br /><em>Seven worlds.</em></p>
+        <p class="arrival-subtitle">Start wherever you like.</p>
       </div>
-      <div bind:this={finaleHint} class="finale-hint" aria-hidden="true" style:opacity="0">SCROLL TO EXPLORE THE DATA <span>↓</span></div>
     {/if}
 
     <button type="button" bind:this={skip} class="skip" onclick={skipToWorlds} style:opacity={fallback ? '1' : '0'}>Skip the portal <span aria-hidden="true">↓</span></button>
@@ -464,7 +449,7 @@
       <span class="sc-pill"><i class="sc-mouse"><b></b></i><span>SCROLL TO ENTER THE PORTAL</span></span>
     </div>
     <div class="progress-track" aria-hidden="true"><div bind:this={progressBar} class="progress-fill"></div></div>
-    <span class="sr-only">Scroll through an abstract liquid-glass portal. Four memory questions and floating memory cards from 2018 to 2026 introduce the data journey. Use Skip to the Data to bypass this animation.</span>
+    <span class="sr-only">Scroll through an abstract glass portal. Four questions about my own listening appear on the way: {#each thoughts as thought (thought.id)}<span>{thought.title} {thought.emphasis}</span> {/each} Use the Skip the portal button to jump straight to the worlds.</span>
   </div>
 
   {#if fallback}
@@ -475,11 +460,6 @@
           <li class="memory static-quote">{@render quoteBody(thought, i)}</li>
         {/each}
       </ol>
-      <ul class="static-cards" aria-label="Memory moments from 2018 to 2026">
-        {#each cardData as card, i (i)}
-          <li class="mem-card static-card {card.format}">{@render cardBody(card, i)}</li>
-        {/each}
-      </ul>
     </div>
   {/if}
 </section>
@@ -504,45 +484,16 @@
   .static-portal { object-fit:contain; opacity:.85; }
   .portal-stage:after { content:''; position:absolute; z-index:2; inset:0; background:linear-gradient(to bottom,rgba(4,2,9,.28),transparent 25%,transparent 72%,rgba(4,2,9,.43)); pointer-events:none; }
   .hero-copy { position: absolute; z-index: 4; top: 0; left: 50%; width: 100vw; height: 100vh; height: 100svh; transform: translateX(-50%); pointer-events: none; will-change: opacity, transform; }
-  /* Hypothesen-Karten: gleiche Gestaltung wie die Erinnerungskarten (Cover, Waveform, Glas),
-     aber größer, dunkler hinterlegt und damit gut lesbar. Kein backdrop-filter über dem
-     animierten Canvas (zu teuer) -> dunkle Glasfläche mit Lichtkanten. */
+  /* Erinnerungsfragen: keine Karte, nur Frage + verschwommener Erinnerungsfetzen (siehe QuoteArt).
+     Ein weicher dunkler Schleier hinter dem Text sichert die Lesbarkeit über dem Tunnel. */
   .memory { --lock:0; --prog:0; position:absolute; z-index:5; left:8vw; top:50%; width:min(36rem,44vw);
-    padding:1.35rem 1.6rem 1.5rem; border-radius:2rem; overflow:visible; isolation:isolate; text-align:left; pointer-events:none;
-    color:#fff0fa; will-change:opacity,transform,filter;
-    background:
-      linear-gradient(145deg, rgba(255,255,255,calc(.12 + var(--lock)*.08)), rgba(255,255,255,.03) 55%, rgba(246,96,185,.08)),
-      linear-gradient(160deg, rgba(38,20,70,.82), rgba(14,7,30,.78));
-    border:1px solid rgba(255,238,248,calc(.22 + var(--lock)*.4));
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,calc(.28 + var(--lock)*.3)),
-      inset 0 -22px 50px rgba(246,96,185,calc(.05 + var(--lock)*.12)),
-      0 34px 80px rgba(4,1,12,.55),
-      0 0 calc(10px + var(--lock)*70px) rgba(255,148,90,calc(var(--lock)*.4)); }
-
-  /* Fragenkarten im Sammelkarten-Look (gleiche Sprache wie das Kartenpack): Chromrand, Foil-Streifen, eine Ecke abgerundet. */
-  .memory { border-radius:1.5rem 1.5rem 1.5rem 3.4rem; border:0;
-    background:
-      radial-gradient(120% 90% at 100% 0%, rgba(246,96,185,calc(.22 + var(--lock)*.18)), transparent 60%),
-      linear-gradient(155deg, #3a2470 0%, #1d1240 40%, #100b1e 66%, #4a1f5c 100%);
-    box-shadow:
-      0 0 0 1px rgba(230,220,255,.6), 0 0 0 .3rem #120c24, 0 0 0 .36rem rgba(195,155,255,.75),
-      0 34px 80px rgba(4,1,12,.6),
-      0 0 calc(10px + var(--lock)*70px) rgba(246,96,185,calc(var(--lock)*.38)); }
-  .memory::after { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; mix-blend-mode:color-dodge; opacity:calc(.1 + var(--lock)*.22);
-    background:linear-gradient(115deg, transparent 22%, rgba(255,150,160,.5) 36%, rgba(255,230,150,.5) 44%, rgba(140,230,200,.5) 52%, rgba(150,180,255,.45) 60%, transparent 74%);
-    background-size:240% 240%; background-position:calc(100% - var(--prog) * 100%) 40%; filter:saturate(.45); }
-  .memory-counter { color:#ffb98e; }
+    padding:0; text-align:left; pointer-events:none; color:#fff0fa; will-change:opacity,transform,filter; isolation:isolate; }
+  .memory::before { content:''; position:absolute; z-index:-1; inset:-4rem -5rem; background:radial-gradient(closest-side, rgba(5,2,10,.66), transparent); }
   .memory.right { left:auto; right:8vw; top:54%; }
-  .qc-clip { position:absolute; z-index:-1; inset:0; border-radius:inherit; overflow:hidden; pointer-events:none; }
-  .qc-sheen { position:absolute; inset:-40%; pointer-events:none; mix-blend-mode:screen; filter:blur(20px);
-    background:conic-gradient(from 210deg at 30% 20%, rgba(255,148,90,0), rgba(246,96,185,.3), rgba(156,137,220,.26), rgba(255,148,90,0) 60%);
-    opacity:calc(.18 + var(--lock)*.7); }
-  .qc-head { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; flex-wrap:wrap; }
+  .memory-counter { display:block; color:#ffb98e; }
   .memory-counter { margin:0; font-family:var(--font-body,'DM Sans',sans-serif); letter-spacing:.24em; font-size:clamp(.62rem,.78vw,.78rem); font-weight:700; color:#ffd0a8; }
-  .qc-tag { font-family:var(--font-body,'DM Sans',sans-serif); font-size:.58rem; font-weight:700; letter-spacing:.2em; color:#d9c2ee; opacity:.8; }
-  .memory-thought { font-family:var(--font-editorial,'Instrument Serif',Georgia,serif); font-size:clamp(2.4rem,4.4vw,4.9rem); font-weight:400; line-height:1.02; letter-spacing:-.022em; margin:1rem 0 1.15rem; color:#fff0fa; text-shadow:0 3px 24px rgba(0,0,0,.6); }
-  .memory-thought em { font-family:inherit; font-style:italic; font-weight:400; letter-spacing:-.012em; color:#ffd2e6; }
+  .memory-thought { -webkit-mask-image:linear-gradient(90deg,#000 calc(var(--wipe,1) * 130% - 30%), transparent calc(var(--wipe,1) * 130%)); mask-image:linear-gradient(90deg,#000 calc(var(--wipe,1) * 130% - 30%), transparent calc(var(--wipe,1) * 130%)); padding-bottom:.12em; font-family:var(--font-editorial,'Instrument Serif',Georgia,serif); font-size:clamp(2.4rem,4.4vw,4.9rem); font-weight:400; line-height:1.02; letter-spacing:-.022em; margin:1rem 0 1.15rem; color:#fff0fa; text-shadow:0 3px 24px rgba(0,0,0,.6); }
+  .memory-thought em { font-family:inherit; font-style:italic; font-weight:400; letter-spacing:-.012em; color:#FFD9BF; }
   .qc-foot { display:flex; align-items:center; gap:.8rem; }
   .qc-foot .mc-wave { flex:1; height:1.5rem; }
   .qc-cue { flex:none; font-family:var(--font-body,'DM Sans',sans-serif); font-size:.58rem; font-weight:700; letter-spacing:.2em; color:#ffd0a8;
@@ -587,7 +538,7 @@
     color:transparent; -webkit-text-stroke:1px rgba(224,146,222,.15);
     opacity:var(--title-opacity,0); letter-spacing:-.12em; user-select:none;
   }
-  .arrival-overline { color:#d8bad8; font-size:clamp(.55rem,.7vw,.75rem); font-weight:600;
+  .arrival-overline { color:#d8bad8; font-size:clamp(.75rem,.9vw,.9rem); font-weight:600;
     letter-spacing:.27em; margin-bottom:clamp(1.5rem,3.4vh,3rem);
     opacity:var(--label-opacity,0); transform:translateY(var(--label-y,12px)); }
   .arrival-overline i { display:inline-block; margin:0 1.5em; width:2rem; height:1px; vertical-align:middle; background:#ae7a9b; }
@@ -606,7 +557,7 @@
     box-shadow:0 0 20px rgba(255,159,214,.45); margin:clamp(1.7rem,4vh,3.1rem) 0 1.25rem;
     transform:scaleX(var(--rule-scale,0)); transform-origin:center;
   }
-  .arrival-subtitle { font-family:Georgia,serif; font-style:italic; font-weight:400; margin:0;
+  .arrival-subtitle { font-family:var(--font-editorial,'Instrument Serif',Georgia,serif); font-style:italic; font-weight:400; margin:0;
     font-size:clamp(1rem,1.65vw,1.5rem); line-height:1.5; color:#e9d2e9; letter-spacing:.005em;
     opacity:var(--subtitle-opacity,0); transform:translateY(var(--subtitle-y,18px)); }
   .finale-hint { position:absolute; z-index:7; left:50%; bottom:clamp(2.5rem,6.5vh,5rem);
@@ -656,7 +607,7 @@
   .static-cards { list-style:none; margin:0; padding:.8rem .6rem; overflow-x:clip; display:grid; grid-template-columns:repeat(auto-fill,minmax(15rem,1fr)); gap:1.2rem; }
   .static-card { --focus:.6; position:relative; left:auto; top:auto; width:auto !important; filter:none; transform:none; }
 
-  .skip { position:absolute; z-index:8; right:clamp(1.4rem,4vw,4rem); bottom:clamp(1.4rem,4vh,2.6rem); padding:.75rem 1.3rem; border-radius:999px; border:1px solid rgba(255,255,255,.35); background:rgba(20,10,38,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:#fff; font:600 .82rem var(--font-body,'DM Sans',sans-serif); letter-spacing:.12em; text-transform:uppercase; cursor:pointer; transition:background .2s, border-color .2s; }
+  .skip { position:absolute; z-index:8; right:clamp(1.4rem,4vw,4rem); bottom:clamp(1.4rem,4vh,2.6rem); padding:.75rem 1.3rem; border-radius:999px; border:1px solid rgba(255,255,255,.35); background:rgba(20,10,38,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:#fff; font:600 .92rem var(--font-body,'DM Sans',sans-serif); letter-spacing:.1em; text-transform:uppercase; cursor:pointer; transition:background .2s, border-color .2s; }
   .skip:hover { background:rgba(155,75,141,.5); border-color:rgba(255,255,255,.7); } .skip:focus-visible { outline:2px solid #ffe5b7; outline-offset:3px; }
   /* Deutlicher Scroll-Hinweis: Glas-Pille mit Maus-Icon, handgeschriebener Zusatz und Pfeil, atmendes Leuchten. */
   .scroll-cue { position:absolute; z-index:7; left:50%; bottom:clamp(.9rem,2.6vh,1.6rem); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:.2rem; pointer-events:none; }
@@ -665,7 +616,7 @@
   .sc-arrow { width:1.9rem; height:3rem; overflow:visible; animation:sc-bob 1.7s ease-in-out infinite; }
   .sc-arrow path { stroke:#FFC79A; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 2px 8px rgba(5,2,10,.8)); }
   /* Bewusst KEINE Pill: der Skip-Button oben rechts ist die Pill, der Hinweis bleibt reiner Text. */
-  .sc-pill { display:inline-flex; align-items:center; gap:.8rem; font:700 .68rem var(--font-body,'DM Sans',sans-serif); letter-spacing:.22em; color:#fff0e6; text-shadow:0 2px 14px rgba(5,2,10,.9); }
+  .sc-pill { display:inline-flex; align-items:center; gap:.8rem; font:700 .88rem var(--font-body,'DM Sans',sans-serif); letter-spacing:.2em; color:#fff0e6; text-shadow:0 2px 14px rgba(5,2,10,.9); }
   .sc-mouse { position:relative; width:1.15rem; height:1.8rem; border-radius:1rem; border:1.6px solid #FFD0A8; flex:none; }
   .sc-mouse b { position:absolute; left:50%; top:.28rem; width:.24rem; height:.42rem; margin-left:-.12rem; border-radius:.2rem; background:#FF945A; animation:sc-wheel 1.5s ease-in-out infinite; }
   @keyframes sc-wheel { 0% { transform:translateY(.62rem); opacity:0; } 25% { opacity:1; } 80% { transform:translateY(0); opacity:0; } 100% { opacity:0; } }
@@ -697,7 +648,7 @@
     .memory-thought { font-size:clamp(2.45rem,10.5vw,4.8rem); }
     .mem-card { width:min(15rem,62vw); }
     .skip { left:50%; right:auto; transform:translateX(-50%); bottom:4.6rem; }
-    .scroll-cue { bottom:1.4rem; } .sc-pill { font-size:.58rem; letter-spacing:.16em; }
+    .scroll-cue { bottom:1.4rem; } .sc-pill { font-size:.74rem; letter-spacing:.14em; }
   }
   @media (prefers-reduced-motion: reduce) {
     .sc-arrow, .sc-pill, .sc-mouse b { animation:none; }
