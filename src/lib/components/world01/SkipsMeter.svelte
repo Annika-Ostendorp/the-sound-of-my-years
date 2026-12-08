@@ -1,10 +1,14 @@
 <script>
-  // WORLD 02 · Kapitel 5: Skips — ein analoges VU-Meter zeigt je Stunde, wie ungeduldig ich bin (Anteil der Plays unter 30 s),
+  import ShapeGlow from '../hardware/ShapeGlow.svelte';
+  import Ti from '../hardware/Ti.svelte';
+  // WORLD 02 · Kapitel 4: Skips — ein analoges VU-Meter zeigt je Stunde, wie ungeduldig ich bin (Anteil der Plays unter 30 s),
   // darunter ein Coverflow mit den Songs des Skip-Paradox (oft übersprungen, trotzdem immer wieder gewählt).
   import { onDestroy } from 'svelte';
   import '../worlds/world.css';
   import ChapterMark from './ChapterMark.svelte';
+  import Receipt from './Receipt.svelte';
   import Cover from '../portal/Cover.svelte';
+  import SongPreview from '../hardware/SongPreview.svelte';
   import { cinematicReveal } from '../../motion/cinematicReveal.js';
   import { extras, nameOf, coverOf, pct } from '../worlds/data.js';
 
@@ -29,11 +33,11 @@
 </script>
 
 <section id="rhythm-skips" class="sk tw-sec flat" style="--a1:#F660B9;--a2:#FF945A;--a3:#C39BFF">
-  <div class="tw-glow"></div>
+  <ShapeGlow shape="pills" />
   <div class="vch">
     <div class="vch-head">
       <div>
-        <div use:cinematicReveal><ChapterMark n={5} title="Skips" /></div>
+        <div use:cinematicReveal><ChapterMark n={4} title="Skips" /></div>
         <h3 class="vch-h" use:cinematicReveal>How impatient <em>am I?</em></h3>
         <p class="vch-q"><b>THE QUESTION</b>At which hours do I skip the most, and which songs do I skip and still keep coming back to?</p>
       </div>
@@ -64,7 +68,7 @@
         <div class="hrs" role="group" aria-label="Hour of the day">
           {#each sk as v, h}<button type="button" class="hb" class:on={h === hr} aria-label="{hh(h)}: {pct(v, 0)}" onclick={() => pick(h)}><i style="height:{(v / kmax) * 100}%"></i><span>{h % 6 === 0 ? String(h).padStart(2, '0') : ''}</span></button>{/each}
         </div>
-        <button type="button" class="tw-btn" aria-pressed={playing} onclick={play}>{playing ? '❚❚ Pause' : '▶ Play through the day'}</button>
+        <button type="button" class="tw-btn" aria-pressed={playing} onclick={play}><Ti kind={playing ? 'pause' : 'play'} size=".9em" /> {playing ? 'Pause' : 'Play through the day'}</button>
         <p class="cap">Overall {pct(extras.skips.overall, 0)} of recorded plays end before 30 seconds.</p>
       </div>
 
@@ -83,12 +87,16 @@
         <div class="info">
           <b class="t">{songs[ci].title}</b>
           <span class="ar">{nameOf(songs[ci].artistId)} · chosen again over {songs[ci].years} years</span>
+          <SongPreview title={songs[ci].title} artist={nameOf(songs[ci].artistId)} auto />
           <div class="split" aria-label="{songs[ci].earlyExits} early exits, {songs[ci].listens} full listens">
             <i class="ex" style="flex:{songs[ci].earlyExits}"><span>{songs[ci].earlyExits}× skipped early</span></i><i class="li" style="flex:{songs[ci].listens}"><span>{songs[ci].listens}× played on</span></i>
           </div>
         </div>
         {/key}
         <div class="nav"><button type="button" class="tw-btn" onclick={() => go(-1)} aria-label="Previous song">←</button><span>{ci + 1} / {songs.length}</span><button type="button" class="tw-btn" onclick={() => go(1)} aria-label="Next song">→</button></div>
+        <div class="rcw"><Receipt title="Skip receipt" sub={`${songs[ci].title} · ${nameOf(songs[ci].artistId)}`}
+          rows={[{ k: 'Plays on record', v: String(songs[ci].events) }, { k: 'Ended < 30 s', v: String(songs[ci].earlyExits) }, { k: 'Played on', v: String(songs[ci].listens) }, { k: 'Years chosen', v: String(songs[ci].years) }]}
+          total={{ k: 'Early-exit rate', v: pct(songs[ci].earlyRate, 0) }} foot="skipped often. kept anyway." /></div>
         <details class="dsc noted"><summary>Note</summary><p class="cap">{extras.skipParadox.definition}</p></details>
       </div>
     </div>
@@ -96,6 +104,7 @@
 </section>
 
 <style>
+  .rcw { display: grid; justify-items: center; padding: .6rem 0; }
   .skx { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
   .vu { display: grid; gap: clamp(.5rem, 1.2vh, 1rem); align-content: center; justify-items: center; padding: clamp(1rem, 1.8vw, 2.2rem); border-radius: 30px; background: linear-gradient(160deg, #2b2418, #14100a); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 50px 90px -40px #000; }
   .gauge { width: min(100%, 62vh, 40rem); height: auto; } .nd { transition: transform 1.3s cubic-bezier(.3,1.5,.4,1); }
@@ -112,7 +121,7 @@
   .sleeve { all: unset; position: absolute; left: 50%; top: 50%; width: min(40%, 30vh); aspect-ratio: 1; cursor: pointer; transform: translate(-50%, -50%) translateX(calc(var(--d) * 58%)) translateZ(calc(var(--ad) * -160px)) rotateY(calc(var(--d) * -32deg)) scale(calc(1 - var(--ad) * .1)); z-index: calc(10 - var(--ad)); opacity: calc(1 - var(--ad) * .28); transition: transform 1.1s cubic-bezier(.3,.9,.2,1), opacity .8s; }
   .sleeve:nth-child(n) { visibility: visible; } .sleeve[style*="--ad:4"], .sleeve[style*="--ad:5"] { opacity: 0; pointer-events: none; }
   .art { position: absolute; inset: 0; border-radius: 10px; overflow: hidden; box-shadow: 0 30px 60px -20px #000; z-index: 2; } .art :global(.cov) { border-radius: 10px; }
-  .disc { position: absolute; top: 4%; bottom: 4%; left: 6%; right: -22%; border-radius: 50%; background: repeating-radial-gradient(circle, #15092a 0 2px, #22113d 2px 4px); box-shadow: 0 10px 30px -10px #000; z-index: 1; transition: right 1s ease; } .sleeve.c .disc { right: -30%; animation: spin 7s linear infinite; }
+  .disc { position: absolute; top: 4%; bottom: 4%; left: 6%; right: -22%; border-radius: 50%; background: radial-gradient(circle, #1b0d33 0 100%); box-shadow: 0 10px 30px -10px #000; z-index: 1; transition: right 1s ease; } .sleeve.c .disc { right: -30%; }
   .sleeve.c .art { box-shadow: 0 0 0 3px #FFB98E, 0 40px 80px -20px #000, 0 0 60px rgba(246,96,185,.4); }
   .info { display: grid; gap: .3rem; animation: up .8s ease; } .t { font: 700 clamp(1.4rem, min(2.2vw, 3.8vh), 2.6rem)/1.05 var(--font-family, 'Syne', sans-serif); letter-spacing: -.03em; color: #fff; } .ar { font: 500 clamp(1rem, 1.2vw, 1.4rem) var(--font-body, 'DM Sans', sans-serif); color: #CDB5D2; }
   .split { display: flex; height: clamp(2.2rem, 4.4vh, 3.4rem); border-radius: 99px; overflow: hidden; margin-top: .3rem; } .split i { display: grid; align-items: center; padding: 0 1rem; font-style: normal; transition: flex .8s; } .split span { font: 700 clamp(.85rem, 1vw, 1.2rem) var(--font-body, 'DM Sans', sans-serif); color: #1a0f2c; white-space: nowrap; overflow: hidden; }
@@ -121,4 +130,5 @@
   @keyframes spin { to { transform: rotate(360deg); } } @keyframes up { from { opacity: 0; transform: translateY(12px); } }
   @media (max-width: 1000px) { .skx { grid-template-columns: 1fr; } .stage3d { min-height: 18rem; } }
   @media (prefers-reduced-motion: reduce) { .nd, .sleeve, .disc { transition: none; animation: none !important; } }
+  .info :global(.spw) { margin: .4rem 0; }
 </style>

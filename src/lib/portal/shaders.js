@@ -32,8 +32,8 @@ vec3 pf(vec2 q0, float Z) {
   return mix(background, tex, edge);
 } 
 void main(){
- vec2 q0=(v-.5)*vec2(asp,1.);
  float e=clamp(p/.36,0.,1.);float ee=e*e*e*(e*(e*6.-15.)+10.);
+ vec2 q0=(v-vec2(.5,.5+.085*(1.-ee)))*vec2(asp,1.);
  float pk=sin(3.14159*ee);
  vec2 q=q0*mix(2.4,1.,ee);
  float tw=1.;

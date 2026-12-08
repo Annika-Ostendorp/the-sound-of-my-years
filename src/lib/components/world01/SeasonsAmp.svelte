@@ -1,5 +1,6 @@
 <script>
-  // WORLD 02 · Kapitel 4: Seasons — ein Röhrenverstärker mit Season-Knopf. Die 24 Balken sind die Stunden des Tages (Ø Minuten pro Stunde in dieser Jahreszeit),
+  import ShapeGlow from '../hardware/ShapeGlow.svelte';
+  // WORLD 02 · Kapitel 3: Seasons — ein Röhrenverstärker mit Season-Knopf. Die 24 Balken sind die Stunden des Tages (Ø Minuten pro Stunde in dieser Jahreszeit),
   // die zwölf Pads darunter die Monate. Datenbasis: rhythm_extras.json (music-only, volle Jahre 2020–2025).
   import { onMount } from 'svelte';
   import '../worlds/world.css';
@@ -45,11 +46,11 @@
 </script>
 
 <section id="rhythm-seasons" class="sx tw-sec flat" style="--a1:#FFD0A8;--a2:#F660B9;--a3:#9ad0ff" bind:this={host}>
-  <div class="tw-glow"></div>
+  <ShapeGlow shape="blobs" />
   <div class="vch">
     <div class="vch-head">
       <div>
-        <div use:cinematicReveal><ChapterMark n={4} title="Seasons" /></div>
+        <div use:cinematicReveal><ChapterMark n={3} title="Seasons" /></div>
         <h3 class="vch-h" use:cinematicReveal>The year has <em>a volume knob.</em></h3>
         <p class="vch-q"><b>THE QUESTION</b>Does my day sound different in winter than in summer?</p>
       </div>
@@ -114,7 +115,7 @@
   .tk::before { content: ''; position: absolute; left: 50%; top: 15%; width: 5px; height: 6%; margin-left: -2.5px; border-radius: 3px; background: rgba(60,40,10,.55); transition: background .3s, box-shadow .3s; }
   .tk.on::before { background: #ff3b30; box-shadow: 0 0 12px #ff3b30; }
   .ticks { position: absolute; inset: 0; }
-  .sl { all: unset; cursor: pointer; position: absolute; left: 50%; top: 50%; transform: rotate(var(--r)) translateY(-720%) rotate(calc(var(--r) * -1)) translate(-50%, -50%); font: 800 clamp(.95rem, 1.15vw, 1.4rem) var(--font-family, 'Syne', sans-serif); letter-spacing: .06em; text-transform: uppercase; color: #4b3a1a; padding: .2rem .5rem; border-radius: 8px; transition: color .3s, transform .3s; white-space: nowrap; }
+  .sl { all: unset; cursor: pointer; position: absolute; left: 50%; top: 50%; transform: rotate(var(--r)) translateY(-760%) rotate(calc(var(--r) * -1)) translate(-50%, -50%); font: 800 clamp(.68rem, .8vw, .95rem) var(--font-family, 'Syne', sans-serif); letter-spacing: .06em; text-transform: uppercase; color: #4b3a1a; padding: .2rem .5rem; border-radius: 8px; transition: color .3s, transform .3s; white-space: nowrap; }
   .sl.on { color: #1b1005; text-shadow: 0 0 .5px #000; } .sl:hover { color: #1b1005; } .sl:focus-visible { outline: 2px solid #000; }
   .read { display: grid; gap: .25rem; text-align: center; font: 600 clamp(.95rem, 1.1vw, 1.3rem)/1.35 var(--font-body, 'DM Sans', sans-serif); color: #2b200c; } .read b { font: 800 clamp(1.6rem, min(2.4vw, 4vh), 3rem) var(--font-family, 'Syne', sans-serif); -webkit-text-stroke: 1px #2b200c; paint-order: stroke fill; } .read em { font-style: normal; font-weight: 800; color: #1b1005; }
   .eq { display: grid; grid-template-rows: 1fr auto auto auto; gap: clamp(.5rem, 1.2vh, 1rem); padding: clamp(1rem, 1.8vw, 2.2rem); border-radius: 30px; background: #0b0713; border: 1px solid rgba(255,255,255,.1); min-height: 0; }
@@ -127,7 +128,7 @@
   .cap { margin: 0; font: 500 clamp(.85rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); color: #B8A2C6; }
   .pads { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(.3rem, .6vw, .8rem); }
   .mpad { display: grid; place-items: center; gap: .1rem; padding: clamp(.5rem, 1.2vh, 1rem) .2rem; border-radius: 14px; background: color-mix(in oklab, #F660B9 calc(var(--v) * 70%), #1d1633); border: 2px solid transparent; transition: border-color .5s, box-shadow .5s, background .5s; }
-  .mpad b { font: 800 clamp(1.05rem, min(1.5vw, 2.8vh), 1.9rem) var(--font-family, 'Syne', sans-serif); color: #fff; } .mpad span { font: 700 clamp(.75rem, .85vw, 1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .1em; text-transform: uppercase; color: #F3D9EE; }
+  .mpad { min-width: 0; overflow: hidden; } .mpad b { font: 800 clamp(.8rem, min(1.05vw, 2.2vh), 1.3rem) var(--font-family, 'Syne', sans-serif); color: #fff; } .mpad span { font: 700 clamp(.75rem, .85vw, 1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .1em; text-transform: uppercase; color: #F3D9EE; }
   .mpad.in { border-color: var(--c); box-shadow: 0 0 22px -2px var(--c); }
   @media (max-width: 1000px) { .amp { grid-template-columns: 1fr; } .pads { grid-template-columns: repeat(6, 1fr); } }
   @media (prefers-reduced-motion: reduce) { .knob, .stack i { transition: none; } }

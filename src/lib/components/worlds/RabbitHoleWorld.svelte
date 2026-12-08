@@ -1,4 +1,6 @@
 <script>
+  import ShapeGlow from '../hardware/ShapeGlow.svelte';
+  import Ti from '../hardware/Ti.svelte';
   // WORLD 07 · The Listening Rabbit Hole (Ort: Radiosender).
   // Kapitel 1: Radio. Sechs Sender = sechs Sessions; Regler drehen = Sender einstellen, der Lautsprecher zeigt den Weg von Song zu Song als Spirale.
   // Kapitel 2: Sendepult. Fünf Gewohnheiten als Drehregler: Klick filtert Länge, Startzeit, Künstleranzahl und Opening-Songs (byPattern aus sessions.json).
@@ -6,6 +8,9 @@
   import WorldEntrance from './WorldEntrance.svelte';
   import ChapterMark from '../world01/ChapterMark.svelte';
   import Cover from '../portal/Cover.svelte';
+  import RabbitDive from './RabbitDive.svelte';
+  import HabitScreens from './HabitScreens.svelte';
+  import BeatScreen from '../world01/BeatScreen.svelte';
   import { cinematicReveal } from '../../motion/cinematicReveal.js';
   import { sessions, gravity, nameOf, imgOf, fmt, pct, monthLabel, colorOf } from './data.js';
 
@@ -70,140 +75,55 @@
   <WorldEntrance kind="spiral"
     eyebrow="WORLD SEVEN · SESSION PATHWAYS" numeral="07" title="The listening" em="rabbit hole."
     lead="One song leads to the next, and suddenly it is three hours later."
-    chips={[{ id: 'rabbit-follow', n: '01', label: 'Tune in to a session' }, { id: 'rabbit-anatomy', n: '02', label: 'The session desk' }]}
+    chips={[{ id: 'rabbit-follow', n: '01', label: 'The fall' }, { id: 'rabbit-anatomy', n: '02', label: 'Five habits' }]}
     palette={{ a1: '#9ad0ff', a2: '#C39BFF', a3: '#F660B9', bg: '#0c0a1f' }} />
 
   <div class="tw-sec flat" style="--a1:#9ad0ff;--a2:#C39BFF;--a3:#F660B9;--bg:#0c0a1f">
-    <div class="tw-glow"></div>
+    <ShapeGlow shape="rays" />
 
     <!-- 01 RADIO -->
     <div id="rabbit-follow" class="vch">
       <div class="vch-head">
         <div>
-          <div use:cinematicReveal><ChapterMark n={1} total={2} title="Tune in to a session" /></div>
-          <h3 class="vch-h" use:cinematicReveal>Every session begins somewhere. <em>Where does it lead?</em></h3>
+          <div use:cinematicReveal><ChapterMark n={1} total={2} title="The fall" /></div>
+          <h3 class="vch-h" use:cinematicReveal>One session, <em>song by song.</em></h3>
           <p class="vch-q"><b>THE QUESTION</b>How does one song lead to the next, and when do I get lost?</p>
         </div>
         <details class="dsc howd"><summary>How to read this</summary><ol class="how">
-          <li><span>Each <b>station</b> is one real session of mine. <b>Turn the dial</b> or press a station key to tune in.</span></li>
-          <li><span>Press <b>Fall in</b> or step with <b>▶▶</b>. The path reveals one song at a time, with how it relates to the song before.</span></li>
-          <li><span>A <b>dashed line</b> means an earlier song came back. At the last step the whole session shows up.</span></li>
+          <li><span>Pick one of six <b>real sessions</b> of mine. Each one is a single sitting.</span></li>
+          <li><span>Press <b>Fall in</b> or step with the arrows. Each song flies by as the next one arrives.</span></li>
+          <li><span>A <b>ring and a tag</b> mean an earlier song came back.</span></li>
         </ol></details>
       </div>
-      <div class="hole" use:cinematicReveal={{ y: 50 }}>
-        <div class="radw">
-          <i class="hnd" aria-hidden="true"></i><i class="ant" aria-hidden="true"></i>
-          <div class="rad">
-            <div class="gold">
-              <div class="grille">
-                <div class="spk">
-                  <div class="spi">
-            <div class="mesh" aria-hidden="true"></div>
-            <div class="turn" style="transform:rotate({turn}deg)">
-              <svg viewBox="0 0 100 100" aria-hidden="true">
-                <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(154,208,255,.14)" /><circle cx="50" cy="50" r="30" fill="none" stroke="rgba(195,155,255,.14)" /><circle cx="50" cy="50" r="17" fill="none" stroke="rgba(246,96,185,.16)" />
-                {#each nodes.slice(1) as n, k}{#if n.i <= at}<line x1={nodes[k].x} y1={nodes[k].y} x2={n.x} y2={n.y} stroke={colorOf(n.t.a)} stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".9" />{/if}{/each}
-                {#each returns as n}{#if n.i <= at}<line x1={nodes[first[n.ti]].x} y1={nodes[first[n.ti]].y} x2={n.x} y2={n.y} stroke="#FFD0A8" stroke-width="2" stroke-dasharray="4 6" vector-effect="non-scaling-stroke" opacity=".95" />{/if}{/each}
-              </svg>
-              {#each nodes as n (n.i)}
-                <button class="nd" class:on={n.i <= at} class:cur={n.i === at} class:rep={n.n > 1} style="left:{n.x}%;top:{n.y}%;--s:{n.size}cqw;--c:{colorOf(n.t.a)};--u:{-turn}deg" onclick={() => { stop(); at = n.i; }} aria-label="Step {n.i + 1}: {n.t.t}, {nameOf(n.t.a)}">
-                  <Cover src={imgOf(n.t.a)} label={nameOf(n.t.a)} round size="100%" />
-                  {#if n.n > 1}<b>×{n.n}</b>{/if}
-                </button>
-              {/each}
-            </div>
-            <div class="eye" aria-hidden="true"></div>
-            <div class="stat" class:on={tuning} aria-hidden="true"></div>
-            {#if tuning}<span class="tun" aria-hidden="true">TUNING…</span>{/if}
-          </div>
-                </div>
-              </div>
-              <div class="strip">
-                <div class="kn kl" aria-hidden="true"><i></i></div><span class="kt kl" aria-hidden="true">VOLUME</span>
-                <div class="dialw">
-                  <span class="pl pa">FM</span><span class="pl pb">AM</span><span class="pl pc">SW</span>
-                  <span class="un ua">MHz</span><span class="un ub">KHz</span><span class="un uc">MHz</span>
-                  <div class="nums" aria-hidden="true">
-                    <div class="rw r1">{#each FREQ as f, k}<span style="left:{k * 16.8}%" class:on={k === st}>{f}</span>{/each}</div>
-                    <div class="rw r2 flex"><span>522</span><span>670</span><span>880</span><span>1080</span><span>1360</span><span>1620</span></div>
-                    <div class="rw r3 flex"><span>5.9</span><span>7.1</span><span>9.3</span><span>11.5</span><span>13.8</span><span>16.1</span></div>
-                    <i class="ndl" style="left:{st * 16.8 + 1.8}%"></i>
-                  </div>
-                  <input class="tuner" type="range" min="0" max={paths.length - 1} step="1" bind:value={st} aria-label="Tuning dial: {P.label}" aria-valuetext="Station {st + 1}: {P.label}" />
-                </div>
-                <div class="kn kr" style="--rot:{st * 58 - 40}deg" aria-hidden="true"><i></i></div><span class="kt kr" aria-hidden="true">TUNING</span>
-                <div class="keys" role="group" aria-label="Station keys">{#each paths as p, k}<button class="key" class:on={k === st} aria-pressed={k === st} onclick={() => (st = k)} aria-label="Station {k + 1}: {p.label}"><b>{k + 1}</b><em></em><span>{SHORT[k] ?? p.label}</span></button>{/each}</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <aside class="info">
-          <p class="tw-over">{KIND[P.id.slice(2)] ?? P.label}</p>
-          <p class="tw-note">{monthLabel(P.month)} · started around {String(P.startHour).padStart(2, '0')}:00 · {P.trackCount} songs · {P.distinctArtists} artists · {fmt(P.listeningMinutes)} min{P.truncated ? ` · first ${N} steps shown` : ''}</p>
-          <div class="nowp tw-card" aria-live="polite">
-            <Cover src={imgOf(now.t.a)} label={nameOf(now.t.a)} round size="clamp(5rem, 7vw, 9rem)" />
-            <div><p class="tw-over">Step {now.i + 1} of {N}</p><p class="tw-big">{now.t.t}</p><p class="tw-note">{nameOf(now.t.a)}{now.n > 1 ? ` · played ${now.n} times in a row` : ''}</p><p class="rel {rel.k}">{rel.t}</p></div>
-          </div>
-          {#if done}
-            <div class="whole tw-card" aria-live="polite">
-              <p class="tw-over">The whole session</p>
-              <div class="strip2" role="img" aria-label="All {N} steps of the session, coloured by artist">{#each nodes as n}<i style="--c:{colorOf(n.t.a)}" class:rt={first[n.ti] !== n.i}></i>{/each}</div>
-              <p class="tw-note">{N}{P.truncated ? '+' : ''} steps · {sumArtists} artists · {returns.length} songs came back · {fmt(P.listeningMinutes)} min. Lit ticks with a ring are returns.</p>
-            </div>
-          {/if}
-          <div class="deck2">
-            <div class="cnt" aria-hidden="true"><span>STEP</span><b>{String(now.i + 1).padStart(3, '0')}</b><small>/ {String(N).padStart(3, '0')}</small><div class="vu">{#each Array(14) as _, k}<i class:on={k < Math.round(((now.i + 1) / N) * 14)}></i>{/each}</div></div>
-            <div class="tb"><button class="tk2" onclick={() => { stop(); at = Math.max(0, at - 1); }} aria-label="Back">◀◀</button><button class="tk2 pl2" onclick={walk} aria-pressed={playing}>{playing ? '❚❚' : '▶'} <small>{playing ? 'Pause' : 'Fall in'}</small></button><button class="tk2" onclick={() => { stop(); at = Math.min(N - 1, at + 1); }} aria-label="Next">▶▶</button></div>
-          </div>
-        </aside>
-      </div>
+      <div use:cinematicReveal={{ y: 40 }}><RabbitDive /></div>
     </div>
+
+  </div>
+
+  <BeatScreen ask="How long did my typical listening session last?" value={Math.round(sessions.medianMinutes)} suffix=" min" guess="About an hour." line="was my median session." em="Which habits fill the rest?" colors={['#9ad0ff', '#C39BFF', '#F660B9']} bpm={8} />
+
+  <div class="tw-sec flat" style="--a1:#9ad0ff;--a2:#C39BFF;--a3:#F660B9;--bg:#0c0a1f">
+    <ShapeGlow shape="rings" />
 
     <!-- 02 SENDEPULT -->
     <div id="rabbit-anatomy" class="vch">
       <div class="vch-head">
         <div>
-          <div use:cinematicReveal><ChapterMark n={2} total={2} title="The session desk" /></div>
-          <h3 class="vch-h" use:cinematicReveal>{fmt(sessions.sessionCount)} sessions. <em>Five habits.</em></h3>
-          <p class="vch-q"><b>THE QUESTION</b>What does a typical session of mine look like?</p>
+          <div use:cinematicReveal><ChapterMark n={2} total={2} title="Five habits" /></div>
+          <h3 class="vch-h" use:cinematicReveal>What does a session <em>usually look like?</em></h3>
+          <p class="vch-q"><b>THE QUESTION</b>Which habit do my sessions fall into, and how does each one behave?</p>
         </div>
         <details class="dsc howd"><summary>How to read this</summary><ol class="how">
-          <li><span><b>Press a knob</b>. The desk goes on air for that habit and all charts below change to it.</span></li>
-          <li><span>The <b>LED columns</b> count sessions by length, start hour and number of artists. <b>Hover</b> a column for its number.</span></li>
-          <li><span>The median session lasts <b>{sessions.medianMinutes} minutes</b>. In {pct(sessions.stayRate, 0)} of song changes I stay with the same artist.</span></li>
+          <li><span>Every <b>screen</b> is one habit, with its share of all my sessions.</span></li>
+          <li><span>Each habit comes with <b>one chart</b>. Hover a bar for its number.</span></li>
         </ol></details>
       </div>
-      <div class="desk" use:cinematicReveal={{ y: 40 }}>
-        <div class="onair">
-          <span class="lamp" class:on={!!hab} aria-hidden="true"></span>
-          <b>{hab ? 'ON AIR' : 'STANDBY'}</b>
-          <span class="ttl">{hab ? PL[hab] : 'All sessions'}</span>
-          <i>{fmt(nSess)} sessions · median {DS.medianMinutes} min{hab ? ' · bars scaled to this habit' : ''}</i>
-          <button class="all" class:off={!hab} onclick={() => (hab = null)} disabled={!hab}>All sessions</button>
-        </div>
-        <div class="pats" role="group" aria-label="Five habits, press one to filter">
-          {#each pats as [k, v]}
-            <button class="pt" class:on={hab === k} class:dim={hab && hab !== k} aria-pressed={hab === k} onclick={() => (hab = hab === k ? null : k)} style="--c:{PC[k]}">
-              <span class="don" style="--p:{Math.max(v.share, .02) * 270}deg"><i></i><b>{pct(v.share, 0)}</b></span>
-              <span class="nm">{PL[k]}</span><small>{v.description}</small>
-            </button>
-          {/each}
-        </div>
-        <div class="gtabs" role="tablist" aria-label="Chart"><button role="tab" class:on={tab === 0} aria-selected={tab === 0} onclick={() => (tab = 0)}>How long</button><button role="tab" class:on={tab === 1} aria-selected={tab === 1} onclick={() => (tab = 1)}>When they start</button><button role="tab" class:on={tab === 2} aria-selected={tab === 2} onclick={() => (tab = 2)}>How many artists</button></div>
-        <div class="gr">
-          {#if tab === 0}<div class="ch"><p class="tw-over">How long? (minutes)</p><div class="led" role="group" aria-label="Sessions by length">{#each hist as b, i}<div role="presentation" onmouseenter={() => (hv = { c: 0, i })} onmouseleave={() => (hv = { c: -1, i: -1 })}><i style="--h:{(DS.durationBins[i] / dm) * 100}%"></i><span>{binLabel(b)}</span></div>{/each}</div></div>{/if}
-          {#if tab === 1}<div class="ch"><p class="tw-over">When do they start? (hour)</p><div class="led h24" role="group" aria-label="Sessions by start hour">{#each DS.hourlySessionStarts as c, h}<div role="presentation" onmouseenter={() => (hv = { c: 1, i: h })} onmouseleave={() => (hv = { c: -1, i: -1 })}><i style="--h:{(c / sm) * 100}%"></i><span>{h % 3 === 0 ? String(h).padStart(2, '0') : ''}</span></div>{/each}</div></div>{/if}
-          {#if tab === 2}<div class="ch"><p class="tw-over">How many artists?</p><div class="led" role="group" aria-label="Sessions by number of artists">{#each nart as b, i}<div role="presentation" onmouseenter={() => (hv = { c: 2, i })} onmouseleave={() => (hv = { c: -1, i: -1 })}><i style="--h:{(DS.artistCountBins[i] / am) * 100}%"></i><span>{b.artistCount === 10 ? '10+' : b.artistCount}</span></div>{/each}</div></div>{/if}
-        </div>
-        <p class="ro" aria-live="polite">{readout}</p>
-        <details class="dsc noted stt"><summary>Where sessions begin</summary>
-          <div class="starters">{#each DS.startersArtists.slice(0, 5) as [id, c]}<span><Cover src={imgOf(id)} label={nameOf(id)} round size="clamp(2.6rem, 4vh, 4.4rem)" /><b>{nameOf(id)}</b><small>{c} sessions</small></span>{/each}</div>
-          <details class="dsc noted"><summary>Note</summary><p class="tw-note">Most frequent opening songs: {DS.startersTracks.map(([t, a, c]) => `${t} (${nameOf(a)}, ${c}×)`).join(' · ')}.</p></details>
-        </details>
-      </div>
+      <HabitScreens />
     </div>
   </div>
+
+  <BeatScreen ask="When one song ended, how often did the next one come from the same artist?" value={Math.round(sessions.stayRate * 100)} suffix=" %" guess="About half the time." line="stayed with the same artist." em="Most of the time I move on." colors={['#F660B9', '#9ad0ff', '#FF945A']} bpm={7} />
+  <BeatScreen kicker="Eight years of sessions" line="Now I know how I listen." em="But what did I expect?" next={{ to: 'expectation', label: 'Enter world 08' }} colors={['#9ad0ff', '#7a3a8c', '#F660B9']} bpm={8} />
 </section>
 
 <style>

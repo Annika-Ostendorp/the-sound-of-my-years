@@ -1,4 +1,5 @@
 <script>
+  import Ti from '../hardware/Ti.svelte';
   // WORLD 03 · The Gravity of Music. Kapitel 1: Mischpult (Orbital Artist Race) · 2: Konstellation (Musical Neighbours) · 3: LED-Matrix (Discovery vs. Comfort).
   import { onMount, onDestroy } from 'svelte';
   import { flip } from 'svelte/animate';
@@ -155,7 +156,7 @@
               </div>
               <div class="lab2"><b>{monthLabel(cur.month, true)}</b><span>{cur.month.slice(0, 4)}</span></div>
             </div>
-            <button class="pad play" onclick={play} aria-pressed={playing}>{playing ? '❚❚ Pause' : '▶ Play the year'}</button>
+            <button class="pad play" onclick={play} aria-pressed={playing}><Ti kind={playing ? 'pause' : 'play'} size=".9em" /> {playing ? 'Pause' : 'Play the year'}</button>
             <div class="pads" role="group" aria-label="Choose month">{#each months as m, i}<button class="pad" class:on={i === mi} onclick={() => { if (playing) play(); mi = i; }}>{monthLabel(m.month, true)}</button>{/each}</div>
           </div>
           <div class="strips">

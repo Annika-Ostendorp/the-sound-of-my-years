@@ -73,3 +73,7 @@
   .vch-h { font-size: clamp(1.7rem, 4.6vh, 3rem); }
   .vch-q { margin-top: .3rem; font-size: clamp(1rem, 2.4vh, 1.4rem); }
 }
+
+/* Nahtlose Übergänge: flache Kapitel lösen sich oben und unten in die Grundfarbe der Welten (#100B1E) auf, ihr Schein ebenso */
+.tw-sec.flat { background: linear-gradient(#100B1E, transparent min(18vh, 10rem), transparent calc(100% - min(18vh, 10rem)), #100B1E), var(--bg); }
+.tw-sec.flat .tw-glow { -webkit-mask-image: linear-gradient(transparent, #000 min(18vh, 10rem), #000 calc(100% - min(18vh, 10rem)), transparent); mask-image: linear-gradient(transparent, #000 min(18vh, 10rem), #000 calc(100% - min(18vh, 10rem)), transparent); }

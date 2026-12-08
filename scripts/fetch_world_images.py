@@ -46,10 +46,18 @@ def wanted_tracks():
     for s in load("rhythm_extras.json").get("skipParadox", {}).get("songs", []): out.setdefault(f'{s["artistId"]}|{s["title"]}', None)
     for t in load("raye.json").get("topTracks", []):
         if isinstance(t, dict) and t.get("title"): out.setdefault(f'raye|{t["title"]}', t.get("spotifyURI"))
+    for a in load("raye.json").get("releases", []):
+        if a.get("coverTrack"): out.setdefault(f'raye|{a["coverTrack"]}', None)
+    for a in load("raye.json").get("albums", []):
+        if a.get("coverTrack"): out.setdefault(f'raye|{a["coverTrack"]}', None)
     ses = load("sessions.json")
     for p in ses.get("pathways", []):
-        for st in p.get("steps", []):
-            if isinstance(st, dict) and st.get("t"): out.setdefault(f'{st["t"].get("a")}|{st["t"].get("n") or st["t"].get("title")}', None)
+        for t in p.get("tracks", []):
+            if isinstance(t, dict) and t.get("a") and t.get("t"): out.setdefault(f'{t["a"]}|{t["t"]}', None)
+    for ps in load("sessions_by_year.json").get("byYear", {}).values():
+        for p in ps:
+            for t in p.get("tracks", []):
+                if t.get("a") and t.get("t"): out.setdefault(f'{t["a"]}|{t["t"]}', None)
     return out
 
 def build_history_index(folder):
@@ -80,7 +88,7 @@ def cover_via_api(token, uri):
 
 def main(folder, only_missing, tracks_only, limit):
     directory = {}
-    for fn in ("gravity", "eras", "returning", "raye", "sessions", "rhythm_extras"): directory.update(load(fn + ".json")["directory"])
+    for fn in ("gravity", "eras", "returning", "raye", "sessions", "sessions_by_year", "rhythm_extras"): directory.update(load(fn + ".json")["directory"])
     artist_uri, track_uri = build_history_index(folder)
     token = spotify_token()
     print("Bilder über:", "offizielle API" if token else "öffentliche Seiten")

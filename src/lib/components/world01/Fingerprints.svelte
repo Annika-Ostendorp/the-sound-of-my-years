@@ -1,4 +1,6 @@
 <script>
+  import ShapeGlow from '../hardware/ShapeGlow.svelte';
+  import Ti from '../hardware/Ti.svelte';
   // Kapitel 3 · Musical Fingerprint — sieben Wochentage als Spuren in einem Audio-Editor (wie GarageBand): jede Spur ist ein Tag, die Wellenform zeigt die 24 Stunden.
   // Spur wählen: die anderen färben sich umso pinker, je ähnlicher ihr Tagesverlauf ist (Korrelation der 24 Stundenwerte). Der Abspielkopf wandert durch den Tag.
   import { onMount } from 'svelte';
@@ -59,7 +61,7 @@
 </script>
 
 <section id="chapter-3" class="fp tw-sec flat" style="--a1:#FFB98E;--a2:#F660B9;--a3:#C39BFF" aria-labelledby="fp-title">
-  <div class="tw-glow"></div>
+  <ShapeGlow shape="waves" />
   <div class="vch">
     <div class="vch-head">
       <div>
@@ -80,7 +82,7 @@
           <p class="tw-over">Playhead</p>
           <b class="time">{hh(ph)}</b>
           <p class="fl-t">At this hour <b>{FULL[loudestAt]}</b> is the loudest day.</p>
-          <button type="button" class="tw-btn" aria-pressed={playing} onclick={play}>{playing ? '❚❚ Pause' : '▶ Play through the day'}</button>
+          <button type="button" class="tw-btn" aria-pressed={playing} onclick={play}><Ti kind={playing ? 'pause' : 'play'} size=".9em" /> {playing ? 'Pause' : 'Play through the day'}</button>
         </div>
         <div class="tw-card clk">
           <p class="tw-over">{FULL[active]} sounds most like</p>

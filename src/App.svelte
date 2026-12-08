@@ -7,7 +7,8 @@
   import AboutProject from "./lib/components/AboutProject.svelte";
   import PillNavbar from './lib/components/PillNavbar.svelte';
   import WorldPack from './lib/components/WorldPack.svelte';
-  import TimelinePath from './lib/components/TimelinePath.svelte';
+  import CardArchive from './lib/components/CardArchive.svelte';
+  import PortalExit from './lib/components/PortalExit.svelte';
   import GravityWorld from './lib/components/worlds/GravityWorld.svelte';
   import ErasWorld from './lib/components/worlds/ErasWorld.svelte';
   import ReturningWorld from './lib/components/worlds/ReturningWorld.svelte';
@@ -41,7 +42,6 @@
 <PortalJourney />
 <WorldPack />
 <main id="data-journey" class="data-journey">
-  <TimelinePath />
   <RhythmWorld />
   <GravityWorld />
   <ErasWorld />
@@ -49,7 +49,8 @@
   <RayeWorld />
   <RabbitHoleWorld />
   <ExpectationWorld />
-  <!-- weitere Welten folgen später, jeweils mit ihrem festen ID-Anchor -->
+  <PortalExit />
+  <CardArchive />
   <AboutProject />
 </main>
 

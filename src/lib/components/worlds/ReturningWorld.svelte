@@ -1,9 +1,14 @@
 <script>
+  import ShapeGlow from '../hardware/ShapeGlow.svelte';
+  import Ti from '../hardware/Ti.svelte';
   // WORLD 05 · The Songs That Found Their Way Back. Kapitel 1: Jukebox (Plattenschiene, Teller, Neon-Lebenslinie) · 2: First Spark (Wahltasten) · 3: Invisible Favourites (Plattenregal).
   import { onDestroy } from 'svelte';
   import WorldEntrance from './WorldEntrance.svelte';
+  import BeatScreen from '../world01/BeatScreen.svelte';
   import ChapterMark from '../world01/ChapterMark.svelte';
   import Cover from '../portal/Cover.svelte';
+  import { hoverPlay } from '../hardware/hoverPlay.js';
+  import SongPreview from '../hardware/SongPreview.svelte';
   import { cinematicReveal } from '../../motion/cinematicReveal.js';
   import { returning, nameOf, imgOf, coverOf, fmt, pct, monthLabel, dateLabel } from './data.js';
 
@@ -23,7 +28,6 @@
   const scrollTo = (i) => { const el = rail?.children[i]; if (el) rail.scrollTo({ left: el.offsetLeft - rail.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' }); };
   const code = (i) => String.fromCharCode(65 + Math.floor(i / 3)) + (i % 3 + 1);
   const gmax = Math.max(...tracks.map((t) => t.gapDays)), gmin = Math.min(...tracks.map((t) => t.gapDays));
-  const dust = $derived(0.12 + 0.88 * ((sel.gapDays - gmin) / Math.max(1, gmax - gmin)));
   const SP = 30; const spoke = $derived(Math.round((selIdx / Math.max(1, tracks.length - 1)) * (SP - 1)));
   $effect(() => { selIdx; scrollTo(selIdx); });
   function pull() {
@@ -34,6 +38,12 @@
     go();
   }
   onDestroy(() => clearTimeout(tm));
+  const go = (n) => { if (running) return; const k = Math.max(0, Math.min(tracks.length - 1, selIdx + n)); if (k !== selIdx) pick(tracks[k].track.id); };
+  const digKey = (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(-1); } };
+  let dragX = null, dragAcc = 0;
+  const digDown = (e) => { dragX = e.clientX; dragAcc = 0; };
+  const digMove = (e) => { if (dragX == null) return; dragAcc += dragX - e.clientX; dragX = e.clientX; const st = Math.trunc(dragAcc / 70); if (st) { go(st); dragAcc -= st * 70; } };
+  const digUp = () => (dragX = null);
   const pick = (id) => { if (!running) { selId = id; why = reel.find((r) => r.trackId === id)?.reason ?? ''; } };
 
   // ---------- First Spark ----------------------------------------------------------------------------------------
@@ -55,75 +65,62 @@
   const inv = returning.invisibleFavourites;
   const lmax = Math.max(...inv.map((s) => s.listens)), lmin = Math.min(...inv.map((s) => s.listens));
   let sh = $state(0);
+  const invTotal = inv.reduce((n, x) => n + x.listens, 0);
 </script>
 
 <section id="returning" aria-label="World 05 · The songs that found their way back">
-  <WorldEntrance kind="jukebox"
+  <WorldEntrance kind="sleeves"
     eyebrow="WORLD FIVE · REDISCOVERY" numeral="05" title="The songs that" em="found their way back."
     lead="Some songs disappear for years. Then, suddenly, someone presses their button again."
-    chips={[{ id: 'returning-arcs', n: '01', label: 'The jukebox' }, { id: 'returning-spark', n: '02', label: 'The first spark' }, { id: 'returning-invisible', n: '03', label: 'Invisible favourites' }]}
+    chips={[{ id: 'returning-arcs', n: '01', label: 'The record crate' }, { id: 'returning-spark', n: '02', label: 'The first spark' }, { id: 'returning-invisible', n: '03', label: 'Invisible favourites' }]}
     palette={{ a1: '#FFB98E', a2: '#FF945A', a3: '#F660B9' }} />
 
+  <BeatScreen ask={`Of ${fmt(returning.returnsFound)} songs that went quiet for a year, how many came back and stayed?`} value={returning.strongReturns} line="came back and stayed." em="Which ones?" guess="A handful." colors={['#FFB98E', '#F660B9', '#C39BFF']} bpm={8} />
+
   <div class="tw-sec flat" style="--a1:#FFB98E;--a2:#FF945A;--a3:#F660B9">
-    <div class="tw-glow"></div>
+    <ShapeGlow shape="rays" />
 
     <!-- 01 JUKEBOX -->
     <div id="returning-arcs" class="vch">
       <div class="vch-head">
         <div>
-          <div use:cinematicReveal><ChapterMark n={1} total={3} title="The jukebox" /></div>
+          <div use:cinematicReveal><ChapterMark n={1} total={3} title="The record crate" /></div>
           <h3 class="vch-h" use:cinematicReveal>A long silence. <em>Then the return.</em></h3>
           <p class="vch-q"><b>THE QUESTION</b>Which songs vanished for a year, then came back?</p>
         </div>
         <details class="dsc howd"><summary>How to read this</summary><ol class="how">
-          <li><span><b>{fmt(returning.returnsFound)} songs</b> went quiet for 365+ days. These {tracks.length} came back loudest.</span></li>
-          <li><span><b>Pick a selection strip</b> on the jukebox, or press <b>Let the data pick</b>. Dusty records were silent longest.</span></li>
+          <li><span>These <b>{tracks.length} songs</b> were silent for 365+ days and came back loudest.</span></li>
+          <li><span><b>Dig through the crate</b> by swiping or with the arrow keys, or press <b>Let the data pick</b>.</span></li>
           <li><span>The bars at the bottom are <b>minutes per month</b>: first encounter, the gap, the return.</span></li>
         </ol></details>
       </div>
       <div class="jb" use:cinematicReveal={{ y: 50 }}>
-        <div class="cab5">
-          <div class="crown" aria-hidden="true"><span>BACK AGAIN</span></div>
-          <div class="win">
-            <div class="mech">
-              <svg class="fan" viewBox="0 0 900 400" preserveAspectRatio="none" aria-hidden="true">
-                <defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0cf7a" /><stop offset="1" stop-color="#a8791f" /></linearGradient></defs>
-                <path d="M40 40 Q40 12 70 12 H830 Q860 12 860 40 V400 H40 Z" fill="#f6f1e4" /><path d="M120 150 H780" stroke="#cfc7b0" stroke-width="2" /><path d="M120 175 H780" stroke="#cfc7b0" stroke-width="2" />
-                <path d="M270 150 Q450 -10 630 150 L690 230 H210 Z" fill="url(#gd)" /><path d="M300 150 Q450 30 600 150" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="6" />
-                {#each Array(SP) as _, i}{@const t = i / (SP - 1)}{@const ang = -74 + t * 148}
-                  <g transform="translate(450 560) rotate({ang}) translate(0 {i === spoke ? -352 : -330})"><ellipse rx="12" ry="130" fill="#0d0d10" stroke="#555560" stroke-width="2" /><ellipse rx="4" ry="116" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.5" />{#if i === spoke}<ellipse rx="12" ry="130" fill="none" stroke="#ffd36b" stroke-width="3.5" />{/if}</g>
-                {/each}
-                {#key selId}<g class="armg"><path d="M820 56 C 800 70 700 120 560 196" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" /><path d="M820 56 C 800 70 700 120 560 196" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="8" stroke-linecap="round" /><rect x="520" y="178" width="58" height="30" rx="8" transform="rotate(-28 549 193)" fill="#e9e4d6" stroke="#9a937f" stroke-width="2" /><circle cx="820" cy="56" r="30" fill="url(#gd)" stroke="#7b5a16" stroke-width="3" /></g>{/key}
-              </svg>
-              <div class="rec" style="--c:{out.c};--dust:{dust}">
-                <div class="disc5 spin"><span class="lab5"><Cover src={coverOf(sel.track.artistId, sel.track.title)} label={nameOf(sel.track.artistId)} round size="100%" /></span></div>
-                <div class="dustl" aria-hidden="true"></div>
-                <svg class="web" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width=".6"><path d="M0 0 L70 70 M0 0 L100 25 M0 0 L25 100 M0 0 L92 60" /><path d="M14 0 Q9 9 0 14 M30 0 Q20 20 0 30 M48 0 Q34 34 0 48 M66 0 Q48 48 0 66" /></g></svg>
-              </div>
-              {#key selId}<div class="beam5" style="--c:{out.c}" aria-hidden="true"></div>{/key}
-              <span class="hifi" aria-hidden="true">back again</span>
-            </div>
-          </div>
-          <div class="sel" bind:this={rail} role="listbox" aria-label="Returning songs">
+        <div class="dig" role="listbox" tabindex="0" aria-label="Record crate: songs that came back" onkeydown={digKey} onpointerdown={digDown} onpointermove={digMove} onpointerup={digUp} onpointercancel={digUp}>
+          <div class="dz" aria-hidden="false">
             {#each tracks as t, i (t.track.id)}
-              <button class="st" class:on={t.track.id === selId} role="option" aria-selected={t.track.id === selId} onclick={() => pick(t.track.id)} aria-label="{t.track.title}, {nameOf(t.track.artistId)}">
-                <b class="cd">{code(i)}</b><span class="tx"><span>{t.track.title}</span><i>{nameOf(t.track.artistId)}</i></span><em></em>
-              </button>
+              {@const d = i - selIdx}
+              {#if Math.abs(d) <= 5}
+                <button class="sl5" class:front={d === 0} tabindex="-1" role="option" aria-selected={d === 0} onclick={() => pick(t.track.id)} aria-label="{t.track.title}, {nameOf(t.track.artistId)}" style="--d:{d};--ad:{Math.abs(d)};--s:{Math.sign(d)}">
+                  <Cover src={coverOf(t.track.artistId, t.track.title)} label={nameOf(t.track.artistId)} size="100%" />
+                </button>
+              {/if}
             {/each}
           </div>
+          <div class="cfront"><span>BACK AGAIN</span><b>{selIdx + 1} / {tracks.length}</b></div>
+          <div class="dctl"><button onclick={() => go(-1)} aria-label="Previous record" disabled={selIdx === 0}>←</button><span>Swipe or press ← → to dig</span><button onclick={() => go(1)} aria-label="Next record" disabled={selIdx === tracks.length - 1}>→</button></div>
         </div>
         <div class="dt">
           <div class="top"><span class="neon">NOW PLAYING</span><button class="coin" onclick={pull} disabled={running}>{running ? 'searching…' : '● Let the data pick'}</button></div>
           <p class="tw-over" style="color:{out.c}">{out.l}</p>
           <p class="tw-big">{sel.track.title}</p>
           <p class="tw-note">{nameOf(sel.track.artistId)}</p>
+          <SongPreview title={sel.track.title} artist={nameOf(sel.track.artistId)} auto />
           <div class="facts"><div><span>First observed</span><b>{dateLabel(sel.firstPlayed)}</b></div><div><span>Silence</span><b>{fmt(sel.gapDays)} days</b><small>{(sel.gapDays / 365).toFixed(1)} years</small></div><div><span>Came back</span><b>{dateLabel(sel.returnDate)}</b></div></div>
           <p class="story">{story}</p>
           {#if why}<p class="why5">★ {why}</p>{/if}
-          <details class="dsc noted"><summary>Note</summary><p class="dnote">The dust on the record shows the silence: the longer the gap, the dustier the record.</p></details>
           <div class="tube" role="img" aria-label="Minutes per month for {sel.track.title}: first encounter, silence, return">
             <div class="bars">{#each life.ms as m, i}{@const v = life.d[m] ?? 0}<i class:ret={i >= life.ri} class:gap={i > life.li && i < life.ri} style="height:{v ? Math.max(8, (v / life.mx) * 100) : 0}%;--c:{out.c}"></i>{/each}</div>
-            <div class="tl"><span>{monthLabel(sel.life[0][0])}</span><span class="gp">⏩ {fmt(sel.gapDays)} days of silence</span><span>{monthLabel(sel.life.at(-1)[0])}</span></div>
+            <div class="tl"><span>{monthLabel(sel.life[0][0])}</span><span class="gp"><Ti kind="ff" size=".9em" /> {fmt(sel.gapDays)} days of silence</span><span>{monthLabel(sel.life.at(-1)[0])}</span></div>
           </div>
         </div>
       </div>
@@ -170,6 +167,12 @@
       </div>
     </div>
 
+  </div>
+
+  <BeatScreen ask="How many listens went to songs that never made a monthly top ten?" value={invTotal} line="listens went to songs that never charted." em="Who were they?" guess="Not many." colors={['#F660B9', '#FF945A', '#FFD0A8']} bpm={7} />
+
+  <div class="tw-sec flat" style="--a1:#FFB98E;--a2:#FF945A;--a3:#F660B9">
+    <ShapeGlow shape="rings" />
     <!-- 03 REGAL -->
     <div id="returning-invisible" class="vch">
       <div class="vch-head">
@@ -187,11 +190,12 @@
         <div class="pull tw-card vch-side" aria-live="polite">
           <Cover src={coverOf(inv[sh].artistId, inv[sh].title)} label={nameOf(inv[sh].artistId)} size="clamp(7rem, 16vh, 14rem)" />
           <p class="tw-big">{inv[sh].title}</p><p class="tw-note">{nameOf(inv[sh].artistId)}</p>
+          <SongPreview title={inv[sh].title} artist={nameOf(inv[sh].artistId)} />
           <div class="facts"><div><span>Listens</span><b>{inv[sh].listens}</b></div><div><span>Months</span><b>{inv[sh].months}</b></div><div><span>Years</span><b>{inv[sh].years}</b><small>{inv[sh].from}–{inv[sh].to}</small></div></div>
         </div>
         <div class="crate vch-stage" use:cinematicReveal={{ y: 40 }}>
           {#each inv as s, i}
-            <button class="sl" class:on={sh === i} onclick={() => (sh = i)} onmouseenter={() => (sh = i)} aria-label="{s.title}, {nameOf(s.artistId)}, {s.listens} listens">
+            <button class="sl" class:on={sh === i} onclick={() => (sh = i)} onmouseenter={() => (sh = i)} use:hoverPlay={{ title: s.title, artist: nameOf(s.artistId) }} aria-label="{s.title}, {nameOf(s.artistId)}, {s.listens} listens">
               <span class="sv" style="--w:{(s.listens - lmin) / Math.max(1, lmax - lmin)}"><Cover src={coverOf(s.artistId, s.title)} label={nameOf(s.artistId)} size="100%" /></span>
               <span class="lb"><i style="width:{(s.listens / lmax) * 100}%"></i><b>{s.listens}×</b></span>
             </button>
@@ -201,6 +205,7 @@
       <details class="dsc noted"><summary>Method &amp; notes</summary><p class="tw-note foot">{returning.invisibleDefinition} The bar under each sleeve shows its listens.</p></details>
     </div>
   </div>
+  <BeatScreen kicker="Some stay away, some stay forever" line="Songs come back." em="One artist never left." next={{ to: 'raye', label: 'Enter world 06' }} colors={['#C39BFF', '#a8283e', '#F660B9']} bpm={8} />
 </section>
 
 <style>
@@ -249,7 +254,7 @@
   .sv::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: calc(var(--w) * .45); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .9  0 0 0 0 .85  0 0 0 0 .75  0 0 0 1.6 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
   @media (max-width: 1000px) { .spark-split, .inv-split { grid-template-columns: 1fr; } .crate { grid-template-columns: repeat(3, 1fr); } .tk { grid-template-columns: auto 1fr; } .cv { grid-column: 1 / -1; } }
   @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .disc.spin { animation: none; } .sp2, .tube i, .dustl { transition: none; } .arm5, .beam5 { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .disc.spin { animation: none; } .sp2, .tube i { transition: none; } .arm5, .beam5 { animation: none; } }
 
   /* ---------- Kapitel 1: Jukebox (Referenz: Wurlitzer-Mechanik, Marshall-Glaskuppel) ---------- */
   .jb { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(1.2rem, 2.4vw, 3rem); align-items: center; flex: 1; min-height: 0; }
@@ -263,8 +268,6 @@
   .rec { position: absolute; left: 50%; top: 54%; width: 31%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; filter: drop-shadow(0 1.2cqw 1.2cqw rgba(0,0,0,.55)); }
   .disc5 { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(from 30deg, rgba(255,255,255,.2), transparent 14%, transparent 50%, rgba(255,255,255,.2) 64%, transparent 78%), repeating-radial-gradient(circle, #05030a 0 .25cqw, #2a1f45 .25cqw .38cqw); } .disc5.spin { animation: spin 5s linear infinite; }
   .lab5 { display: block; width: 36%; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 .5cqw color-mix(in oklab, var(--c) 75%, #000); }
-  .dustl { position: absolute; inset: 0; border-radius: 50%; opacity: var(--dust); transition: opacity .8s; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .78  0 0 0 0 .74  0 0 0 0 .66  0 0 0 1.9 -.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); mix-blend-mode: screen; pointer-events: none; }
-  .web { position: absolute; left: -2%; top: -2%; width: 46%; aspect-ratio: 1; opacity: calc(var(--dust) * .75); transition: opacity .8s; pointer-events: none; }
   .arm5 { position: absolute; right: 10%; top: 6%; width: 28%; height: 36%; transform-origin: 88% 8%; animation: drop .9s cubic-bezier(.3,1.2,.4,1); } .arm5 i { position: absolute; inset: 0; border-radius: 3cqw 8cqw 8cqw 2cqw / 3cqw 8cqw 8cqw 2cqw; border: 1.1cqw solid #fff; border-left-color: transparent; border-bottom-color: transparent; border-top-color: #fff; transform: rotate(18deg); box-shadow: 0 .6cqw .8cqw rgba(0,0,0,.35); }
   @keyframes drop { from { transform: rotate(-24deg); } to { transform: rotate(0); } }
   .beam5 { position: absolute; left: 22%; right: 22%; top: 0; bottom: 30%; background: conic-gradient(from 180deg at 50% 0%, transparent 0 164deg, color-mix(in oklab, var(--c) 40%, #fff) 180deg, transparent 196deg 360deg); opacity: .0; mix-blend-mode: soft-light; pointer-events: none; animation: flash 1.4s ease-out; }
@@ -283,4 +286,14 @@
   .tl { display: flex; justify-content: space-between; font: 700 clamp(.75rem, .9vw, 1.05rem) var(--font-body, 'DM Sans', sans-serif); color: #B8A2C6; } .gp { color: #FFB98E; letter-spacing: .14em; text-transform: uppercase; }
   @media (max-width: 1000px) { .jb { grid-template-columns: 1fr; } }
   @media (min-width: 1001px) and (max-height: 1000px) { .tk.chart .cv { height: 9.5rem; min-height: 0; align-self: center; } .tk.chart { padding-top: .25rem; padding-bottom: .25rem; } .tk.chart :global(.tw-big) { font-size: 1.05rem; line-height: 1.1; } .tk.chart :global(.tw-note) { font-size: .75rem; margin: .15rem 0 0; } }
+  .dig { position: relative; min-width: 0; height: clamp(24rem, 54vh, 34rem); outline: none; cursor: grab; touch-action: pan-y; user-select: none; display: grid; align-items: end; } .dig:active { cursor: grabbing; } .dig:focus-visible { outline: 2px solid #FFC79A; outline-offset: 6px; border-radius: 1rem; }
+  .dz { position: absolute; inset: 0 0 4.2rem; perspective: 1100px; perspective-origin: 50% 40%; overflow: hidden; }
+  .sl5 { all: unset; position: absolute; left: 50%; bottom: 3.4rem; width: clamp(8.6rem, 15vw, 13rem); aspect-ratio: 1; margin-left: calc(clamp(8.6rem, 15vw, 13rem) / -2); z-index: calc(20 - var(--ad)); cursor: pointer; transform-origin: 50% 100%; transform: translateX(calc(var(--d) * clamp(2rem, 3.4vw, 3.4rem) + var(--s) * clamp(3rem, 6vw, 5.4rem))) translateZ(calc(var(--ad) * -3.2rem)) rotateY(calc(var(--s) * -52deg)); transition: transform .65s cubic-bezier(.2,.9,.2,1); border-radius: .35rem; box-shadow: 0 1.6rem 2.4rem -1rem #000; overflow: hidden; opacity: calc(1 - var(--ad) * .1); }
+  .sl5.front { transform: translateY(-2.6rem) scale(1.18); box-shadow: 0 2.4rem 3.4rem -1rem #000, 0 0 3rem color-mix(in oklab, var(--a2) 40%, transparent); }
+  .sl5 :global(img), .sl5 :global(.cov) { border-radius: 0; box-shadow: none; }
+  .cfront { position: relative; z-index: 40; display: flex; justify-content: space-between; align-items: center; height: 4.6rem; padding: 0 1.4rem; border-radius: .7rem .7rem 1.4rem 1.4rem; background: linear-gradient(180deg, #2b2049, #150f2c); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 1.4rem 2.4rem -1rem #000; border: 1px solid rgba(195,155,255,.35); pointer-events: none; }
+  .cfront span { font: 700 .7rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .3em; color: #ffd0a8; } .cfront b { font: 600 .8rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .12em; color: #cdb5d2; }
+  .dctl { position: absolute; z-index: 50; left: 0; right: 0; bottom: -3.2rem; display: flex; justify-content: center; align-items: center; gap: 1rem; font: 500 .62rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; text-transform: uppercase; color: #cdb5d2; } .dctl button { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid rgba(195,155,255,.45); background: rgba(255,255,255,.05); color: #f8eee8; cursor: pointer; } .dctl button:disabled { opacity: .3; cursor: default; }
+  @media (max-width: 1000px) { .dig { margin-bottom: 3rem; } }
+  .dt :global(.spw), .pull :global(.spw) { margin-top: .6rem; }
 </style>

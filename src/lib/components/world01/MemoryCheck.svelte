@@ -32,7 +32,7 @@
   // So sehe ich den Tag in der Erinnerung: die Schätzung dominiert (nur Form, keine Zahlen).
   const remembered = $derived(parts.map((p) => (p.id === guess.id ? 0.56 : (0.44 * p.share) / (1 - guess.share))));
 
-  let host, stage, note, displace, leadA, leadB, chipR, chipD, glowA, glowB, ring;
+  let host, stage, note, displace, leadA, leadB, glowA, glowB, ring;
   let segEls = [], shapeSk = [], shapeSo = [], numEls = [], facts = [];
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
   const seg = (a, b, x) => Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -61,7 +61,6 @@
     shapeSo.forEach((el) => (el.style.filter = wob));
     leadA.style.opacity = String(1 - swap); leadB.style.opacity = String(swap);
     leadB.style.transform = `translateY(${(1 - swap) * 14}px)`; leadA.style.transform = `translateY(${-swap * 14}px)`;
-    chipR.classList.toggle('on', swap < 0.5); chipD.classList.toggle('on', swap >= 0.5);
     glowA.style.opacity = String((1 - m) * 0.9); glowB.style.opacity = String(m * 0.85);
     note.style.opacity = String(0.55 + 0.45 * nums);
     ring.style.opacity = String(seg(0.62, 0.8, p));
@@ -100,7 +99,6 @@
 
     <div class="wrap">
       <div class="chmark"><ChapterMark n={2} title="My guess vs. the data" /></div>
-      <p class="chip"><span class="r on" bind:this={chipR}>WHAT I REMEMBER</span><i>vs.</i><span class="d" bind:this={chipD}>WHAT THE DATA KNOWS</span></p>
       <p class="q"><b>THE QUESTION</b>In which part of the day do I listen to the most music?</p>
       <h3 id="check-title">I would have said <em>{guess.id.toLowerCase()}s.</em></h3>
 

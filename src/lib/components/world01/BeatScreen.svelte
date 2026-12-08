@@ -1,0 +1,66 @@
+<script>
+  // Wrapped-Tempo: ein Screen = ein Gedanke. Aura im Hintergrund, eine Zahl zählt hoch, ein Satz, viel Weißraum.
+  // Anders als Wrapped: darunter steht optional "Meine Vermutung" in Handschrift, damit Erinnerung und Messung nebeneinander stehen.
+  import { onMount } from 'svelte';
+  import Aura from '../hardware/Aura.svelte';
+  let { ask = '', value = null, decimals = 0, suffix = '', prefix = '', kicker = '', line = '', em = '', guess = '', next = null, colors = ['#FFB98E', '#F660B9', '#C39BFF'], bpm = 8, id = '' } = $props();
+  let host, shown = $state(0), on = $state(false), seen = $state(false);
+  const DELAY = 900; // erst Frage und Vermutung lesen, dann kommt der Fakt
+  const fmt = (v) => prefix + v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+  const count = () => { const t0 = performance.now(), D = 1900; const step = (now) => { const k = Math.min(1, (now - t0) / D); shown = value * (1 - Math.pow(1 - k, 4)); if (k < 1) requestAnimationFrame(step); else shown = value; }; requestAnimationFrame(step); };
+  onMount(() => {
+    const io0 = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen = true; io0.disconnect(); } }, { threshold: .04 }); io0.observe(host);
+    if (value == null) return () => io0.disconnect();
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) { shown = value; on = true; return; }
+    let tm;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return; io.disconnect();
+      if (ask && guess) tm = setTimeout(() => { on = true; count(); }, DELAY); else { on = true; count(); }
+    }, { threshold: .25 });
+    io.observe(host); return () => { io.disconnect(); clearTimeout(tm); };
+  });
+</script>
+
+<section class="beat" class:seq={!!(ask && guess)} class:rev={on} class:seen bind:this={host} {id} aria-label={ask || kicker || line}>
+  <Aura bg="#0d0818" pulse={.34} {bpm} {colors} />
+  <div class="in">
+    {#if ask && guess}
+      <p class="ask" >{ask}</p>
+      <p class="guess" class:struck={on} ><small>What I would have said</small><span>“{guess}”</span></p>
+      {#if value != null}<p class="num fact" aria-label={fmt(value)}><span aria-hidden="true">{fmt(on ? shown : 0)}</span></p>{/if}
+      <p class="line fact">{line}{#if em}<br /><em>{em}</em>{/if}</p>
+    {:else}
+      {#if kicker}<p class="kick" >{kicker}</p>{/if}
+      {#if guess}<p class="guess struck" ><small>What I would have said</small><span>“{guess}”</span></p>{/if}
+      {#if value != null}<p class="num" aria-label={fmt(value)} ><span aria-hidden="true">{fmt(on ? shown : 0)}</span></p>{/if}
+      <p class="line" >{line}{#if em}<br /><em>{em}</em>{/if}</p>
+    {/if}
+    {#if next}<a class="next" href={`#${next.to}`} >{next.label} <i>→</i></a>{/if}
+  </div>
+</section>
+
+<style>
+  .beat { position: relative; min-height: 88vh; min-height: 88svh; display: grid; place-items: center; overflow: hidden; isolation: isolate; text-align: center; padding: clamp(4rem, 12vh, 8rem) 1.4rem; background: #0d0818; color: #f8eee8; }
+  .beat::before, .beat::after { content: ''; position: absolute; left: 0; right: 0; height: 22vh; z-index: 1; pointer-events: none; }
+  .beat::before { top: 0; background: linear-gradient(#100B1E, transparent); } .beat::after { bottom: 0; background: linear-gradient(transparent, #100B1E); }
+  .in { position: relative; z-index: 2; display: grid; gap: clamp(1rem, 3vh, 2rem); justify-items: center; max-width: 60rem; }
+  .kick { margin: 0; font: 600 .68rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .28em; text-transform: uppercase; color: #FFD0A8; }
+  .num { margin: 0; font: 700 clamp(4.2rem, 15vw, 13rem)/.9 var(--font-family, 'Syne', sans-serif); letter-spacing: -.06em; font-variant-numeric: tabular-nums; background: linear-gradient(180deg, #FFF3EE 30%, #FFB98E 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .line { margin: 0; font: 400 clamp(1.6rem, 3.6vw, 3.6rem)/1.12 var(--font-editorial, 'Instrument Serif', Georgia, serif); color: #f5e1ee; max-width: 22ch; text-shadow: 0 4px 30px rgba(0,0,0,.5); }
+  .line em { color: #FFB98E; }
+  .guess { margin: 0; display: grid; gap: .3rem; justify-items: center; } .guess small { font: 600 .62rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .26em; text-transform: uppercase; color: #CDB5D2; }
+  .guess span { font: 400 clamp(1.4rem, 2.4vw, 2.2rem)/1.2 var(--font-hand, 'Mansalva', cursive); color: #FFD9B8; transform: rotate(-2deg); text-decoration: line-through; text-decoration-color: transparent; text-decoration-thickness: 2px; transition: text-decoration-color .8s .4s; } .guess.struck span { text-decoration-color: rgba(246,96,185,.8); }
+  .ask { margin: 0; font: 400 clamp(1.7rem, 3.4vw, 3.4rem)/1.15 var(--font-editorial, 'Instrument Serif', Georgia, serif); color: #f5e1ee; max-width: 24ch; }
+  .seq .guess { margin-top: .4rem; } .seq .guess span { font-size: clamp(1.7rem, 3vw, 2.8rem); }
+  .seq .fact { opacity: 0; transform: translateY(24px); filter: blur(10px); transition: opacity .9s, transform .9s, filter .9s; } .seq.rev .fact { opacity: 1; transform: none; filter: none; } .seq.rev .line.fact { transition-delay: .5s; }
+  .seq:not(.rev) .num { pointer-events: none; }
+  .next { display: inline-flex; gap: .8rem; align-items: center; margin-top: 1rem; padding: .75rem 1.4rem; border-radius: 99px; border: 1.5px solid rgba(255,185,142,.6); color: #FFE0C8; text-decoration: none; font: 700 .68rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .22em; text-transform: uppercase; transition: background .25s, transform .25s; }
+  .next:hover { background: rgba(255,185,142,.18); transform: translateY(-2px); }
+  /* Inhalte erscheinen von selbst, sobald die Seite im Bild ist (kein weiteres Scrollen nötig) */
+  .ask, .seq .guess, .kick, .line:not(.fact), .num:not(.fact), .guess.struck, .next { opacity: 0; transform: translateY(22px); filter: blur(8px); transition: opacity .9s ease, transform 1s cubic-bezier(.16,1,.3,1), filter .9s ease; }
+  .seen .ask, .seen .guess, .seen .kick, .seen .line, .seen .num, .seen .next { opacity: 1; transform: none; filter: none; }
+  .seen .ask { transition-delay: .1s; } .seen .guess { transition-delay: .5s; } .seen .kick { transition-delay: .1s; } .seen .line:not(.fact) { transition-delay: .35s; } .seen .next { transition-delay: .8s; }
+  .seq .fact { opacity: 0; } .seq.rev .fact { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .ask, .guess, .kick, .line, .num, .next { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; } }
+</style>

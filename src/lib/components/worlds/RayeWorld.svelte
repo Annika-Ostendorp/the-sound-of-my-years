@@ -1,8 +1,15 @@
 <script>
+  import ShapeGlow from '../hardware/ShapeGlow.svelte';
+  import Ti from '../hardware/Ti.svelte';
   // SPECIAL CHAPTER · RAYE: The Artist Who Stayed (Szene 06). Stil: ihre Shows (roter Satin, schwarze Bühne, Glühbirnen) plus Videokassetten-Rückblick.
   // Kapitel: 1 Regen unter der Wolke (Zeitleiste, Zoom) · 2 Rewind (Videorekorder, Tickets, Live) · 3 Sucher der Kamera (Daten und Erinnerung) · 4 Tapes (Tracklist).
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import WorldEntrance from './WorldEntrance.svelte';
+  import { hoverPlay } from '../hardware/hoverPlay.js';
+  import SongPreview from '../hardware/SongPreview.svelte';
+  import RayeReveal from './RayeReveal.svelte';
+  import RayeCurtain from './RayeCurtain.svelte';
+  import BeatScreen from '../world01/BeatScreen.svelte';
   import ChapterMark from '../world01/ChapterMark.svelte';
   import { cinematicReveal } from '../../motion/cinematicReveal.js';
   import { raye, nameOf, fmt, pct, monthLabel, dateLabel, albumCover } from './data.js';
@@ -30,6 +37,14 @@
   const mxv = $derived(Math.max(...view.map(tot)));
   const X = (f) => 11 + f * 78; // Platz für die Vorhänge
   const vi = (iso) => view.indexOf(iso.slice(0, 7));
+  const ROWS = 14, ORDER = ['blues', 'symphony', 'hope', 'other'];
+  const pos = (iso) => ((vi(iso) + (+iso.slice(8, 10) - 1) / 30 + 0.5) / view.length) * 100;
+  function segs(m, lit) {
+    if (!lit) return [];
+    const t = tot(m), out = []; let acc = 0;
+    for (const k of ORDER) { acc += (ax(k).monthly[m] ?? 0) / t; while (out.length < Math.round(acc * lit) && out.length < lit) out.push(AC[k]); }
+    while (out.length < lit) out.push(AC.other); return out;
+  }
   const px = (iso) => X((vi(iso) + (+iso.slice(8, 10) - 1) / 30 + 0.5) / view.length);
   const sbM = momOf('superbloom'), beM = momOf('berlin');
   const hopeA = ax('hope'), relM = hopeA.release.slice(0, 7);
@@ -68,10 +83,7 @@
   const eject = () => { clearT(); tapeId = null; phase = 'idle'; };
   const rewind = () => { if (tapeId) insert(tapeId); };
   const pick = (i) => { itemIdx = i; };
-  onMount(() => {
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !tapeId) { insert('berlin'); io.disconnect(); } }, { threshold: 0.5 }); io.observe(liveHost);
-    return () => { io.disconnect(); clearT(); };
-  });
+  onDestroy(() => clearT());
 
   // ---------- Kapitel 3: Sucher ----------
   const around = ['2025-12', '2026-01', '2026-02'].map((k) => { const i = M.findIndex((m) => m.month === k); return { ...M[i], share: share[i] }; });
@@ -80,66 +92,46 @@
 
   // ---------- Kapitel 4: Tapes ----------
   let tab = $state('solo');
+  const y = (n) => raye.yearly.find((x) => x.year === n);
+  const sh26 = Math.round(y(2026).share * 100), sh25 = Math.round(y(2025).share * 100);
+  const fmax = Math.max(...raye.featureCandidates.map((f) => f.minutes));
   const tmax = Math.max(...raye.topTracks.map((t) => t.minutes));
 </script>
 
 <section id="raye" aria-label="Special chapter · RAYE, the artist who stayed">
-  <WorldEntrance kind="marquee"
+  <RayeReveal />
+  <WorldEntrance kind="curtain"
     eyebrow="WORLD SIX · THE ARTIST WHO STAYED" numeral="06" title="Some artists become" em="more than a statistic."
     lead="A story told through listening patterns and one personal concert memory."
-    chips={[{ id: 'raye-thread', n: '01', label: 'Rain under the cloud' }, { id: 'raye-live', n: '02', label: 'Rewind' }, { id: 'raye-note', n: '03', label: 'The viewfinder' }, { id: 'raye-orbit', n: '04', label: 'The tapes' }]}
-    palette={{ a1: '#FFC25C', a2: '#E0263F', a3: '#8a1634', bg: '#0b0206' }} hint="the house lights go down" />
+    chips={[{ id: 'raye-thread', n: '01', label: 'Month by month' }, { id: 'raye-live', n: '02', label: 'Rewind' }, { id: 'raye-note', n: '03', label: 'The viewfinder' }, { id: 'raye-orbit', n: '04', label: 'The tapes' }]}
+    palette={{ a1: '#FFC25C', a2: '#E0263F', a3: '#8a1634', bg: '#0b0206' }} />
 
   <div class="tw-sec flat rye" style="--a1:#E9B96A;--a2:#C2203F;--a3:#8a1634;--bg:#12050c">
-    <div class="tw-glow"></div>
+    <ShapeGlow shape="sun" />
 
     <!-- 01 REGEN UNTER DER WOLKE -->
     <div id="raye-thread" class="vch" bind:this={host}>
       <div class="vch-head">
         <div>
-          <div use:cinematicReveal><ChapterMark n={1} total={4} title="Rain under the cloud" /></div>
-          <h3 class="vch-h" use:cinematicReveal>Sixteen dry months. <em>Then it rained RAYE.</em></h3>
+          <div use:cinematicReveal><ChapterMark n={1} total={4} title="Month by month" /></div>
+          <h3 class="vch-h" use:cinematicReveal>Sixteen dry months. <em>Then RAYE took over.</em></h3>
           <p class="vch-q"><b>THE QUESTION</b>When did RAYE become my artist, and what did each album change?</p>
         </div>
         <details class="dsc howd"><summary>How to read this</summary><ol class="how">
-          <li><span><b>Each drop is one month.</b> The longer it falls, the more minutes of RAYE.</span></li>
-          <li><span>Hover a <b>cover</b> for its numbers. <b>Zoom in</b> to see her second album land in 2026.</span></li>
+          <li><span><b>Each bar is one month.</b> Taller means more minutes of RAYE; the colour is the album.</span></li>
+          <li><span>Move across the bars (hover, drag or arrow keys) or press <b>Play</b>. The totals count up, albums on top, EPs and the live album below.</span></li>
         </ol></details>
       </div>
-      <div class="rstage" class:drawn use:cinematicReveal={{ y: 40 }}>
-        <div class="curt l" aria-hidden="true"></div><div class="curt r" aria-hidden="true"></div>
-        <div class="bulbs" aria-hidden="true"></div>
-        <div class="smoke" aria-hidden="true"></div>
-        <div class="zbtn"><button class="zb" class:on={!zoom} aria-pressed={!zoom} onclick={() => { zoom = false; hovC = null; }}>All years</button><button class="zb" class:on={zoom} aria-pressed={zoom} onclick={() => { zoom = true; hovC = null; }}>Zoom in: since Aug 2025</button></div>
-        <svg class="cloud" viewBox="0 0 1000 150" preserveAspectRatio="none" aria-hidden="true">
-          <defs><filter id="cl" x="-5%" y="-30%" width="110%" height="170%"><feTurbulence type="fractalNoise" baseFrequency=".011 .028" numOctaves="4" seed="7" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="34" /><feGaussianBlur stdDeviation="2.2" /></filter>
-          <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c8d8" /><stop offset=".35" stop-color="#6d3f78" /><stop offset="1" stop-color="#1b0f2c" /></linearGradient></defs>
-          <g filter="url(#cl)" fill="url(#cg)">{#each Array(24) as _, k}<ellipse cx={20 + k * 42} cy={50 + ((k * 37) % 5) * 6} rx={60 + ((k * 13) % 4) * 10} ry={34 + ((k * 7) % 3) * 9} />{/each}</g>
-        </svg>
-        <div class="flash" aria-hidden="true"></div>
-        <svg class="bolt" viewBox="0 0 100 300" aria-hidden="true"><polyline points="54,0 41,66 60,70 33,148 53,152 20,282" /></svg>
-        <div class="rain">
-          {#each view as m, i}{@const t = tot(m)}{#if t >= 2}
-            <button class="dr" class:on={hovC === i} style="left:{X((i + .5) / view.length)}%;--len:{Math.max(3, Math.sqrt(t / mxv) * 56)}%;--d:{i * (zoom ? 50 : 16)}ms;--w:{zoom ? 22 : 12}px;--c:{AC[dom(m)]}" aria-label="{monthLabel(m)}: {fmt(t)} minutes" onmouseenter={() => (hovC = i)} onfocus={() => (hovC = i)} onmouseleave={() => (hovC = null)}><i></i></button>
-          {/if}{/each}
-        </div>
-        {#if zoom}<div class="tk" style="left:{px(sbM.date)}%"><b>SUPERBLOOM</b><span>{dateLabel(sbM.date)}</span></div>
-        <div class="tk t2" style="left:{px(beM.date)}%"><b>BERLIN</b><span>{dateLabel(beM.date)}</span></div>{/if}
-        <div class="floor" aria-hidden="true"></div>
-        {#each SLEEVES.filter((x) => vi(x.a.release) >= 0) as sl}<span class="beam" style="left:{px(sl.a.release)}%;--c:{AC[sl.k]}" aria-hidden="true"></span>{/each}
-        <div class="crowd" aria-hidden="true"></div>
-        {#each SLEEVES.filter((x) => vi(x.a.release) >= 0) as sl}
-          <button class="slv" class:on={hovS === sl.k} style="left:{px(sl.a.release)}%;--c:{AC[sl.k]}" aria-label="{sl.a.name}, released {dateLabel(sl.a.release)}" onmouseenter={() => (hovS = sl.k)} onfocus={() => (hovS = sl.k)} onmouseleave={() => (hovS = null)}>
-            <span class="cover">{#if sl.cover}<img src={sl.cover} alt="Cover of {sl.a.name}" />{:else}<em>{sl.a.name}</em>{/if}</span>
-            <span class="lbl"><b>{dateLabel(sl.a.release)}</b>{ASHORT[sl.k]}</span>
-          </button>
-        {/each}
-        {#if !zoom}<span class="dry" style="left:{X(0)}%;width:{X(albMonths.indexOf(FOUND) / albMonths.length) - X(0)}%" aria-hidden="true">{quietMonths} months. The albums were out. I was not listening yet.</span>{/if}
-        <div class="yl" aria-hidden="true">{#each view as m, i}{#if m.endsWith('-01') || (zoom && i % 2 === 0)}<span style="left:{X((i + .5) / view.length)}%">{zoom ? monthLabel(m, true) + " " + m.slice(2, 4) : m.slice(0, 4)}</span>{/if}{/each}</div>
-      </div>
-      <p class="rd" aria-live="polite">{#if hovS}{@const a = ax(hovS)}<b>{a.name}</b> · released {dateLabel(a.release)} · first played {dateLabel(a.firstListen)} · {fmt(a.totalMinutes)} min in total{#if hovS === 'hope'} · the month of release: {fmt(tot(prevM))} → {fmt(tot(relM))} min, then {fmt(afterAvg)} a month on average, against {fmt(beforeAvg)} before{/if}{:else if hovC !== null}<b>{monthLabel(view[hovC])}</b> · {fmt(tot(view[hovC]))} min of RAYE{#each ['blues', 'symphony', 'hope', 'other'] as k}{#if (ax(k).monthly[view[hovC]] ?? 0) >= 1} · <span style="color:{AC[k]}">{ASHORT[k]} {fmt(ax(k).monthly[view[hovC]])}</span>{/if}{/each}{:else}Hover a drop or a cover. Drop colour is the album that month belonged to most.{/if}</p>
+      <RayeCurtain months={albMonths} rows={albMonths.map((m) => ({ t: tot(m), blues: ax('blues')?.monthly[m] ?? 0, symphony: ax('symphony')?.monthly[m] ?? 0, hope: ax('hope')?.monthly[m] ?? 0, other: ax('other')?.monthly[m] ?? 0, mini: Object.fromEntries(raye.releases.map((x) => [x.key, x.monthly[m] ?? 0])) }))} minis={raye.releases.map((x) => ({ k: x.key, name: x.name, type: x.type, date: x.release, cover: albumCover('raye', x.coverTrack), relIdx: albMonths.findIndex((m) => (x.monthly[m] ?? 0) > 0) }))} albums={SLEEVES.map((x) => ({ k: x.k, name: x.a.name, short: ASHORT[x.k], release: x.a.release, cover: x.cover }))} found={albMonths.indexOf(FOUND)} quiet={quietMonths} />
     </div>
 
+
+      </div>
+
+  <BeatScreen ask="What share of my 2026 listening was RAYE?" value={sh26} suffix=" %" guess="Maybe one in ten." line="of my minutes were RAYE." em={`A year earlier: ${sh25} %.`} colors={['#FFC25C', '#E0263F', '#8a1634']} bpm={8} />
+
+  <div class="tw-sec flat rye" style="--a1:#E9B96A;--a2:#C2203F;--a3:#8a1634;--bg:#12050c">
+    <ShapeGlow shape="pills" />
 
     <!-- 02 REWIND: VIDEORECORDER -->
     <div id="raye-live" class="vch" bind:this={liveHost}>
@@ -151,10 +143,30 @@
         </div>
         <details class="dsc howd"><summary>How to read this</summary><ol class="how">
           <li><span><b>Pick a ticket</b> and the tape goes into the player: my own video and photos.</span></li>
-          <li><span>Below the tickets: <b>one bar per day</b>, 14 days before and after. The red bar is the show.</span></li>
+          <li><span>Under the tickets the player and a <b>diagram</b> appear: one bar per day, 14 days before and after. The marked bar is the show.</span></li>
         </ol></details>
       </div>
       <div class="vhs" use:cinematicReveal={{ y: 40 }}>
+        <p class="step"><b>1</b>Pick a ticket. Each one is a tape for the player.</p>
+        <div class="tix">
+            <div class="tcol"><button class="tkt sb" class:on={tapeId === 'superbloom'} onclick={() => insert('superbloom')} aria-label="Superbloom Festival 2025, 30 August, Olympiapark Munich. Play the tape">
+            <span class="main"><i class="c1"></i><i class="st"></i>
+              <span class="lg">{#if LOGO}<img src={B + 'raye/superbloom-logo.png'} alt="Superbloom 2025" />{:else}SUPERBLOOM{/if}</span>
+              <span class="ln"><b>WEEKEND TICKET · DAY 1</b>Olympiapark München</span></span>
+            <span class="stub"><em>SAT</em><b>30</b><em>AUG 2025</em></span>
+          </button></div>
+            <div class="tcol"><button class="tkt be" class:on={tapeId === 'berlin'} onclick={() => insert('berlin')} aria-label="RAYE in Berlin, Uber Arena, 24 January 2026. Play the tape">
+            <span class="main"><span class="oval"><small>THE OH-SO FABULOUS GAL</small><b>RAYE</b></span><span class="ph" style="--p:url('{B}raye/berlin-red.jpg')"></span><span class="ln"><b>LIVE IN BERLIN</b>Uber Arena · my own memory</span><i class="s1">★</i><i class="s2">★</i></span>
+            <span class="stub"><small>YOU WENT TO SEE</small><b>RAYE</b><em>★★★★★</em><span>SAT 24 JAN 2026</span><u></u></span>
+          </button></div>
+            <div class="tcol"><button class="tkt sy" class:on={tapeId === 'symphony'} onclick={() => insert('symphony')} aria-label="My 21st Century Symphony, live at the Royal Albert Hall. Play the tape">
+            <span class="main"><span class="cv" style="--p:url('{B}raye/cover-symphony.jpg')"></span><span class="tt"><small>RAYE</small><b>My 21<sup>st</sup> Century Symphony.</b><i>LIVE · ROYAL ALBERT HALL</i></span><span class="so">THE ALBUM I HEARD LIVE ON SCREEN</span></span>
+            <span class="stub"><small>LIVE ALBUM</small><b>♪</b><em>w/ The Heritage Orchestra</em><u></u></span>
+          </button></div>
+        </div>
+        <div class="show" class:open={!!tapeId}>
+          <div class="showin">
+            <p class="step s2"><b>2</b>Watch the tape, then read what my listening did around that day.</p>
         <div class="deck">
           <div class="crt">
             <div class="scr" class:play={phase === 'play'}>
@@ -163,55 +175,49 @@
                   <div class="bk" style="--bgimg:url('{item.poster ?? item.src}')"></div>
                   {#if item.kind === 'video'}<video controls playsinline preload="none" poster={item.poster} src={item.src} aria-label={item.cap}></video>{:else}<img src={item.src} alt={item.cap} />{/if}
                 {/key}
-                <span class="osd tl">PLAY ▶</span><span class="osd br">{tape.osd}</span>
+                <span class="osd tl">PLAY <Ti kind="play" size=".8em" /></span><span class="osd br">{tape.osd}</span>
               {:else if phase === 'idle'}
                 <span class="osd mid">INSERT TAPE</span>
               {/if}
               <div class="stat" class:on={phase !== 'play'}></div>
               <div class="trk" class:on={phase === 'load'}></div><div class="trk t2" class:on={phase === 'load'}></div>
               <div class="scan"></div><div class="vig"></div>
-              {#if phase === 'load'}<span class="osd tl">▶ LOADING</span>{/if}
+              {#if phase === 'load'}<span class="osd tl"><Ti kind="play" size=".8em" /> LOADING</span>{/if}
             </div>
           </div>
           <div class="vcr">
             <div class="slot"><span class="cass" class:in={!!tape}>{#if tape}<b>{tape.label}</b>{/if}</span></div>
             <div class="led" aria-hidden="true">{#if tape}{tape.osd}{:else}--:--:--{/if}</div>
-            <div class="btns"><button onclick={rewind} aria-label="Rewind and play again">⏪</button><button onclick={rewind} aria-label="Play from the start">▶</button><button onclick={eject} aria-label="Eject tape">⏏</button></div>
+            <div class="btns"><button onclick={rewind} aria-label="Rewind and play again"><Ti kind="rew" /></button><button onclick={rewind} aria-label="Play from the start"><Ti kind="play" /></button><button onclick={eject} aria-label="Eject tape"><Ti kind="eject" /></button></div>
           </div>
           <div class="reel" role="group" aria-label="Choose a clip on this tape">{#if tape && tape.items.length > 1}{#each tape.items as it, i}<button class="th" class:on={itemIdx === i} aria-pressed={itemIdx === i} aria-label={it.cap} onclick={() => pick(i)} style="--t:url('{it.poster ?? it.src}')">{#if it.kind === 'video'}<i>▶</i>{/if}</button>{/each}{/if}</div>
           {#if phase === 'play' && item}<p class="cap"><b>{item.cap}</b></p>{/if}
         </div>
-        <div class="side">
-          <button class="tkt sb" class:on={tapeId === 'superbloom'} onclick={() => insert('superbloom')} aria-label="Superbloom Festival 2025, 30 August, Olympiapark Munich. Play the tape">
-            <span class="main"><i class="c1"></i><i class="st"></i>
-              <span class="lg">{#if LOGO}<img src={B + 'raye/superbloom-logo.png'} alt="Superbloom 2025" />{:else}SUPERBLOOM{/if}</span>
-              <span class="ln"><b>WEEKEND TICKET · DAY 1</b>Olympiapark München</span></span>
-            <span class="stub"><em>SAT</em><b>30</b><em>AUG 2025</em></span>
-          </button>
-          <button class="tkt be" class:on={tapeId === 'berlin'} onclick={() => insert('berlin')} aria-label="RAYE in Berlin, Uber Arena, 24 January 2026. Play the tape">
-            <span class="main"><span class="oval"><small>THE OH-SO FABULOUS GAL</small><b>RAYE</b></span><span class="ph" style="--p:url('{B}raye/berlin-red.jpg')"></span><span class="ln"><b>LIVE IN BERLIN</b>Uber Arena · my own memory</span><i class="s1">★</i><i class="s2">★</i></span>
-            <span class="stub"><small>YOU WENT TO SEE</small><b>RAYE</b><em>★★★★★</em><span>SAT 24 JAN 2026</span><u></u></span>
-          </button>
-          <button class="tkt sy" class:on={tapeId === 'symphony'} onclick={() => insert('symphony')} aria-label="My 21st Century Symphony, live at the Royal Albert Hall. Play the tape">
-            <span class="main"><span class="cv" style="--p:url('{B}raye/cover-symphony.jpg')"></span><span class="tt"><small>RAYE</small><b>My 21<sup>st</sup> Century Symphony.</b><i>LIVE · ROYAL ALBERT HALL</i></span><span class="so">THE ALBUM I HEARD LIVE ON SCREEN</span></span>
-            <span class="stub"><small>LIVE ALBUM</small><b>♪</b><em>w/ The Heritage Orchestra</em><u></u></span>
-          </button>
           {#key tapeId}
           <div class="tdat">
             {#if tape}
-              {#if tape.mom}<p class="tag">THE 29 DAYS AROUND {tape.id === 'berlin' ? 'BERLIN' : 'SUPERBLOOM'}</p>
+              {#if tape.mom}<p class="expl">One bar is one day of my listening to RAYE: 14 days before the show, the show day itself, 14 days after.</p>
+              <p class="tag">THE 29 DAYS AROUND {tape.id === 'berlin' ? 'BERLIN' : 'SUPERBLOOM'}</p>
               <div class="tbars" aria-hidden="true">{#each tape.mom.days as d}<i class:day={d.offset === 0} style="--h:{Math.max(d.minutes ? 3 : 0, (d.minutes / dmax) * 100)}%"></i>{/each}<span class="wt" style="left:{((14 + .5) / 29) * 100}%">I was there</span></div>
               <div class="nums"><div><b>{fmt(tape.mom.beforeMinutes)}</b><span>min in the 14 days before</span></div><div><b>{fmt(tape.mom.onTheDay)}</b><span>min on the day itself</span></div><div><b>{fmt(tape.mom.afterMinutes)}</b><span>min in the 14 days after</span></div></div>
               <details class="dsc noted"><summary>Note</summary><small>{tape.mom.dateNote}</small></details>{:else}
               <p class="tag">THE ALBUM I FOUND ON SCREEN</p>
               <div class="nums"><div><b>{dateLabel(symA.firstListen)}</b><span>first time I played it</span></div><div><b>{fmt(symA.totalMinutes)}</b><span>min in total</span></div></div>
               <details class="dsc noted"><summary>Note</summary><small>I was not in the hall. This album is how I first heard how she sounds live. The numbers are my listening; the feeling is mine.</small></details>{/if}
-            {:else}<p class="tag">PICK A TICKET</p><p class="tx2">Each ticket is a tape. Put one in the player.</p>{/if}
+            {/if}
           </div>
           {/key}
+          </div>
         </div>
       </div>
     </div>
+
+      </div>
+
+  <BeatScreen ask="In my peak month, what share of everything I played was RAYE?" value={Math.round(raye.peak.sharePercent)} suffix=" %" guess="Maybe a quarter." line="of everything I played was RAYE." em="Almost every second song." colors={['#E0263F', '#FFC25C', '#8a1634']} bpm={9} />
+
+  <div class="tw-sec flat rye" style="--a1:#E9B96A;--a2:#C2203F;--a3:#8a1634;--bg:#12050c">
+    <ShapeGlow shape="bands" />
 
     <!-- 03 SUCHER DER KAMERA -->
     <div id="raye-note" class="vch">
@@ -247,7 +253,7 @@
         <div class="cright">
           <div class="vf">
             <i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
-            <span class="rec"><i></i>REC</span><span class="bat">▮▮▮▯</span><span class="dt">JAN 24 2026</span><span class="mt">MEMORY · NOT DATA</span>
+            <span class="rec"><i></i>REC</span><span class="bat" aria-hidden="true"><i></i><i></i><i></i><i class="e"></i></span><span class="dt">JAN 24 2026</span><span class="mt">MEMORY · NOT DATA</span>
             <p class="bt">{MEMORY.title}</p><p class="bw">{MEMORY.when} · Berlin</p>
             <p class="memtxt">{MEMORY.text}</p>
           </div>
@@ -279,28 +285,31 @@
         <div class="tapes">
           <div class="vbtn" role="group" aria-label="Tape type">{#each [['solo', 'Solo tracks'], ['feat', 'Features'], ['first', 'First heard']] as [k, l]}<button class:on={tab === k} aria-pressed={tab === k} onclick={() => (tab = k)}>{l}</button>{/each}</div>
           {#if tab === 'solo'}
-            <ol class="vts">{#each raye.topTracks as t, i}<li style="--w:{55 + 45 * (t.minutes / tmax)}%;--i:{i}"><div class="vt"><span class="win"></span><span class="lab"><b>{i + 1} · {t.title}</b><em>{fmt(t.minutes)} min · {t.plays} plays</em></span><span class="strp">VIDEO<br />CASSETTE</span></div></li>{/each}</ol>
+            <ol class="vts">{#each raye.topTracks as t, i}<li style="--w:{55 + 45 * (t.minutes / tmax)}%;--i:{i}"><div class="vt" use:hoverPlay={{ title: t.title, artist: 'RAYE' }}><span class="win"></span><span class="lab"><b>{i + 1} · {t.title}</b><em>{fmt(t.minutes)} min</em></span><span class="tp"><SongPreview title={t.title} artist="RAYE" size="sm" tone="#E9B96A" /></span><span class="strp"><b>{t.plays}</b>plays</span></div></li>{/each}</ol>
             <details class="dsc noted"><summary>Note</summary><p class="fine">{raye.artistCreditPolicy}</p></details>
           {:else if tab === 'feat'}
-            {#if raye.featureCandidates.length}<ol class="vts">{#each raye.featureCandidates.slice(0, 6) as f, i}<li style="--w:{70}%;--i:{i}"><div class="vt"><span class="win"></span><span class="lab"><b>? · {f.title}</b><em>{f.artist} · {fmt(f.minutes)} min</em></span><span class="strp">UNSURE</span></div></li>{/each}</ol>{:else}<details class="dsc noted"><summary>Note</summary><p class="fine">No verified feature matches yet.</p></details>{/if}
-            <details class="dsc noted"><summary>Note</summary><p class="fine">Features need a verified collaboration match. Candidates are not counted anywhere until confirmed.</p></details>
+            <ol class="vts">{#each raye.featureCandidates.slice(0, 8) as f, i}<li style="--w:{55 + 45 * (f.minutes / fmax)}%;--i:{i}"><div class="vt" use:hoverPlay={{ title: f.title, artist: f.artist }}><span class="win"></span><span class="lab"><b>{i + 1} · {f.title}</b><em>{f.artist} · {fmt(f.minutes)} min</em></span><span class="tp"><SongPreview title={f.title} artist={f.artist} size="sm" tone="#E9B96A" /></span><span class="strp"><b>{f.plays}</b>plays</span></div></li>{/each}</ol>
+
+            <details class="dsc noted"><summary>Note</summary><p class="fine">Songs by other artists where RAYE is a featured or guest voice, ranked by minutes. They are not counted in her solo totals.</p></details>
           {:else}
-            <ol class="vts"><li style="--w:90%;--i:0"><div class="vt"><span class="win"></span><span class="lab"><b>{raye.firstObserved.title}</b><em>First observed play: {dateLabel(raye.firstObserved.date)}</em></span><span class="strp">FIRST<br />TAPE</span></div></li></ol>
+            <ol class="vts"><li style="--w:90%;--i:0"><div class="vt" use:hoverPlay={{ title: raye.firstObserved.title, artist: 'RAYE' }}><span class="win"></span><span class="lab"><b>{raye.firstObserved.title}</b><em>First observed play: {dateLabel(raye.firstObserved.date)}</em></span><span class="tp"><SongPreview title={raye.firstObserved.title} artist="RAYE" size="sm" tone="#E9B96A" /></span><span class="strp">FIRST<br />TAPE</span></div></li></ol>
             <details class="dsc noted"><summary>Note</summary><p class="fine">First observed is not first ever heard: the archive may start later than the music did.</p></details>
           {/if}
         </div>
         <div class="shelf">
           <p class="tag">NEXT TO HER ON THE SHELF</p>
-          <div class="spines">{#each raye.neighboursAll.slice(0, 5) as [id, sh, , lift], i}<div class="sp" style="--h:{60 + Math.min(40, lift * 5)}%;--i:{i}"><span><b>{nameOf(id)}</b></span><small>{sh} sessions · {lift}×</small></div>{/each}</div>
+          <div class="spines">{#each raye.neighboursAll.slice(0, 5) as [id, sh, , lift], i}<div class="sp" style="--h:{60 + Math.min(40, lift * 5)}%;--i:{i}"><span><b>{nameOf(id)}</b></span><small><b>{sh}</b>sessions<br />{lift}× chance</small></div>{/each}</div>
           <details class="dsc noted"><summary>Note</summary><p class="fine">Height shows how much more often the artist appears in her sessions than by chance.</p></details>
         </div>
       </div>
     </div>
   </div>
+
+  <BeatScreen kicker="One voice, all year" line="Now I know who stayed." em="But where did the rest go?" next={{ to: 'rabbit-hole', label: 'Enter world 07' }} colors={['#E0263F', '#3a6a9c', '#FFC25C']} bpm={8} />
 </section>
 
 <style>
-  :global(.rye) { background: radial-gradient(ellipse at 50% -10%, rgba(214,40,70,.42), transparent 62%), repeating-linear-gradient(90deg, #2b0612 0 44px, #3a0919 44px 88px, #2b0612 88px 132px) !important; }
+  :global(.rye) { background: linear-gradient(#100B1E, transparent min(18vh, 10rem), transparent calc(100% - min(18vh, 10rem)), #100B1E), radial-gradient(ellipse at 50% -10%, rgba(214,40,70,.42), transparent 62%), repeating-linear-gradient(90deg, #2b0612 0 44px, #3a0919 44px 88px, #2b0612 88px 132px) !important; }
   :global(.rye .vch-h) { font: 400 clamp(2.2rem, min(4vw, 6vh), 5.6rem)/1 var(--font-editorial, 'Instrument Serif', serif) !important; letter-spacing: -.02em !important; color: #F6E7CF !important; }
   :global(.rye .vch-h em) { background: none !important; -webkit-text-fill-color: #E9B96A; color: #E9B96A !important; font-style: italic; }
   :global(.rye .how li::before) { background: #E9B96A; color: #2b0612; }
@@ -334,7 +343,7 @@
   .rd { margin: 0; text-align: center; font: 500 clamp(.95rem, 1.2vw, 1.4rem) var(--font-body, 'DM Sans', sans-serif); color: #F6E7CF; min-height: 2.6em; } .rd b { color: #FFE9B8; }
 
   /* ---- Gesamtlook: schwarze Bühne, roter Satin, Messing, Videokassette ---- */
-  :global(.rye) { background: radial-gradient(ellipse at 50% -10%, rgba(214,40,70,.5), transparent 60%), radial-gradient(ellipse at 50% 110%, rgba(214,40,70,.3), transparent 60%), #0b0206 !important; }
+  :global(.rye) { background: linear-gradient(#100B1E, transparent min(18vh, 10rem), transparent calc(100% - min(18vh, 10rem)), #100B1E), radial-gradient(ellipse at 50% -10%, rgba(214,40,70,.5), transparent 60%), radial-gradient(ellipse at 50% 110%, rgba(214,40,70,.3), transparent 60%), #0b0206 !important; }
   .tag { margin: 0; font: 700 clamp(.7rem, .85vw, 1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .22em; color: #FFC25C; }
   .fine { margin: 0; font: 500 clamp(.8rem, .95vw, 1.05rem) var(--font-body, 'DM Sans', sans-serif); color: #d8c6a8; }
   .zbtn { position: absolute; left: 12%; top: 2.2rem; z-index: 9; display: flex; gap: .5rem; } .zb { all: unset; cursor: pointer; padding: .4rem 1rem; border-radius: 999px; background: rgba(10,2,6,.75); border: 1.5px solid rgba(233,185,106,.6); font: 700 clamp(.75rem, .9vw, 1.05rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .08em; text-transform: uppercase; color: #F6E7CF; } .zb.on { background: #E9B96A; color: #2a0a10; } .zb:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -390,6 +399,7 @@
   .cright { display: grid; grid-template-rows: auto auto; gap: clamp(.8rem, 1.6vw, 1.8rem); min-height: 0; }
   .vf { position: relative; min-height: clamp(12rem, 22vh, 22rem); padding: clamp(1.4rem, 2vw, 2.4rem); border-radius: 12px; background: radial-gradient(ellipse at 50% 40%, #2a1a1d, #0a0506 75%); box-shadow: inset 0 0 80px #000, 0 0 0 4px #1c1c1f, 0 0 0 6px #3a3a3f; overflow: hidden; display: grid; align-content: center; gap: .4rem; } .vf::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.25) 2px 3px); pointer-events: none; }
   .vf .cn { position: absolute; width: 2.4rem; height: 2.4rem; border: 3px solid rgba(255,255,255,.85); } .cn.tl { left: 1rem; top: 1rem; border-right: 0; border-bottom: 0; } .cn.tr { right: 1rem; top: 1rem; border-left: 0; border-bottom: 0; } .cn.bl { left: 1rem; bottom: 1rem; border-right: 0; border-top: 0; } .cn.br { right: 1rem; bottom: 1rem; border-left: 0; border-top: 0; }
+  .vf .bat { display: inline-flex; gap: 2px; } .vf .bat i { width: .5em; height: .9em; background: #fff; display: block; } .vf .bat i.e { background: transparent; box-shadow: inset 0 0 0 1px #fff; }
   .vf .rec, .vf .bat, .vf .dt, .vf .mt { position: absolute; z-index: 2; font: 700 clamp(.9rem, 1.2vw, 1.5rem) 'Courier New', ui-monospace, monospace; color: #fff; text-shadow: 0 0 6px rgba(255,255,255,.6); } .vf .rec { left: 4rem; top: 1.2rem; display: flex; align-items: center; gap: .5rem; } .vf .rec i { width: .9rem; height: .9rem; border-radius: 50%; background: #FF2B3B; box-shadow: 0 0 10px #FF2B3B; animation: blink 1.1s steps(2) infinite; } .vf .bat { right: 4rem; top: 1.2rem; } .vf .dt { left: 4rem; bottom: 1.2rem; color: #FFB43A; } .vf .mt { right: 4rem; bottom: 1.2rem; font-size: clamp(.7rem, .9vw, 1.1rem); }
   .vf .bt { margin: 0; font: 400 clamp(2rem, 3vw, 3.8rem)/1.05 var(--font-hand, 'Mansalva', cursive); color: #FFF3D8; position: relative; z-index: 2; } .vf .bw { margin: 0; font: 700 clamp(.8rem, 1vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .14em; text-transform: uppercase; color: #FFC25C; position: relative; z-index: 2; } .vf .memtxt { margin: .4rem 0 0; font: 400 clamp(1.3rem, 1.9vw, 2.3rem)/1.4 var(--font-hand, 'Mansalva', cursive); color: #F6E7CF; max-width: 38ch; position: relative; z-index: 2; }
   .film { position: relative; padding: clamp(1.4rem, 1.8vw, 2.2rem) clamp(.8rem, 1.2vw, 1.4rem); background: #0d0d10; border-radius: 6px; box-shadow: 0 20px 40px -20px #000; display: grid; gap: .8rem; } .film::before, .film::after { content: ''; position: absolute; left: 0; right: 0; height: .9rem; background: repeating-linear-gradient(90deg, transparent 0 .5rem, #f1e6c8 .5rem 1.1rem, transparent 1.1rem 1.8rem); opacity: .85; -webkit-mask: linear-gradient(#000 0 0); } .film::before { top: .35rem; } .film::after { bottom: .35rem; }
@@ -403,15 +413,16 @@
   .vbtn { display: flex; gap: .5rem; flex-wrap: wrap; } .vbtn button { all: unset; cursor: pointer; padding: .45rem 1.1rem; border-radius: 4px; background: linear-gradient(#55555a, #2a2a2d); box-shadow: 0 2px 0 #000; font: 700 clamp(.78rem, .92vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .1em; text-transform: uppercase; color: #eee; } .vbtn button.on { background: linear-gradient(#E0263F, #8a1634); color: #fff; } .vbtn button:focus-visible { outline: 2px solid #FFC25C; outline-offset: 2px; }
   .vts { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
   .vts li { width: var(--w); transition: transform .3s cubic-bezier(.3,.8,.3,1); animation: tin .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 70ms); } @keyframes tin { from { opacity: 0; transform: translateX(-30px); } } .vts li:hover { transform: translateX(14px); }
-  .vt { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) 3.6rem; align-items: stretch; gap: .5rem; padding: .35rem .5rem; border-radius: 8px; background: linear-gradient(#26262a, #0d0d0f); box-shadow: 0 0 0 2px #0b0b0d, 0 10px 18px -10px #000, inset 0 1px 0 rgba(255,255,255,.12); }
+  .vt { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) clamp(4.4rem, 6vw, 6.4rem); align-items: stretch; gap: .5rem; padding: .35rem .5rem; border-radius: 8px; background: linear-gradient(#26262a, #0d0d0f); box-shadow: 0 0 0 2px #0b0b0d, 0 10px 18px -10px #000, inset 0 1px 0 rgba(255,255,255,.12); }
+  .vt { position: relative; } .vt .tp { position: absolute; left: .6rem; top: 50%; transform: translateY(-50%); z-index: 2; }
   .vt .win { align-self: center; height: 1.6rem; border-radius: 3px; background: #050506; box-shadow: inset 0 0 0 2px #3a3a3e; }
   .vt .lab { display: grid; align-content: center; gap: 0; padding: .1rem .8rem; border-radius: 3px; background: repeating-linear-gradient(transparent 0 1.4rem, rgba(70,90,140,.25) 1.4rem calc(1.4rem + 1px)), #F1E6C8; color: #2a0a10; min-width: 0; } .vt .lab b { font: 400 clamp(1.15rem, 1.55vw, 1.9rem)/1.1 var(--font-hand, 'Mansalva', cursive); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .vt .lab em { font: normal 600 clamp(.68rem, .8vw, .95rem) var(--font-body, 'DM Sans', sans-serif); color: #7a3a3a; }
-  .vt .strp { display: grid; place-items: center; text-align: center; border-radius: 3px; background: #E0563F; color: #fff; font: 800 .5rem/1.1 var(--font-body, 'DM Sans', sans-serif); letter-spacing: .1em; }
+  .vt .strp { display: grid; place-content: center; text-align: center; border-radius: 3px; background: #E0563F; color: #fff; font: 700 clamp(.62rem, .75vw, .85rem)/1.1 var(--font-body, 'DM Sans', sans-serif); letter-spacing: .14em; text-transform: uppercase; } .vt .strp b { display: block; font: 800 clamp(1.5rem, 2.1vw, 2.5rem)/1 var(--font-family, 'Syne', sans-serif); letter-spacing: -.02em; }
   .shelf { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .6rem; padding: clamp(1rem, 1.6vw, 2rem); border-radius: 14px; background: linear-gradient(180deg, rgba(10,2,6,.7), rgba(60,10,26,.45)); border: 1px solid rgba(233,185,106,.4); min-height: 0; }
   .spines { display: flex; align-items: end; gap: clamp(.4rem, .8vw, 1rem); border-bottom: 10px solid #5a2f1e; padding: 0 .6rem; box-shadow: 0 10px 0 -4px #2a140c; min-height: clamp(12rem, 30vh, 26rem); }
   .sp { position: relative; flex: 1; max-width: 6.4rem; height: var(--h); border-radius: 5px 5px 0 0; background: linear-gradient(90deg, #0b0b0d, #2b2b2f 40%, #0b0b0d); box-shadow: inset 0 0 0 2px #1a1a1d; display: grid; place-items: center; animation: tin .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 90ms); transition: transform .3s; } .sp:hover { transform: translateY(-.8rem); }
   .sp span { writing-mode: vertical-rl; transform: rotate(180deg); padding: .8rem .3rem; background: #F1E6C8; border-radius: 3px; height: 72%; display: grid; place-items: center; } .sp span b { font: 400 clamp(1.1rem, 1.5vw, 1.8rem) var(--font-hand, 'Mansalva', cursive); color: #2a0a10; white-space: nowrap; }
-  .sp small { position: absolute; bottom: -2.4rem; left: 50%; transform: translateX(-50%); width: 7rem; text-align: center; font: 600 clamp(.62rem, .72vw, .85rem)/1.2 var(--font-body, 'DM Sans', sans-serif); color: #d8c6a8; } .spines { margin-bottom: 2.6rem; }
+  .sp small { position: absolute; bottom: -4.4rem; left: 50%; transform: translateX(-50%); width: calc(100% + 1.4rem); text-align: center; font: 500 clamp(.62rem, .72vw, .85rem)/1.25 var(--font-body, 'DM Sans', sans-serif); color: #d8c6a8; } .spines { margin-bottom: 5.4rem; } .sp small b { display: block; font: 800 clamp(1.4rem, 1.9vw, 2.3rem)/1 var(--font-family, 'Syne', sans-serif); color: #F1E6C8; letter-spacing: -.02em; }
   @media (prefers-reduced-motion: reduce) { .bulbs, .lp i { animation: none; } .dr i, .slv, .flash, .smoke, .stat, .trk, .osd, .scr img, .scr video, .vts li, .sp, .tdat, .recd, .vf .rec i { transition: none !important; animation: none !important; } .trk.on { opacity: 0; } }
 
   /* ---- Kapitel 1, Aufwertung: Scheinwerfer, Blitz, Regenvorhang, Publikum ---- */
@@ -427,4 +438,41 @@
   .crowd { position: absolute; left: 0; right: 0; bottom: 0; height: 9%; z-index: 7; pointer-events: none; background: radial-gradient(circle at 50% 120%, rgba(255,194,92,.0), transparent), radial-gradient(circle 15px at 18px 26px, #050104 0 14px, transparent 15px) 0 0 / 56px 100% repeat-x, radial-gradient(ellipse 30px 40px at 18px 74px, #050104 0 29px, transparent 30px) 0 0 / 56px 100% repeat-x, radial-gradient(circle 17px at 46px 40px, #0a0206 0 16px, transparent 17px) 0 0 / 71px 100% repeat-x, radial-gradient(ellipse 34px 46px at 46px 90px, #0a0206 0 33px, transparent 34px) 0 0 / 71px 100% repeat-x, linear-gradient(180deg, transparent 55%, #050104 56%); } 
   .yl span { text-shadow: 0 0 8px #000; }
   @media (prefers-reduced-motion: reduce) { .beam, .bolt, .dr i { animation: none !important; } .bolt { opacity: 0; } }
+
+  /* ---- Ruhe-Pass Kapitel 1: Regen oben, Cover unten, große Hover-Spalten, keine Streifen/Linien ---- */
+  .rstage { min-height: clamp(27rem, 58vh, 48rem); }
+  .dr { top: 14%; height: 56%; width: var(--slot); min-width: 12px; }
+  .dr i { top: 0; bottom: auto; height: var(--len); }
+  .dr::before { content: ''; position: absolute; inset: 0 8% 0; border-radius: 10px; background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--c) 22%, transparent) 70%, color-mix(in oklab, var(--c) 6%, transparent)); opacity: 0; transition: opacity .2s; } .dr.on::before, .dr:hover::before { opacity: 1; }
+  .floor { height: 32%; background: linear-gradient(180deg, transparent, rgba(30,8,14,.7) 40%, #1a0608); border-top: 0; box-shadow: none; }
+  .slv { bottom: 9%; width: clamp(6rem, 8.6vw, 11rem); } .beam { opacity: .18; } .dry { top: 30%; }
+
+  /* ---- Ruhe-Pass Kapitel 2: erst Ticket wählen, dann Player und Diagramm ---- */
+  .vhs { display: flex; flex-direction: column; gap: clamp(1.4rem, 3.4vh, 2.4rem); } .tix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2.2rem); } .tcol { container-type: inline-size; }
+  .step { margin: 0; display: flex; align-items: center; gap: .8rem; font: 500 clamp(.95rem, 1.15vw, 1.3rem) var(--font-body, 'DM Sans', sans-serif); color: #F3D9C4; } .step b { display: grid; place-items: center; width: 1.9rem; aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(233,185,106,.7); color: #E9B96A; font-size: .85rem; }
+  .step.s2 { grid-column: 1 / -1; } .tix { align-items: start; } .tcol :global(.tkt) { width: 100%; display: grid; }
+  .show { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .8s cubic-bezier(.3,.8,.3,1), opacity .6s ease .15s; } .show.open { grid-template-rows: 1fr; opacity: 1; }
+  .showin { overflow: hidden; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(1.4rem, 3vw, 3rem); align-items: start; padding-bottom: .5rem; }
+  .expl { margin: 0; font: 400 clamp(1.05rem, 1.35vw, 1.6rem)/1.3 var(--font-editorial, 'Instrument Serif', serif); color: #F3D9C4; }
+  @media (max-width: 1000px) { .tix { grid-template-columns: 1fr; } .showin { grid-template-columns: 1fr; } }
+
+  /* ---- Kapitel 1 neu: die Leuchttafel. Eine Glühbirnen-Säule pro Monat, Farbe = Album, Poster darunter ---- */
+  .mqb { position: relative; display: grid; gap: 0; } .mqf { position: relative; border-radius: 1.2rem; padding: clamp(3.4rem, 7vh, 4.6rem) clamp(1rem, 2.4vw, 2.6rem) clamp(2rem, 4vh, 2.8rem); background: linear-gradient(180deg, #1c0610, #12040a); border: 1px solid rgba(233,185,106,.55); box-shadow: 0 0 0 5px #12040a, 0 0 0 6px rgba(233,185,106,.25), 0 30px 60px -30px #000, inset 0 0 90px rgba(224,38,63,.12); }
+  .mqf::before, .mqf::after { content: ''; position: absolute; left: 1.2rem; right: 1.2rem; height: 10px; background: radial-gradient(circle at 50% 50%, #FFE9B8 0 2.2px, rgba(255,200,120,.35) 3px, transparent 6px) 0 0 / 26px 10px repeat-x; animation: twinkle 3s ease-in-out infinite; } .mqf::before { top: .7rem; } .mqf::after { bottom: .7rem; animation-delay: -1.4s; }
+  .zbtn { position: absolute; left: clamp(1rem, 2.4vw, 2.6rem); top: 1.8rem; z-index: 3; } .tgs { position: absolute; left: clamp(1rem, 2.4vw, 2.6rem); right: clamp(1rem, 2.4vw, 2.6rem); top: 1.9rem; height: 2.6rem; pointer-events: none; } .tgs span { position: absolute; top: 0; transform: translateX(-50%); display: grid; text-align: center; padding: .25rem .7rem; border-radius: 6px; background: linear-gradient(135deg, #F7ECD8, #E3C99A); color: #4b0f1e; font: 400 .85rem var(--font-hand, 'Mansalva', cursive); box-shadow: 0 6px 14px -6px #000; } .tgs b { font: 800 .62rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .16em; }
+  .cols { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; margin-top: 2.2rem; }
+  .col { all: unset; position: relative; cursor: pointer; display: grid; align-items: end; justify-items: center; padding: .5rem 0 1.6rem; border-radius: .6rem; transition: background .2s, opacity .25s; } .col:hover, .col.on, .col:focus-visible { background: rgba(255,226,170,.09); } .col:focus-visible { outline: 2px solid #FFE9B8; }
+  .cols.hov .col:not(.on) { opacity: .6; }
+  .stack { width: 100%; display: flex; flex-direction: column-reverse; align-items: center; gap: clamp(.14rem, .3vw, .3rem); }
+  .bb { width: min(62%, 1.5rem); aspect-ratio: 1; border-radius: 50%; background: rgba(255,226,170,.1); box-shadow: inset 0 0 0 1px rgba(255,226,170,.16); } .bb.lit { background: radial-gradient(circle at 35% 30%, #fff, var(--c) 55%, color-mix(in oklab, var(--c) 60%, #000)); box-shadow: 0 0 10px color-mix(in oklab, var(--c) 70%, transparent), 0 0 2px #fff6; opacity: 0; transition: opacity .35s ease calc(var(--i, 0) * 0ms); }
+  .mqb.drawn .bb.lit { opacity: 1; transition: opacity .45s ease calc(var(--r) * 24ms + var(--di, 0ms)); } .col:nth-child(n) .bb.lit { --di: calc(var(--i) * 14ms); } .col.on .bb.lit { filter: brightness(1.35); }
+  .mk { position: absolute; left: 50%; bottom: .2rem; transform: translateX(-50%); white-space: nowrap; font: 700 clamp(.74rem, .9vw, 1rem) var(--font-body, 'DM Sans', sans-serif); color: #F3D9B8; pointer-events: none; }
+  .dry { position: absolute; left: 0; top: 24%; padding: 0 1.2rem; box-sizing: border-box; text-align: center; font: 400 clamp(1.05rem, 1.35vw, 1.7rem)/1.15 var(--font-hand, 'Mansalva', cursive); color: #EBD7C2; text-shadow: 0 0 14px #000, 0 0 4px #000; pointer-events: none; }
+  .posters { position: relative; height: clamp(10rem, 18vw, 14rem); margin: 0 clamp(1rem, 2.4vw, 2.6rem); }
+  .pst { all: unset; cursor: pointer; position: absolute; top: .9rem; transform: translateX(-50%); display: grid; justify-items: center; gap: .4rem; width: clamp(5.6rem, 8vw, 9rem); transition: transform .3s cubic-bezier(.3,.8,.3,1); } .pst:hover, .pst.on, .pst:focus-visible { transform: translateX(-50%) translateY(-.4rem); } .pst:focus-visible .cv2 { outline: 2px solid #FFE9B8; }
+  .nt { position: absolute; top: -.9rem; width: 0; height: 0; border: .45rem solid transparent; border-bottom: .6rem solid var(--c); border-top: 0; }
+  .cv2 { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; overflow: hidden; background: linear-gradient(135deg, color-mix(in oklab, var(--c) 70%, #000), #1a0608); box-shadow: 0 20px 30px -14px #000, 0 0 0 1px rgba(255,255,255,.25), 0 0 34px -10px var(--c); } .cv2 img { width: 100%; height: 100%; object-fit: contain; display: block; background: #0a0206; } .cv2 em { display: grid; place-items: center; height: 100%; padding: .5rem; text-align: center; font: 400 1rem/1.05 var(--font-editorial, 'Instrument Serif', serif); color: #FFF3D8; }
+  .lb2 { display: grid; text-align: center; font: 600 clamp(.72rem, .85vw, 1rem) var(--font-body, 'DM Sans', sans-serif); color: #F3D9B8; } .lb2 b { font: 400 clamp(1rem, 1.2vw, 1.4rem) var(--font-hand, 'Mansalva', cursive); color: var(--c); }
+  @media (max-width: 800px) { .mqf { padding-top: 5.2rem; } .zbtn { flex-wrap: wrap; } }
+  @media (prefers-reduced-motion: reduce) { .mqf::before, .mqf::after { animation: none; } .bb.lit { transition: none !important; opacity: 1 !important; } }
 </style>

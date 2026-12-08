@@ -1,9 +1,12 @@
 <script>
+  import ShapeGlow from '../hardware/ShapeGlow.svelte';
+  import Ti from '../hardware/Ti.svelte';
   // WORLD 03 · The Gravity of Music. Kapitel 1: Mischpult (Orbital Artist Race) · 2: Konstellation (Musical Neighbours) · 3: LED-Matrix (Discovery vs. Comfort).
   import { onMount, onDestroy } from 'svelte';
   import { flip } from 'svelte/animate';
   import { fade } from 'svelte/transition';
   import WorldEntrance from './WorldEntrance.svelte';
+  import BeatScreen from '../world01/BeatScreen.svelte';
   import ChapterMark from '../world01/ChapterMark.svelte';
   import Cover from '../portal/Cover.svelte';
   import { cinematicReveal } from '../../motion/cinematicReveal.js';
@@ -100,25 +103,31 @@
   const hr = $derived(dc[hov]);
   const years = [...new Set(dc.map((r) => r.month.slice(0, 4)))];
   const jump = (k) => { hov = k === 'peak' ? dc.reduce((b, r, i) => (r.newShare > dc[b].newShare ? i : b), 0) : k === 'low' ? dc.reduce((b, r, i) => (r.newShare < dc[b].newShare && r.totalMinutes > 600 ? i : b), 0) : dc.length - 1; };
+  const topId = gravity.artists[0].id;
+  const wins = months.filter((m) => m.artists[0].artistId === topId).length;
+  const newNow = Math.round((dc.filter((r) => r.month.startsWith('2026')).reduce((s, r) => s + r.newShare * r.totalMinutes, 0) / dc.filter((r) => r.month.startsWith('2026')).reduce((s, r) => s + r.totalMinutes, 0)) * 100);
+  const newThen = Math.round((dc.filter((r) => r.month.startsWith('2019')).reduce((s, r) => s + r.newShare * r.totalMinutes, 0) / dc.filter((r) => r.month.startsWith('2019')).reduce((s, r) => s + r.totalMinutes, 0)) * 100);
   const avgNew = dc.reduce((s, r) => s + r.newShare * r.totalMinutes, 0) / dc.reduce((s, r) => s + r.totalMinutes, 0);
 </script>
 
 <section id="gravity" aria-label="World 03 · The gravity of music">
-  <WorldEntrance kind="rings"
+  <WorldEntrance kind="orbit"
     eyebrow="WORLD THREE · ARTIST GRAVITY" numeral="03" title="The gravity" em="of music."
     lead="Which artists pull hardest, and which ones always show up together?"
     chips={[{ id: 'gravity-race', n: '01', label: 'The mixing desk' }, { id: 'gravity-neighbours', n: '02', label: 'Musical neighbours' }, { id: 'gravity-discovery', n: '03', label: 'Discovery vs. comfort' }]}
     palette={{ a1: '#C39BFF', a2: '#F660B9', a3: '#FF945A' }} />
 
+  <BeatScreen ask="In how many of the 11 months of 2026 was the same artist on top?" value={wins} suffix=" of 11" guess="Maybe four or five." line="months had the same name on top." em="Who got in the way?" colors={['#C39BFF', '#F660B9', '#FF945A']} bpm={10} />
+
   <div class="tw-sec flat" style="--a1:#C39BFF;--a2:#F660B9;--a3:#FF945A">
-    <div class="tw-glow"></div>
+    <ShapeGlow shape="blobs" />
 
     <!-- 01 MISCHPULT -->
     <div id="gravity-race" class="vch">
       <div class="vch-head">
         <div>
           <div use:cinematicReveal><ChapterMark n={1} total={3} title="The mixing desk" /></div>
-          <h3 class="vch-h" use:cinematicReveal>Who was <em>loudest</em> this month?</h3>
+          <h3 class="vch-h" use:cinematicReveal>Who <em>broke the streak?</em></h3>
         </div>
         <details class="dsc howd"><summary>How to read this</summary><ol class="how">
           <li><span><b>Each channel is one artist.</b> More lit LEDs and a higher fader mean more minutes.</span></li>
@@ -144,7 +153,7 @@
               </div>
               <div class="lab2"><b>{monthLabel(cur.month, true)}</b><span>{cur.month.slice(0, 4)}</span></div>
             </div>
-            <button class="pad play" onclick={play} aria-pressed={playing}>{playing ? '❚❚ Pause' : '▶ Play the year'}</button>
+            <button class="pad play" onclick={play} aria-pressed={playing}><Ti kind={playing ? 'pause' : 'play'} size=".9em" /> {playing ? 'Pause' : 'Play the year'}</button>
             <div class="pads" role="group" aria-label="Choose month">{#each months as m, i}<button class="pad" class:on={i === mi} onclick={() => { if (playing) play(); mi = i; }}>{monthLabel(m.month, true)}</button>{/each}</div>
           </div>
           <div class="strips">
@@ -201,7 +210,7 @@
             {/each}
           </div>
           <div class="cloth">
-            <Cover src={imgOf(sel)} label={nameOf(sel)} round size="clamp(4.4rem, 11cqh, 9rem)" />
+            <Cover src={imgOf(sel)} label={nameOf(sel)} round size="clamp(3rem, 8cqh, 6.4rem)" />
             <span class="logo">{nameOf(sel)}</span><small class="ci">{IN(sel).label}{IN(sel).genre ? ` · ${IN(sel).genre}` : ''}</small>
             {#if fn}<p class="rd" aria-live="polite"><b>{nameOf(fn.id)}</b> ({IN(fn.id).label}): {fn.shared} sessions together · {plugged.includes(fn.id) ? 'plugged in' : 'unplugged'}</p>{/if}
           </div>
@@ -220,6 +229,12 @@
       </div>
     </div>
 
+  </div>
+
+  <BeatScreen ask="How much of my 2026 listening went to artists I met that same month?" value={newNow} suffix=" %" guess="About a third." line="of my 2026 minutes went to new voices." em={`In 2019 it was ${newThen} %.`} colors={['#FF945A', '#F660B9', '#C39BFF']} bpm={7} />
+
+  <div class="tw-sec flat" style="--a1:#C39BFF;--a2:#F660B9;--a3:#FF945A">
+    <ShapeGlow shape="waves" />
     <!-- 03 LED-MATRIX -->
     <div id="gravity-discovery" class="vch">
       <div class="vch-head">
@@ -265,6 +280,7 @@
       </div>
     </div>
   </div>
+  <BeatScreen kicker="One pull, eight years" line="Now I know who pulls." em="But when was I who?" next={{ to: 'eras', label: 'Enter world 04' }} colors={['#C39BFF', '#8b5bc9', '#F660B9']} bpm={8} />
 </section>
 
 <style>
@@ -294,7 +310,7 @@
   .leds i.on { background: hsl(calc(265 + var(--k) * 6.8) 92% 66%); box-shadow: 0 0 10px hsl(calc(265 + var(--k) * 6.8) 92% 62%); }
   .fader { position: relative; width: .5rem; border-radius: 99px; background: #0a0612; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
   .cap { position: absolute; left: 50%; width: clamp(1.7rem, 2.3vw, 2.8rem); height: 2.2rem; margin-left: calc(clamp(1.7rem, 2.3vw, 2.8rem) / -2); border-radius: 6px; background: linear-gradient(180deg, #e9e3f3, #8c7fae 55%, #5c4f80); box-shadow: 0 6px 14px -4px #000, inset 0 1px 0 #fff; transition: bottom 1.8s cubic-bezier(.3,.9,.3,1.05); } .cap::after { content: ''; position: absolute; left: 12%; right: 12%; top: 50%; height: 2px; background: #2a2142; }
-  .nm { font: 700 clamp(.9rem, min(1.1vw, 2vh), 1.35rem) var(--font-body, 'DM Sans', sans-serif); text-align: center; line-height: 1.15; color: #fff; } .mn { font: 600 clamp(.8rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); color: #CDB5D2; }
+  .nm { font: 700 clamp(.9rem, min(1.1vw, 2vh), 1.35rem) var(--font-body, 'DM Sans', sans-serif); text-align: center; line-height: 1.15; color: #fff; min-height: 2.3em; display: flex; align-items: flex-start; justify-content: center; } .mn { font: 600 clamp(.8rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); color: #CDB5D2; }
   .go { flex: 0 0 auto; padding: .35rem 1rem; font-size: clamp(.85rem, 1vw, 1.15rem); }
   .foot { margin: 0; }
   .per { margin: 0; }
@@ -321,8 +337,8 @@
   .chn { position: absolute; top: 0; bottom: 0; width: 12cqw; transform: translateX(-50%); text-align: center; } .chn small { position: absolute; left: 0; right: 0; top: 6%; } .chn .kb { position: absolute; left: 50%; top: 22%; transform: translateX(-50%) rotate(var(--r)); } .chn .jack { position: absolute; left: 50%; top: 78%; margin: -1.8cqw 0 0 -1.8cqw; } .chn small { order: -1; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .kb { width: 4.4cqw; aspect-ratio: 1; border-radius: 50%; position: relative; background: repeating-conic-gradient(from 0deg, #2b1c08 0 3deg, #8a6528 3deg 6deg); box-shadow: 0 4px 6px #0008, inset 0 0 0 2px #3a270b; transform: rotate(var(--r)); transition: transform .9s cubic-bezier(.3,1.3,.4,1); } .kb::before { content: ''; position: absolute; inset: 14%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1c0, #d4a649 55%, #8a6320); } .kb i { position: absolute; left: 50%; top: 4%; width: 3px; height: 26%; margin-left: -1.5px; background: #1a1206; border-radius: 2px; z-index: 1; }
   .jack { width: 3.6cqw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #050505 0 34%, #b7b7b7 36% 46%, #f4f4f4 48% 56%, #6b6b6b 58% 66%, #1d1d1d 68%); box-shadow: 0 3px 5px #0009, 0 0 0 2px rgba(0,0,0,.4); transition: box-shadow .4s; } .jack.on { box-shadow: 0 0 0 3px var(--c), 0 0 18px 2px var(--c), 0 3px 5px #0009; }
-  .cloth { position: absolute; left: 3%; right: 3%; top: 32%; height: 35%; border-radius: 4px; display: grid; place-content: center; justify-items: center; gap: .3rem; background: repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 2px, transparent 2px 5px), repeating-linear-gradient(-45deg, rgba(255,255,255,.04) 0 2px, transparent 2px 5px), #0a0a0c; box-shadow: 0 0 0 .5cqw #efefef, 0 0 0 .8cqw #0a0a0c; }
-  .logo { position: relative; z-index: 3; font: 400 clamp(2.4rem, 11cqh, 6.4rem)/1 var(--font-editorial, 'Instrument Serif', serif); font-style: italic; color: #f4efe4; text-shadow: 0 0 22px rgba(255,255,255,.18); letter-spacing: -.01em; } .rd { margin: 0; position: relative; z-index: 3; padding: .2rem .8rem; border-radius: 999px; background: rgba(10,10,12,.85); font: 600 clamp(.85rem, 1.5cqw, 1.3rem) var(--font-body, 'DM Sans', sans-serif); color: #cfcfd8; } .rd b { color: #fff; }
+  .cloth { position: absolute; left: 3%; right: 3%; top: 31%; height: 37%; border-radius: 4px; display: grid; place-content: center; justify-items: center; gap: .15rem; overflow: hidden; padding: 0 1rem; text-align: center; background: repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 2px, transparent 2px 5px), repeating-linear-gradient(-45deg, rgba(255,255,255,.04) 0 2px, transparent 2px 5px), #0a0a0c; box-shadow: 0 0 0 .5cqw #efefef, 0 0 0 .8cqw #0a0a0c; }
+  .logo { position: relative; z-index: 3; font: 400 clamp(1.8rem, 7.5cqh, 4.6rem)/1 var(--font-editorial, 'Instrument Serif', serif); font-style: italic; color: #f4efe4; text-shadow: 0 0 22px rgba(255,255,255,.18); letter-spacing: -.01em; } .rd { margin: 0; position: relative; z-index: 3; max-width: 96%; padding: .15rem .8rem; border-radius: 999px; background: rgba(10,10,12,.85); font: 600 clamp(.72rem, 1.15cqw, 1rem)/1.25 var(--font-body, 'DM Sans', sans-serif); color: #cfcfd8; } .rd b { color: #fff; }
   .cbl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; filter: drop-shadow(0 4px 4px rgba(0,0,0,.6)); }
   .ped { position: absolute; z-index: 1; transform: translate(-50%, 0); width: min(var(--w), 17cqw); display: grid; justify-items: center; gap: .15rem; padding: .4rem .3rem .35rem; border-radius: 10px; background: linear-gradient(180deg, #2a2830, #17161b); border: 1px solid rgba(255,255,255,.15); box-shadow: 0 8px 0 #050507, 0 14px 18px -6px #000; text-align: center; } .ped b { font: 700 clamp(.8rem, 1.3cqw, 1.2rem) var(--font-body, 'DM Sans', sans-serif); color: #fff; line-height: 1.1; } .ped small { font: 600 max(.65rem, 1cqw) var(--font-body, 'DM Sans', sans-serif); color: #aeaebb; }
   .ped .led { position: absolute; top: .45rem; right: .5rem; width: .6rem; aspect-ratio: 1; border-radius: 50%; background: #2a1a1a; } .ped.on .led { background: var(--c); box-shadow: 0 0 10px var(--c); }

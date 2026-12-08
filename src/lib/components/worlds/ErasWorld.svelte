@@ -1,9 +1,15 @@
 <script>
+  import ShapeGlow from '../hardware/ShapeGlow.svelte';
+  import Ti from '../hardware/Ti.svelte';
   // WORLD 04 · The Eras I Never Named. Kapitel 1: Plattenspieler (Epochen als Rillenringe, nur die aktive Epoche leuchtet) · 2: Plattenregal (zwei Epochen/Jahre ziehen, Slope-Graph) · 3: Musical Déjà vu.
   import { onDestroy } from 'svelte';
   import { Tween } from 'svelte/motion';
   import { cubicOut } from 'svelte/easing';
   import WorldEntrance from './WorldEntrance.svelte';
+  import SongPreview from '../hardware/SongPreview.svelte';
+  import deckTracks from '../../data/worlds/deck_tracks.json';
+  import dejaTracks from '../../data/worlds/deja_tracks.json';
+  import BeatScreen from '../world01/BeatScreen.svelte';
   import ChapterMark from '../world01/ChapterMark.svelte';
   import Cover from '../portal/Cover.svelte';
   import { cinematicReveal } from '../../motion/cinematicReveal.js';
@@ -16,7 +22,7 @@
   // ---------- Kapitel 1: die Platte spielt von außen (2018) nach innen (heute) ---------------------------------
   const RO = 470, RI = 160;
   const rAt = (i) => RO - ((RO - RI) * i) / n;
-  const EC = ['#F660B9', '#FF945A', '#C39BFF', '#7fc8ff', '#FFD0A8', '#6fe3b4', '#ff7a8a', '#b9a8ff'];
+  const EC = ['#F660B9', '#FF945A', '#C39BFF', '#7fc8ff', '#FFD0A8', '#9c89dc', '#e08ad0', '#b9a8ff'];
   const bands = eras.eras.map((e, k) => { const i0 = idx[e.from], i1 = idx[e.to] + 1; return { ...e, k, i0, i1, rOut: rAt(i0), rIn: rAt(i1), col: k % 2 ? '#3b2d63' : '#2b2049', c: EC[k % EC.length] }; });
   const eraAtR = (r) => { const i = ((RO - r) / (RO - RI)) * n; return bands.find((b) => i >= b.i0 && i < b.i1) ?? bands[bands.length - 1]; };
   const needle = new Tween(rAt(bands[bands.length - 1].i0 + 2), { duration: 900, easing: cubicOut });
@@ -61,7 +67,7 @@
   const clickShelf = (k) => { if (picks[0] === k || picks[1] === k) return; picks = [picks[1], k]; };
   const coverFor = (x) => x.cover ?? rangeTop(x.i0, x.i1).top[0].id;
   const setPick = (d, k) => { picks = d ? [picks[0], k] : [k, picks[1]]; };
-  const PADC = ['#F660B9', '#FF945A', '#C39BFF', '#7fc8ff', '#FFD0A8', '#6fe3b4', '#ff7a8a', '#b9a8ff', '#e8d36a'];
+  const PADC = ['#F660B9', '#FF945A', '#C39BFF', '#7fc8ff', '#FFD0A8', '#9c89dc', '#e08ad0', '#b9a8ff', '#e8d36a'];
   let xf = $state(50), mixing = $state(false), mraf = 0;
   const xv = $derived(xf / 100);
   const mixRows = $derived.by(() => {
@@ -83,6 +89,9 @@
   const mNames = [...new Set(dayList.map((d) => d.slice(0, 7)))];
   let chosen = $state(pairs[0].dateA), spinning = $state(false), shown = $state(pairs[0].dateB), tmr;
   const pr = $derived(pairOf[chosen]);
+  const dj = $derived(dejaTracks[pr.dateA + '|' + pr.dateB]);
+  // Deck-Song: meistgehörter Song des Top-Artists genau in diesem Zeitraum (aus meiner History, nicht irgendein Hit des Artists)
+  const dt = (X) => deckTracks[`${X.from}|${X.to}|${X.top[0].id}`];
   const dA = $derived(eras.dejaVuDays[pr.dateA]), dB = $derived(eras.dejaVuDays[pr.dateB]);
   const hmax = (d) => Math.max(1, ...d.h);
   const ROWS5 = 10;
@@ -94,6 +103,16 @@
   }
   onDestroy(() => clearInterval(tmr));
   const surprise = () => choose(pairs[Math.floor(Math.random() * Math.min(40, pairs.length))].dateA);
+  const echoYears = [...new Set(pairs.map((p) => p.dateB.slice(0, 4)))].sort();
+  const echoN = Object.fromEntries(echoYears.map((y) => [y, pairs.filter((p) => p.dateB.startsWith(y)).length]));
+  let yr = $state(null);
+  const inYr = (d) => !yr || pairOf[d].dateB.startsWith(yr);
+  function chooseYear(y) {
+    yr = yr === y ? null : y; if (!yr) return;
+    const best = pairs.filter((p) => p.dateB.startsWith(y)).sort((a, b) => b.cosineSimilarity - a.cosineSimilarity)[0]; choose(best.dateA);
+  }
+  const recent = Math.round(((echoN['2024'] + echoN['2025']) / pairs.length) * 100);
+  const leaders = new Set(eras.eras.map((e) => e.top[0][0])).size;
   const gauge = (v) => { const a = Math.PI * (1 - v); return `M 20 100 A 80 80 0 0 1 ${100 + 80 * Math.cos(a)} ${100 - 80 * Math.sin(a)}`; };
 </script>
 
@@ -104,8 +123,10 @@
     chips={[{ id: 'eras-stream', n: '01', label: 'The record of my years' }, { id: 'eras-lens', n: '02', label: 'Two decks' }, { id: 'eras-deja', n: '03', label: 'Musical déjà vu' }]}
     palette={{ a1: '#F660B9', a2: '#C39BFF', a3: '#FF945A' }} />
 
+  <BeatScreen ask="How many different artists have been my number one, month after month, since February 2018?" value={leaders} line="different names have been on top." em="Did I ever really change?" guess="Maybe three or four." colors={['#7fc8ff', '#C39BFF', '#F660B9']} bpm={8} />
+
   <div class="tw-sec flat" style="--a1:#F660B9;--a2:#C39BFF;--a3:#FF945A">
-    <div class="tw-glow"></div>
+    <ShapeGlow shape="ribbon" />
 
     <!-- 01 PLATTE -->
     <div id="eras-stream" class="vch">
@@ -172,7 +193,7 @@
           </svg>
         </div>
         <div class="card2 tw-card" aria-live="polite" use:cinematicReveal={{ y: 40 }}>
-          <div class="ctrl"><button class="tw-btn" onclick={play} aria-pressed={playing}>{playing ? '❚❚ Pause' : '▶ Play the record'}</button><span class="now">{monthLabel(months[mIdx].month)}</span></div>
+          <div class="ctrl"><button class="tw-btn" onclick={play} aria-pressed={playing}><Ti kind={playing ? 'pause' : 'play'} size=".9em" /> {playing ? 'Pause' : 'Play the record'}</button><span class="now">{monthLabel(months[mIdx].month)}</span></div>
           <p class="tw-over" style="color:{era.c}">Era {String(era.k + 1).padStart(2, '0')} · {monthLabel(era.from)} – {monthLabel(era.to)} · {fmt(era.minutes)} min</p>
           <ol class="tr">
             {#each era.top.slice(0, 4) as t}
@@ -206,6 +227,7 @@
           <section class="dk" class:b={d === 1} style="--dc:{d ? '#F660B9' : '#FF945A'}" aria-label="Deck {d ? 'B' : 'A'}">
             <p class="tw-over dh"><b>DECK {d ? 'B' : 'A'}</b> · {monthLabel(X.from)} – {monthLabel(X.to)}</p>
             <div class="jog"><div class="plat5 spin"><span class="lb5"><Cover src={imgOf(X.top[0].id)} label={nameOf(X.top[0].id)} round size="100%" /></span></div><i class="ring5"></i><span class="tn5">{nameOf(X.top[0].id)}</span></div>
+            {#if dt(X)}<div class="dp"><SongPreview title={dt(X).title} artist={dt(X).artist} label="Hear {dt(X).title}" tone={d ? '#F660B9' : '#FF945A'} /></div>{/if}
             <div class="pads" role="group" aria-label="Choose deck {d ? 'B' : 'A'}">
               {#each shelf as x, i (x.key)}
                 <button class="pad" class:on={picks[d] === x.key} style="--pc:{PADC[i % PADC.length]}" onclick={() => setPick(d, x.key)} aria-pressed={picks[d] === x.key}><b>{x.label}</b><small>{x.sub}</small></button>
@@ -223,7 +245,7 @@
               <div class="xfw">
                 <div class="xfl"><span style="color:#FF945A">A</span><span>CROSSFADER</span><span style="color:#F660B9">B</span></div>
                 <input class="xf" type="range" min="0" max="100" step="1" bind:value={xf} oninput={() => { cancelAnimationFrame(mraf); mixing = false; }} aria-label="Crossfader between deck A and deck B" aria-valuetext="{100 - Math.round(xf)} percent A, {Math.round(xf)} percent B" />
-                <button class="tw-btn mixb" onclick={automix} disabled={mixing}>{mixing ? 'mixing…' : xf < 50 ? '▶ Mix A into B' : '◀ Mix B into A'}</button>
+                <button class="tw-btn mixb" onclick={automix} disabled={mixing}>{#if mixing}mixing…{:else if xf < 50}<Ti kind="play" size=".9em" /> Mix A into B{:else}<span style="display:inline-block;transform:scaleX(-1)"><Ti kind="play" size=".9em" /></span> Mix B into A{/if}</button>
               </div>
             </section>
           {/if}
@@ -231,6 +253,12 @@
       </div>
     </div>
 
+  </div>
+
+  <BeatScreen ask="On how many days in 2026 did I sound like a day from 2024 or 2025?" value={recent} suffix=" %" line="echo 2024 or 2025." em="Which year do I sound like?" guess="Maybe half of them." colors={['#F660B9', '#FF945A', '#C39BFF']} bpm={9} />
+
+  <div class="tw-sec flat" style="--a1:#F660B9;--a2:#C39BFF;--a3:#FF945A">
+    <ShapeGlow shape="bands" />
     <!-- 03 DEJA VU -->
     <div id="eras-deja" class="vch">
       <div class="vch-head">
@@ -240,17 +268,20 @@
           <p class="vch-q"><b>THE QUESTION</b>Is there a day in my past that sounded like today?</p>
         </div>
         <details class="dsc howd"><summary>How to read this</summary><ol class="how">
-          <li><span><b>Pick a day</b> in {year}. The darker pink the dot, the stronger its twin.</span></li>
+          <li><span><b>Pick a year chip</b> to see which of my {year} days echo it, or <b>pick a day</b> in {year}. The darker pink the dot, the stronger its twin.</span></li>
           <li><span>The lower spectrogram spins back through the years and stops at the day with the <b>most similar mix of artists</b>.</span></li>
           <li><span>Each <b>column</b> is one hour of the day, the taller it glows the more I listened. The <b>similarity line</b> between the two spectrograms shows how alike the two days are by artists.</span></li>
         </ol></details>
       </div>
       <div class="vch-split dj-split">
         <div class="vch-side">
+          <div class="yrs" role="group" aria-label="Year the echo comes from"><span class="tw-over">The echo comes from</span>
+            <div class="yc">{#each echoYears as y}<button class="chip" aria-pressed={yr === y} onclick={() => chooseYear(y)}>{y}<small>{echoN[y]}</small></button>{/each}</div>
+          </div>
           <div class="cal" role="group" aria-label="Days in {year} with enough listening">
             {#each mNames as mn}
               <div class="mc"><span>{monthLabel(mn, true)}</span>
-                <div class="dd">{#each dayList.filter((d) => d.startsWith(mn)) as d}<button class="dot" class:on={d === chosen} style="--s:{pairOf[d].cosineSimilarity}" title="{dateLabel(d)} · {pct(pairOf[d].cosineSimilarity, 0)}" aria-label="{dateLabel(d)}, similarity {pct(pairOf[d].cosineSimilarity, 0)}" onclick={() => choose(d)}></button>{/each}</div></div>
+                <div class="dd">{#each dayList.filter((d) => d.startsWith(mn)) as d}<button class="dot" class:on={d === chosen} class:dim={!inYr(d)} style="--s:{pairOf[d].cosineSimilarity}" title="{dateLabel(d)} · {pct(pairOf[d].cosineSimilarity, 0)}" aria-label="{dateLabel(d)}, similarity {pct(pairOf[d].cosineSimilarity, 0)}" onclick={() => choose(d)}></button>{/each}</div></div>
             {/each}
           </div>
           <div class="tw-row"><button class="tw-btn" onclick={surprise}>Surprise me</button><button class="tw-btn" onclick={() => choose(pairs[0].dateA)}>Strongest twin</button></div>
@@ -279,6 +310,7 @@
                   <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">{#each Array(24) as _, h}<line x1={(h + .5) / 24 * 100} y1="0" x2={(h + .5) / 24 * 100} y2="8" />{/each}</svg>
                 </div>
                 <p class="sc">{#if spinning}turning back…{:else}<b>{pct(pr.cosineSimilarity, 0)}</b> alike{/if}</p>
+                {#if !spinning && dj}<div class="lnk"><SongPreview title={dj.title} artist={dj.artist} label="Hear the link" tone="#C39BFF" /><p><b>{dj.title}</b> · {dj.artist}<small>{dj.both ? 'Played on both days.' : 'The shared artist\'s most played song on these days.'}</small></p></div>{/if}
               </div>
             {/if}
           {/each}
@@ -287,6 +319,7 @@
       <details class="dsc noted"><summary>Method &amp; notes</summary><p class="tw-note foot">{eras.dejaVuMethod}</p></details>
     </div>
   </div>
+  <BeatScreen kicker="One record, eight eras" line="Eras end." em="Some songs don’t." next={{ to: 'returning', label: 'Enter world 05' }} colors={['#C39BFF', '#8b5bc9', '#F660B9']} bpm={8} />
 </section>
 
 <style>
@@ -335,9 +368,16 @@
   .sg5.flick .sc5 i.on { animation: fl5 .18s steps(2) infinite; } @keyframes fl5 { 50% { opacity: .4; } }
   .hx { position: relative; height: 1.1rem; margin-top: .25rem; } .hx span { position: absolute; transform: translateX(-50%); font: 700 .72rem 'Courier New', monospace; color: #8f8f9c; }
   .sim { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: clamp(.8rem, 1.6vw, 2rem); align-items: center; padding: 0 clamp(.7rem, 1.2vw, 1.4rem); }
-  .trk { position: relative; height: .9rem; border-radius: 999px; background: linear-gradient(90deg, #ff4d5e, #ffb347 50%, #5fe39a); box-shadow: inset 0 0 0 1px #0006; } .trk b { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: transparent; transition: width 1s cubic-bezier(.3,1.2,.4,1); } .trk i { position: absolute; top: 50%; width: 1.3rem; aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #1a1426, 0 0 14px #fff8; transform: translate(-50%, -50%); transition: left 1s cubic-bezier(.3,1.2,.4,1); } .trk svg { position: absolute; left: 0; top: -.5rem; width: 100%; height: calc(100% + 1rem); overflow: visible; opacity: .35; pointer-events: none; } .trk line { stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .trk { position: relative; height: .9rem; border-radius: 999px; background: linear-gradient(90deg, #4a3a8c, #C39BFF 38%, #F660B9 72%, #FFD0A8); box-shadow: inset 0 0 0 1px #0006; } .trk b { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: transparent; transition: width 1s cubic-bezier(.3,1.2,.4,1); } .trk i { position: absolute; top: 50%; width: 1.3rem; aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #1a1426, 0 0 14px #fff8; transform: translate(-50%, -50%); transition: left 1s cubic-bezier(.3,1.2,.4,1); } .trk svg { position: absolute; left: 0; top: -.5rem; width: 100%; height: calc(100% + 1rem); overflow: visible; opacity: .35; pointer-events: none; } .trk line { stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; }
   #eras-deja .foot { max-width: none; margin: 0; }
   @media (max-height: 1000px) { .sg5 { height: 4.2rem; } .spec { padding: .5rem .8rem; } .spec { grid-template-columns: minmax(13rem, 30%) minmax(0, 1fr); } .sp-h { gap: .15rem; } .sp-h .tw-big { font-size: 1.3rem; margin: 0; } .sp-h .tops { gap: .15rem .7rem; } .sp-h .tops span { font-size: .8rem; } .sp-h .tops span:nth-child(n+3) { display: none; } .duo { gap: .4rem; } .cal { grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr)); gap: .2rem .6rem; } .dd { gap: 3px; margin-top: .15rem; } .dot { width: .7rem; } .mc > span { font-size: .7rem; } .chk { font-size: .85rem; } }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spinlayer.spin, .plat5.spin, .sg5.flick .sc5 i.on { animation: none; } }
+  .yrs { display: grid; gap: .5rem; } .yc { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .chip { all: unset; cursor: pointer; display: inline-flex; align-items: baseline; gap: .4rem; padding: .4rem .8rem; border-radius: 99px; border: 1px solid rgba(195,155,255,.45); color: #e6d0e4; font: 700 .8rem var(--font-body, 'DM Sans', sans-serif); background: rgba(255,255,255,.04); transition: background .25s, color .25s; }
+  .chip small { font: 600 .6rem var(--font-body, 'DM Sans', sans-serif); opacity: .65; } .chip:hover { background: rgba(195,155,255,.18); } .chip[aria-pressed='true'] { background: #C39BFF; color: #1b0c2c; } .chip:focus-visible { outline: 2px solid #FFC79A; outline-offset: 2px; }
+  .dot.dim { opacity: .2; }
+  .dp { display: flex; justify-content: center; margin-top: .6rem; }
+  .tops :global(.spw) { margin-left: .3rem; }
+  .lnk { grid-column: 1 / -1; justify-self: center; display: flex; align-items: center; gap: 1rem; margin: .2rem 0 0; padding: .45rem 1.3rem .45rem .5rem; border-radius: 999px; background: rgba(195,155,255,.1); border: 1px solid rgba(195,155,255,.28); text-align: left; } .lnk p { margin: 0; font: 400 clamp(.8rem, .95vw, 1.05rem)/1.3 var(--font-body, 'DM Sans', sans-serif); color: #d9c8e6; } .lnk p small { display: block; font-size: .85em; opacity: .75; } .lnk b { color: #fff; font-weight: 700; }
 </style>

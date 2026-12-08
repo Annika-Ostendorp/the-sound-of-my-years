@@ -2,50 +2,87 @@
   // Eingang einer Welt: jede Welt hat ihr eigenes Eingangsbild (kind), das beim Betreten weich einläuft.
   // kind: rings | vinyl | jukebox | curtain | spiral | sleeves | marquee
   import { onMount } from 'svelte';
-  import { cinematicReveal } from '../../motion/cinematicReveal.js';
   import Aura from '../hardware/Aura.svelte';
+  import previews from '../../data/worlds/previews.json';
+  import { setSound, soundOn, playSample, preload, stop, subscribe, subscribeEnabled } from '../hardware/soundFx.js';
+  import { findPreview } from '../../audio/preview.js';
+  // Eintritts-Songs je Welt: Fallback, wenn previews.json keinen Eintrag hat (live bei Apple gesucht).
+  const ENTRY_PICKS = { rhythm: ['Click Clack Symphony.', 'RAYE'], gravity: ['Here Comes The Night', 'Agnes'], eras: ['Overdrive', 'Maggie Rogers'], returning: ['Eastside', 'benny blanco'], raye: ['I Will Overcome.', 'RAYE'], rabbit: ['Champion', 'BLACKPINK'], expectation: ['Merry Go Round', 'BTS'] };
   import './world.css';
   let { id = '', kind = 'rings', eyebrow = '', numeral = '02', title = '', em = '', lead = '', chips = [], palette = {}, hint = 'scroll to enter', bars = null } = $props();
-  let on = $state(false), host;
+  const HOURS = [.22, .14, .1, .08, .08, .12, .26, .42, .5, .46, .4, .44, .6, .52, .56, .62, .78, 1, .86, .7, .62, .5, .38, .3];
+  const ORBITS = [{ a: 44, b: 20, r: -25, t: 11, d: 2.6 }, { a: 66, b: 34, r: 40, t: 17, d: 2.2 }, { a: 86, b: 46, r: -60, t: 24, d: 3 }, { a: 102, b: 60, r: 12, t: 33, d: 2 }];
+  let on = $state(false), host, now = $state(null), snd = $state(false), vis = $state(false), paused = $state(false), done = $state(false);
+  const WID = { '02': 'rhythm', '03': 'gravity', '04': 'eras', '05': 'returning', '06': 'raye', '07': 'rabbit', '08': 'expectation' };
+  let live = $state(null);
+  const nz = (x) => (x || '').toLowerCase().replace(/\(.*?\)|\[.*?\]/g, '').replace(/[.'’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  // Gespeicherte Probe nur nutzen, wenn sie zum gewünschten Song passt (nicht Acoustic/Live-Fassung, nicht ein alter Song)
+  const stored = $derived.by(() => { const w = WID[numeral] ?? '', p = previews[w + ':entry'], pick = ENTRY_PICKS[w]; return p && (!pick || (nz(p.title).startsWith(nz(pick[0])) && /acoustic|live|remix|sped|slowed/i.test(p.title) === /acoustic|live|remix|sped|slowed/i.test(pick[0]))) ? p : null; });
+  const pv = $derived(stored ?? live);
+  // Eintritts-Hörprobe: eigener Song pro Welt (previews.json, Schlüssel "<welt>:entry"). Klick = an/aus, beim Verlassen der Welt stoppt sie.
+  const playing = $derived(!!pv && now === pv.url);
+  // Startet von selbst, sobald der Einstieg im Bild ist (Ton an); jederzeit pausierbar; beim Verlassen stoppt er.
+  $effect(() => { if (playing) done = true; });
+  $effect(() => { if (pv && vis && snd && !paused && !done && !playing) playSample(WID[numeral] + ':entry', pv.url, 0, 30, false, null, true); });
+  function hear() {
+    if (playing) { paused = true; stop(); return; }
+    paused = false; setSound(true); playSample(WID[numeral] + ':entry', pv.url, 0, 30, true, null, true);
+  }
+  onMount(() => {
+    if (pv) preload(pv.url);
+    if (!stored) { const p = ENTRY_PICKS[WID[numeral]]; if (p) findPreview(p[0], p[1]).then((r) => { live = r; if (r) preload(r.url); }); }
+    const lv = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (!e.isIntersecting) { paused = false; done = false; if (playing) stop(); } }, { threshold: .5 }); lv.observe(host);
+    const un = subscribe((v) => (now = v)), un2 = subscribeEnabled((v) => (snd = v));
+    return () => { lv.disconnect(); un(); un2(); if (playing) stop(); };
+  });
   onMount(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { on = true; return; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { on = true; io.disconnect(); } }, { threshold: 0.2 }); io.observe(host); return () => io.disconnect();
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { on = true; io.disconnect(); } }, { threshold: 0.04 }); io.observe(host); return () => io.disconnect();
   });
 </script>
 
 <header class="we {kind}" class:on bind:this={host} {id} style="--a1:{palette.a1 ?? '#FF945A'};--a2:{palette.a2 ?? '#F660B9'};--a3:{palette.a3 ?? '#C39BFF'};--bg:{palette.bg ?? '#100B1E'}">
   <div class="vis" aria-hidden="true">
     {#if kind === 'rings' || kind === 'day'}<Aura bg="transparent" pulse={.38} bpm={9} colors={[palette.a1 ?? '#FF945A', palette.a2 ?? '#F660B9', palette.a3 ?? '#C39BFF']} />
+    {:else if kind === 'clock'}<div class="ck"><svg viewBox="-110 -110 220 220"><defs><radialGradient id="cksun"><stop offset="0" stop-color="#fff3ee" stop-opacity=".9" /><stop offset="1" stop-color="#ff945a" stop-opacity="0" /></radialGradient></defs><circle class="ring" r="62" /><circle class="ring" r="104" />{#each HOURS as h, i}<g transform="rotate({i * 15})"><line class="b" class:p={h === 1} style="--n:{i}" x1="0" y1="-66" x2="0" y2={-66 - 8 - h * 28} /></g>{/each}<line class="hand" x1="0" y1="0" x2="0" y2="-100" /><circle r="3" fill="#fff3ee" /></svg></div>
+    {:else if kind === 'orbit'}<div class="ob"><svg viewBox="-110 -110 220 220"><defs><radialGradient id="obcore"><stop offset="0" stop-color="#fff3ee" /><stop offset=".35" stop-color="#c39bff" stop-opacity=".9" /><stop offset="1" stop-color="#f660b9" stop-opacity="0" /></radialGradient></defs>{#each ORBITS as o, i}<g transform="rotate({o.r})"><ellipse class="orb" rx={o.a} ry={o.b} /><circle class="dot" r={o.d}><animateMotion dur="{o.t}s" repeatCount="indefinite" path="M {o.a} 0 A {o.a} {o.b} 0 1 1 {-o.a} 0 A {o.a} {o.b} 0 1 1 {o.a} 0" /></circle></g>{/each}<circle class="core" r="26" /></svg></div>
+    {:else if kind === 'scale'}<div class="sc"><svg viewBox="-110 -105 220 125"><path class="arc" d="M -100 0 A 100 100 0 0 1 100 0" />{#each Array(31) as _, i}<line class="tk" x1="0" y1={i % 5 === 0 ? -100 : -96} x2="0" y2="-90" transform="rotate({-90 + i * 6})" />{/each}<line class="gs" x1="0" y1="0" x2="0" y2="-88" /><line class="ds" x1="0" y1="0" x2="0" y2="-92" /><circle class="pv" r="4" /></svg></div>
     {:else if kind === 'vinyl'}<div class="rec"><div class="lbl"></div></div><div class="arm"></div>
     {:else if kind === 'jukebox'}<div class="arch"><span></span><span></span><span></span><span></span></div>
     {:else if kind === 'curtain'}<div class="cur l"></div><div class="cur r"></div><div class="spot"></div>
-    {:else if kind === 'marquee'}<div class="drape"></div><div class="deco"><i></i><i></i><i></i><i></i><i></i></div><div class="mq" data-t="RAYE">RAYE</div><div class="steps"></div><div class="beamL"></div><div class="beamR"></div>
+    {:else if kind === 'marquee'}<div class="drape"></div><div class="steps"></div><div class="beamL"></div><div class="beamR"></div>
     {:else if kind === 'spiral'}<div class="sw"></div><div class="sw s2"></div>
     {:else if kind === 'sleeves'}<div class="sl a"></div><div class="sl b"></div><div class="sl c"></div>{/if}
   </div>
   {#if bars}<div class="daybars" aria-hidden="true"><div class="bars">{#each bars as b}<i class:peak={b.peak} style:--h={b.h}></i>{/each}</div><span class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></span></div>{/if}
   <div class="num" aria-hidden="true">{numeral}</div>
   <div class="in">
-    <p class="eye" use:cinematicReveal={{ y: 20, blur: 8 }}><b class="pl">{numeral}</b>{eyebrow.split(' · ')[0]}<span></span>{eyebrow.split(' · ').slice(1).join(' · ')}</p>
-    <h2 use:cinematicReveal={{ y: 50, blur: 16 }}>{title}<br /><em>{em}</em></h2>
-    <p class="lead" use:cinematicReveal={{ y: 36 }}>{lead}</p>
+    <p class="eye rv" style="--i:0"><b class="pl">{numeral}</b>{eyebrow.split(' · ')[0]}<span></span>{eyebrow.split(' · ').slice(1).join(' · ')}</p>
+    <h2 class="rv" style="--i:1">{title}<br /><em>{em}</em></h2>
+    <p class="lead rv" style="--i:3">{lead}</p>
     {#if chips.length}
-      <div class="chips" use:cinematicReveal={{ y: 30 }}>
+      <div class="chips rv" style="--i:4">
         {#each chips as c}<a class="chip" href={`#${c.id}`}><b>{c.n}</b>{c.label}</a>{/each}
       </div>
+    {/if}
+    {#if pv}
+      <button class="hear rv" class:on={playing} onclick={hear} aria-pressed={playing} style="--i:5">
+        <span class="eq" aria-hidden="true"><s></s><s></s><s></s><s></s></span>
+        <span class="tx"><b>{playing ? 'Playing' : 'Hear a bit'}</b><small>{pv.title} · {pv.artist}</small></span>
+      </button>
     {/if}
   </div>
   <p class="hint" aria-hidden="true">{hint} <span>↓</span></p>
 </header>
 
 <style>
-  .we { position: relative; min-height: 96vh; display: grid; align-items: center; padding: clamp(5rem, 11vw, 9rem) clamp(1.2rem, 5vw, 5rem); background: var(--bg); color: #f5e9f7; overflow: hidden; isolation: isolate; }
+  .we { position: relative; min-height: 96vh; display: grid; align-items: center; padding: clamp(5rem, 11vw, 9rem) clamp(1.2rem, 5vw, 5rem); background: var(--bg); color: #f5e9f7; overflow: hidden; isolation: isolate; box-shadow: inset 0 -22vh 16vh -8vh #100B1E; }
   .we::before { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(ellipse 70% 45% at 50% 18%, color-mix(in oklab, var(--a1) 30%, transparent), transparent 70%), radial-gradient(ellipse 60% 50% at 50% 60%, color-mix(in oklab, var(--a2) 20%, transparent), transparent 72%); opacity: 0; transition: opacity 2.2s ease; }
   .we.on::before { opacity: 1; }
   /* weiche Kanten: oben aus dem Dunkel hinein, unten in die Fläche der Welt */
   .we::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 24vh; z-index: -1; background: linear-gradient(#100B1E, transparent); pointer-events: none; }
   .vis { position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%); opacity: 0; transition: opacity 2s ease .2s; } .on .vis { opacity: 1; }
-  .num { position: absolute; right: -2vw; top: 6vh; font: 800 clamp(12rem, 34vw, 40rem)/.8 var(--font-family, 'Syne', sans-serif); letter-spacing: -.08em; color: transparent; -webkit-text-stroke: 1.5px color-mix(in oklab, var(--a1) 40%, transparent); opacity: .5; z-index: -1; user-select: none; }
+  .num { position: absolute; right: 3vw; top: 3vh; font: 800 clamp(10rem, 26vw, 30rem)/.8 var(--font-family, 'Syne', sans-serif); letter-spacing: -.08em; color: color-mix(in oklab, var(--a1) 9%, transparent); -webkit-text-stroke: 2.5px color-mix(in oklab, var(--a1) 70%, transparent); opacity: .9; z-index: -1; user-select: none; }
   .in { max-width: min(1900px, 92vw); width: 100%; margin: 0 auto; position: relative; }
   .eye { display: flex; align-items: center; gap: .9rem; margin: 0; font: 700 clamp(.8rem, .9vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .24em; color: var(--a1); }
   .eye span { width: 40px; height: 1.5px; background: var(--a1); opacity: .7; }
@@ -93,7 +130,7 @@
   .marquee .mq::after { content: attr(data-t); position: absolute; inset: 0; background: radial-gradient(circle, #fff6d0 0 .016em, #ffc86a .026em, rgba(255,160,70,0) .045em) 0 0 / .085em .085em; -webkit-background-clip: text; background-clip: text; color: transparent; animation: twk 2.8s ease-in-out infinite; text-shadow: none; }
   .marquee .steps { position: absolute; right: 0; bottom: 0; width: 70vw; height: 17vh; background: repeating-linear-gradient(180deg, #e0263f 0 1.5vh, #9c1429 1.5vh 2.6vh, #5c0a18 2.6vh 3vh); -webkit-mask: linear-gradient(90deg, transparent, #000 25%); mask: linear-gradient(90deg, transparent, #000 25%); }
   .marquee .beamL, .marquee .beamR { position: absolute; top: 0; width: 22vw; height: 100%; background: linear-gradient(rgba(120,170,255,.5), transparent 80%); clip-path: polygon(48% 0, 52% 0, 100% 100%, 0 100%); filter: blur(5px); opacity: .5; } .marquee .beamL { left: 36vw; transform: rotate(10deg); transform-origin: 50% 0; } .marquee .beamR { right: -4vw; transform: rotate(-10deg); transform-origin: 50% 0; background: linear-gradient(rgba(255,120,120,.5), transparent 80%); }
-  .marquee .in { margin: 0 auto 0 0; max-width: min(46vw, 1100px); } .marquee h2 { font-size: clamp(2.4rem, min(5.2vw, 11vh), 7rem); } .marquee .lead { max-width: 30ch; }
+  .marquee .drape { opacity: .45; } .marquee .in { margin: 0 auto 0 0; max-width: min(64vw, 1300px); } .marquee h2 { font-size: clamp(2.4rem, min(5.2vw, 11vh), 7rem); } .marquee .lead { max-width: 30ch; }
   @media (max-width: 900px) { .marquee .in { max-width: 100%; } .marquee .mq { font-size: 28vw; opacity: .5; } .marquee .deco { opacity: .4; } }
   /* spiral */
   .sw { position: absolute; right: -10vmin; top: 50%; width: 100vmin; aspect-ratio: 1; margin-top: -50vmin; border-radius: 50%; background: repeating-conic-gradient(from 0deg, color-mix(in oklab, var(--a1) 40%, transparent) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, transparent 6%, #000 7%, transparent 68%); mask: radial-gradient(circle, transparent 6%, #000 7%, transparent 68%); animation: swirl 24s linear infinite; transform: scale(.4); transition: transform 3s cubic-bezier(.2,.8,.2,1); } .on .sw { transform: scale(1); } .sw.s2 { animation-direction: reverse; animation-duration: 40s; width: 70vmin; margin-top: -35vmin; right: 4vmin; opacity: .7; background: repeating-conic-gradient(from 6deg, color-mix(in oklab, var(--a2) 45%, transparent) 0 4deg, transparent 4deg 14deg); }
@@ -104,4 +141,38 @@
   @keyframes spin { to { rotate: 360deg; } }
   @media (max-width: 900px) { .vis { opacity: .5 !important; } }
   @media (prefers-reduced-motion: reduce) { .vis > i, .rec, .sw, .arch span, .hint span, .mq::after, .deco i { animation: none; } .rec, .sw, .arch, .cur, .sl, .arm { transition: none; } }
+  .hear { display: inline-flex; align-items: center; gap: .9rem; margin-top: 1.6rem; padding: .55rem 1.3rem .55rem .7rem; border-radius: 999px; border: 1.5px solid color-mix(in oklab, var(--a2) 60%, transparent); background: rgba(255,255,255,.05); color: #FFE9DA; cursor: pointer; text-align: left; max-width: 100%; transition: background .25s, transform .25s; }
+  .hear:hover, .hear.on { background: color-mix(in oklab, var(--a2) 24%, transparent); transform: translateY(-2px); }
+  .hear:focus-visible { outline: 2px solid #FFC79A; outline-offset: 3px; }
+  .eq { display: flex; align-items: flex-end; gap: 2px; width: 2.6rem; height: 2.6rem; padding: .7rem .65rem; border-radius: 50%; background: var(--a2); box-sizing: border-box; flex: none; }
+  .eq s { display: block; flex: 1 1 0; min-width: 0; height: 30%; background: var(--bg); border-radius: 2px; text-decoration: none; }
+  .hear.on .eq s { animation: eqb .9s ease-in-out infinite; } .hear.on .eq s:nth-child(2) { animation-delay: -.3s; } .hear.on .eq s:nth-child(3) { animation-delay: -.6s; } .hear.on .eq s:nth-child(4) { animation-delay: -.15s; }
+  @keyframes eqb { 0%,100% { height: 25%; } 50% { height: 100%; } }
+  .tx { display: grid; line-height: 1.15; min-width: 0; } .tx b { font: 700 .72rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; text-transform: uppercase; }
+  .tx small { font: 500 .8rem var(--font-body, 'DM Sans', sans-serif); color: #D9C2DA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (prefers-reduced-motion: reduce) { .hear.on .eq s { animation: none; height: 70%; } }
+  /* Inhalte erscheinen von selbst, sobald der Einstieg im Bild ist (nicht erst nach weiterem Scrollen) */
+  .rv { opacity: 0; transform: translateY(26px); filter: blur(10px); transition: opacity .9s ease, transform 1s cubic-bezier(.16,1,.3,1), filter .9s ease, background .25s; transition-delay: calc(var(--i, 0) * .14s); }
+  .on .rv { opacity: 1; transform: none; filter: none; }
+  @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; filter: none; transition: none; } }
+  /* sleeves: unten rechts, damit keine Schrift überdeckt wird */
+  .sl { right: 5vw !important; top: auto !important; bottom: 12vh; margin-top: 0 !important; width: 20vmin !important; }
+  .sl::after { content: 'BACK AGAIN'; position: absolute; left: 10%; bottom: 8%; font: 700 .55rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .22em; color: rgba(16, 11, 30, .65); }
+  /* clock: ein Tag als Ring aus 24 Stundenbalken, Zeiger läuft */
+  .ck { position: absolute; right: -26vmin; top: 50%; width: 80vmin; aspect-ratio: 1; margin-top: -40vmin; }
+  .ck svg { width: 100%; height: 100%; overflow: visible; } .ck .b { stroke-width: 3.2; stroke: var(--a1); stroke-linecap: round; opacity: .75; transform-origin: 0 0; transform: scale(0); transition: transform 1.4s cubic-bezier(.16,1,.3,1); transition-delay: calc(var(--n) * .04s); } .on .ck .b { transform: scale(1); }
+  .ck .b.p { stroke: var(--a2); opacity: 1; filter: drop-shadow(0 0 6px var(--a2)); } .ck .ring { fill: none; stroke: color-mix(in oklab, var(--a3) 40%, transparent); stroke-width: .5; }
+  .ck .hand { stroke: #fff3ee; stroke-width: 1.2; stroke-linecap: round; transform-origin: 0 0; animation: hand 48s linear infinite; filter: drop-shadow(0 0 5px var(--a1)); } @keyframes hand { to { transform: rotate(360deg); } }
+  .ck .sun { fill: url(#cksun); }
+  .clock .vis::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 45% at 85% 105%, color-mix(in oklab, var(--a1) 35%, transparent), transparent 70%); }
+  /* orbit: Kern mit Bahnen, auf denen Punkte kreisen (Anziehung) */
+  .ob { position: absolute; right: -16vmin; top: 50%; width: 88vmin; aspect-ratio: 1; margin-top: -44vmin; } .ob svg { width: 100%; height: 100%; overflow: visible; }
+  .ob .orb { fill: none; stroke: color-mix(in oklab, var(--a1) 45%, transparent); stroke-width: .35; } .ob .dot { fill: #fff3ee; filter: drop-shadow(0 0 4px var(--a2)); } .ob .core { fill: url(#obcore); animation: breathe 5s ease-in-out infinite; transform-origin: 0 0; }
+  @keyframes breathe { 50% { transform: scale(1.12); } }
+  /* scale: Erwartung (gestrichelt) gegen Messung (durchgezogen) auf einer Skala */
+  .sc { position: absolute; right: -6vmin; top: 50%; width: 68vmin; aspect-ratio: 1.6; margin-top: -20vmin; } .sc svg { width: 100%; height: 100%; overflow: visible; }
+  .sc .arc { fill: none; stroke: color-mix(in oklab, var(--a3) 45%, transparent); stroke-width: .8; } .sc .tk { stroke: color-mix(in oklab, var(--a1) 60%, transparent); stroke-width: .5; }
+  .sc .gs { stroke: var(--a3); stroke-width: 1; stroke-dasharray: 3 3; transform-origin: 0 0; transform: rotate(-52deg); } .sc .ds { stroke: var(--a1); stroke-width: 1.6; stroke-linecap: round; transform-origin: 0 0; transform: rotate(-110deg); transition: transform 2.6s cubic-bezier(.3,1.4,.4,1) .5s; filter: drop-shadow(0 0 6px var(--a1)); } .on .sc .ds { transform: rotate(14deg); }
+  .sc .pv { fill: #fff3ee; }
+  @media (prefers-reduced-motion: reduce) { .ck .hand, .ob .core { animation: none; } .ck .b, .sc .ds { transition: none; } }
 </style>

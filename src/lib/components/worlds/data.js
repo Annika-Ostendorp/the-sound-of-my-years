@@ -5,14 +5,15 @@ import eras from '../../data/worlds/eras.json';
 import returning from '../../data/worlds/returning.json';
 import raye from '../../data/worlds/raye.json';
 import sessions from '../../data/worlds/sessions.json';
+import sessionsByYear from '../../data/worlds/sessions_by_year.json';
 import reveal from '../../data/worlds/reveal.json';
 import extras from '../../data/worlds/rhythm_extras.json';
 import images from '../../data/worlds/artist_images.json';
 import trackCovers from '../../data/worlds/track_covers.json';
 import { writable } from 'svelte/store';
 
-export { gravity, eras, returning, raye, sessions, reveal, extras };
-export const directory = { ...gravity.directory, ...eras.directory, ...returning.directory, ...raye.directory, ...sessions.directory, ...extras.directory };
+export { gravity, eras, returning, raye, sessions, sessionsByYear, reveal, extras };
+export const directory = { ...gravity.directory, ...eras.directory, ...returning.directory, ...raye.directory, ...sessions.directory, ...sessionsByYear.directory, ...extras.directory };
 export const nameOf = (id) => directory[id] ?? id;
 export const imgOf = (id) => images[id] ?? null;
 /** Albumcover eines Songs (falls vorhanden), sonst das Künstlerbild. */

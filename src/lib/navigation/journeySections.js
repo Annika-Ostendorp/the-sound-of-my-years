@@ -4,8 +4,8 @@
  * Planned sections are displayed as non-clickable previews, never as broken links.
  */
 export const JOURNEY_SECTIONS = Object.freeze([
-  { number: '00', id: 'top', title: 'The Capsule', eyebrow: 'A MEMORY BEGINS', status: 'live' },
-  { number: '01', id: 'rhythm', title: 'The Rhythm of My Day', eyebrow: 'LISTENING PATTERNS', status: 'preview' },
+  { number: '00', id: 'top', title: 'Eight Years. Eight Doors.', eyebrow: 'THE PORTAL', status: 'live' },
+  { number: '01', id: 'rhythm', title: 'A Day Measured in Music', eyebrow: 'LISTENING PATTERNS', status: 'preview' },
   { number: '02', id: 'gravity', title: 'The Gravity of Music', eyebrow: 'ARTIST RELATIONSHIPS', status: 'planned' },
   { number: '03', id: 'eras', title: 'The Eras I Never Named', eyebrow: 'A TIME LENS', status: 'planned' },
   { number: '04', id: 'rediscoveries', title: 'The Songs That Found Their Way Back', eyebrow: 'A HISTORY OF RETURNING', status: 'planned' },
