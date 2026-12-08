@@ -30,8 +30,8 @@ export const PORTAL_TIMING = Object.freeze({
  * The tunnel's own continuous movement stays unchanged.
  */
 export const PORTAL_IDLE = Object.freeze({
-  strength: 0.20,
-  speed: 0.90,
+  strength: 0.30,
+  speed: 1.10,
 });
 
 export const MEMORY_CUES = Object.freeze([

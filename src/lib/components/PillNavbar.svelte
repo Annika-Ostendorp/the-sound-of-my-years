@@ -111,17 +111,18 @@
         aria-current={activeChapter === chapter.id ? 'location' : undefined}
         aria-label={`Scene ${chapter.number}: ${chapter.title}${chapter.status === 'planned' ? ', coming soon' : ''}`}
         data-label={`${chapter.number} · ${chapter.shortTitle}${chapter.status === 'planned' ? ' · soon' : ''}`}
+        data-blurb={chapter.blurb ?? ''}
         onclick={() => showChapter(chapter)}
-      ><span class="dot"></span></button>
+      ><span class="dot"></span><span class="t" aria-hidden="true">{chapter.number} · {chapter.shortTitle}</span></button>
     {/each}
   </div>
 
-  <div class="nav-actions">
-    <button type="button" class="explore-button" bind:this={exploreButton} onclick={openDrawer} aria-haspopup="dialog" aria-expanded={drawerOpen}>
-      <span class="explore-text">EXPLORE</span> <span class="arrow" aria-hidden="true">↗</span>
-    </button>
-  </div>
+  <div class="nav-actions"></div>
 </nav>
+
+<button type="button" class="menu-button" bind:this={exploreButton} onclick={openDrawer} aria-haspopup="dialog" aria-expanded={drawerOpen} aria-label="Open the journey menu">
+  <span aria-hidden="true"><i></i><i></i><i></i></span>
+</button>
 
 {#if selectedInfo && !drawerOpen}
   <div class="chapter-toast" role="status">
@@ -134,18 +135,18 @@
   <button type="button" class="nav-scrim" aria-label="Close the journey menu" onclick={closeDrawer}></button>
   <aside class="journey-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" bind:this={drawer}>
     <div class="drawer-head">
-      <span>THE SOUND OF MY YEARS / ARCHIVE</span>
+      <span>THE SOUND OF MY YEARS / CONTENTS</span>
       <button type="button" class="drawer-close" bind:this={closeButton} aria-label="Close navigation" onclick={closeDrawer}>×</button>
     </div>
     <div class="drawer-body">
       <p class="drawer-eyebrow">THE JOURNEY / 2018—2026</p>
-      <h2 id="drawer-title">Every memory <em>has a rhythm.</em></h2>
+      <h2 id="drawer-title">Eight chapters. <em>Start anywhere.</em></h2>
       <div class="drawer-chapters">
         {#each CHAPTERS as chapter (chapter.id)}
           <button type="button" class="drawer-chapter" class:muted={chapter.status === 'planned'} onclick={() => showChapter(chapter)}>
             <span class="chapter-number">{chapter.number}</span>
-            <span class="chapter-title">{chapter.title}</span>
-            <span class="chapter-status">{chapter.status === 'planned' ? 'COMING SOON' : 'EXPLORE'}</span>
+            <span class="chapter-title">{chapter.title}<small>{chapter.blurb}</small></span>
+            {#if chapter.status === 'planned'}<span class="chapter-status">COMING SOON</span>{/if}
           </button>
         {/each}
       </div>
@@ -170,8 +171,12 @@
   .dot{width:6px;height:6px;border-radius:50%;background:#d8a9d3;opacity:.65;transition:transform .28s ease,background .28s ease,box-shadow .28s ease,opacity .28s ease}
   .chapter-dot:hover .dot,.chapter-dot:focus-visible .dot{transform:scale(1.5);opacity:1;background:#ffbc91}
   .chapter-dot.current .dot{transform:scale(1.6);opacity:1;background:#f9c4de;box-shadow:0 0 0 4px rgba(255,170,218,.12),0 0 13px rgba(250,160,216,.5)}
-  .chapter-dot::after{content:attr(data-label);position:absolute;top:calc(100% + 12px);left:50%;transform:translate(-50%,-4px);white-space:nowrap;padding:.38rem .8rem;border-radius:999px;background:rgba(20,10,38,.94);border:1px solid rgba(255,230,242,.28);font:600 .62rem var(--font-body,'DM Sans',sans-serif);letter-spacing:.06em;color:#f3d7ea;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
-  .chapter-dot:hover::after,.chapter-dot:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+  /* Titel statt Punkt: beim Hover/Fokus verschwindet der Punkt, an seiner Stelle steht "03 · Artist Universe" */
+  .chapter-dot{width:auto;min-width:25px;padding:0 3px;display:flex;align-items:center;justify-content:center}
+  .chapter-dot .t{max-width:0;overflow:hidden;opacity:0;white-space:nowrap;font-size:.74rem;font-weight:600;letter-spacing:.03em;color:#ffe5d2;transition:max-width .35s cubic-bezier(.2,.8,.2,1),opacity .25s ease}
+  .chapter-dot:hover .t,.chapter-dot:focus-visible .t{max-width:15rem;opacity:1;margin:0 .2rem}
+  .chapter-dot:hover .dot,.chapter-dot:focus-visible .dot{width:0;transform:scale(0);margin:0}
+  .dot{flex:none}
   .chapter-dot.unreleased .dot{background:#96779f;opacity:.5}
   .chapter-dot:focus-visible,.brand:focus-visible,.sound-toggle:focus-visible,.explore-button:focus-visible,.drawer-close:focus-visible,.drawer-chapter:focus-visible{outline:2px solid #ffe5b7;outline-offset:3px}
   .nav-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;white-space:nowrap}
@@ -198,6 +203,7 @@
   .drawer-chapter:hover .chapter-title{color:#ffcaa9}
   .chapter-number{font-size:.68rem;color:#d6a9cb}
   .chapter-title{font-size:clamp(.82rem,1.3vw,1rem);line-height:1.45;transition:color .2s ease}
+  .chapter-title small{display:block;margin-top:.15rem;font-size:.78rem;line-height:1.35;color:#d6bfd3;opacity:.9}
   .chapter-status{font-size:.54rem;letter-spacing:.13em;color:#f5b996;white-space:nowrap}
   .drawer-chapter.muted .chapter-title,.drawer-chapter.muted .chapter-status{opacity:.48}
   .drawer-hint{font-family:'Instrument Serif',Georgia,serif;font-size:1.05rem;color:#f4bdcc;font-style:italic;margin-top:20px}
@@ -207,17 +213,24 @@
   @media(max-width:420px){.pill-nav{width:calc(100vw - 12px);border-radius:22px}.chapter-dot{width:17px}.dot{width:5px;height:5px}.sound-wave{width:25px}.explore-button{padding:8px 9px}}
   @media(prefers-reduced-motion:reduce){.journey-drawer{animation:none}.chapter-dot,.dot,.explore-button{transition:none}}
 
-  /* ---- Mini-Pille: Fokus auf die Daten, Navigation bleibt einen Hover entfernt ---- */
-  .pill-nav{transition:width .45s cubic-bezier(.2,.8,.2,1),min-height .35s ease,opacity .35s ease,padding .35s ease}
-  .current-label{display:none;font-size:.7rem;font-weight:600;letter-spacing:.04em;color:#f3d7ea;white-space:nowrap}
-  .current-label b{display:inline-grid;place-items:center;min-width:24px;height:22px;margin-right:.45rem;border-radius:99px;background:linear-gradient(135deg,#FFB98E,#F660B9);color:#1B0C2C;font-size:.62rem}
-  .pill-nav.compact:not(:hover):not(:focus-within){width:min(470px,calc(100vw - 30px));min-height:46px;padding:4px 8px 4px 12px;grid-template-columns:auto 1fr auto;opacity:.82}
-  .pill-nav.compact:not(:hover):not(:focus-within) .brand-name,
-  .pill-nav.compact:not(:hover):not(:focus-within) .chapter-label,
-  .pill-nav.compact:not(:hover):not(:focus-within) .chapter-dot,
-  .pill-nav.compact:not(:hover):not(:focus-within) .explore-text{display:none}
-  .pill-nav.compact:not(:hover):not(:focus-within) .current-label{display:block}
-  .pill-nav.compact:not(:hover):not(:focus-within) .explore-button{padding:8px 11px}
-  .pill-nav.compact:not(:hover):not(:focus-within) .sound-wave{width:34px}
+  /* ---- Ruhezustand: nur Logo und aktuelle Position (z. B. "03 Artist Universe"). Beim Drüberfahren oder per Tastatur
+     klappt die Pille mit allen Welten (Hover zeigt Titel + eine Zeile) und Explore auf. Ohne Hover (Touch) bleibt sie vollständig. ---- */
+  .pill-nav{transition:width .45s cubic-bezier(.2,.8,.2,1),min-height .35s ease,padding .35s ease}
+  .current-label{display:none;font-size:.78rem;font-weight:600;letter-spacing:.03em;color:#f3d7ea;white-space:nowrap}
+  .current-label b{display:inline-grid;place-items:center;min-width:26px;height:24px;margin-right:.5rem;border-radius:99px;background:linear-gradient(135deg,#FFB98E,#F660B9);color:#1B0C2C;font-size:.66rem}
+  @media(hover:hover){
+    .pill-nav:not(:hover):not(:focus-within){width:min(300px,calc(100vw - 30px));min-height:48px;grid-template-columns:auto auto;justify-content:center;gap:.9rem;padding:4px 18px 4px 14px}
+    .pill-nav:not(:hover):not(:focus-within) .brand-name,
+    .pill-nav:not(:hover):not(:focus-within) .chapter-label,
+    .pill-nav:not(:hover):not(:focus-within) .chapter-dot,
+    .pill-nav:not(:hover):not(:focus-within) .nav-actions{display:none}
+    .pill-nav:not(:hover):not(:focus-within) .current-label{display:block}
+  }
   @media(prefers-reduced-motion:reduce){.pill-nav{transition:none}}
+  .menu-button{position:fixed;z-index:1000;top:clamp(12px,2.7vh,28px);right:clamp(14px,2.4vw,34px);width:48px;height:48px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(252,192,223,.3);background:rgba(20,10,38,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff2f7;cursor:pointer;padding:0;transition:background .25s ease,border-color .25s ease,transform .25s ease}
+  .menu-button span{display:grid;gap:5px;width:20px}
+  .menu-button i{display:block;height:2px;border-radius:2px;background:currentColor;transition:transform .25s ease,width .25s ease} .menu-button i:nth-child(2){width:70%;margin-left:auto}
+  .menu-button:hover{background:rgba(155,75,141,.5);border-color:rgba(252,192,223,.6)} .menu-button:hover i:nth-child(2){width:100%}
+  .menu-button:focus-visible{outline:2px solid #ffe5b7;outline-offset:3px}
+  @media(max-width:820px){.menu-button{top:10px;right:8px;width:44px;height:44px}}
 </style>

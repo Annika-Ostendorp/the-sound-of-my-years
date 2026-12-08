@@ -28,6 +28,7 @@
   let arrival;
   let hint;
   let skip;
+  const skipToWorlds = () => document.getElementById('pack')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   let memories = [];
   let cardEls = [];
   let fallback = false;
@@ -343,7 +344,7 @@
           // Colour and luminance bridge into the first world's own backdrop.
           if (handoff) handoff.style.opacity = String(rangeProgress(currentHold, PORTAL_TIMING.handoff.start, PORTAL_TIMING.handoff.end));
           if (hint) hint.style.opacity = String(1 - rangeProgress(current, 0.02, 0.08));
-          if (skip) skip.style.opacity = String(1 - rangeProgress(current, PORTAL_TIMING.darken.start, PORTAL_TIMING.darken.end));
+          if (skip && hero) { skip.style.opacity = hero.style.opacity; skip.style.pointerEvents = Number(hero.style.opacity) > 0.15 ? 'auto' : 'none'; }
           // The progress line includes the shorter finale section.
           if (progressBar) progressBar.style.transform = `scaleX(${currentOverall})`;
 
@@ -457,7 +458,8 @@
       <div bind:this={finaleHint} class="finale-hint" aria-hidden="true" style:opacity="0">SCROLL TO EXPLORE THE DATA <span>↓</span></div>
     {/if}
 
-    <a bind:this={skip} class="skip" href="#pack">SKIP TO THE CARDS ↓</a>
+    <button type="button" bind:this={skip} class="skip" onclick={skipToWorlds} style:opacity={fallback ? '1' : '0'}>Skip the portal <span aria-hidden="true">↓</span></button>
+
     <div bind:this={hint} class="scroll-cue" aria-hidden="true">
       <span class="sc-pill"><i class="sc-mouse"><b></b></i><span>SCROLL TO ENTER THE PORTAL</span></span>
     </div>
@@ -654,18 +656,16 @@
   .static-cards { list-style:none; margin:0; padding:.8rem .6rem; overflow-x:clip; display:grid; grid-template-columns:repeat(auto-fill,minmax(15rem,1fr)); gap:1.2rem; }
   .static-card { --focus:.6; position:relative; left:auto; top:auto; width:auto !important; filter:none; transform:none; }
 
-  .skip { position:absolute; z-index:8; bottom:4rem; right:6vw; font-size:.62rem; letter-spacing:.18em; text-decoration:none; color:#f7e8f5; opacity:.88; text-shadow:0 2px 12px #05020a; }
-  .skip:hover { text-decoration:underline; }
+  .skip { position:absolute; z-index:8; right:clamp(1.4rem,4vw,4rem); bottom:clamp(1.4rem,4vh,2.6rem); padding:.75rem 1.3rem; border-radius:999px; border:1px solid rgba(255,255,255,.35); background:rgba(20,10,38,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:#fff; font:600 .82rem var(--font-body,'DM Sans',sans-serif); letter-spacing:.12em; text-transform:uppercase; cursor:pointer; transition:background .2s, border-color .2s; }
+  .skip:hover { background:rgba(155,75,141,.5); border-color:rgba(255,255,255,.7); } .skip:focus-visible { outline:2px solid #ffe5b7; outline-offset:3px; }
   /* Deutlicher Scroll-Hinweis: Glas-Pille mit Maus-Icon, handgeschriebener Zusatz und Pfeil, atmendes Leuchten. */
   .scroll-cue { position:absolute; z-index:7; left:50%; bottom:clamp(.9rem,2.6vh,1.6rem); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:.2rem; pointer-events:none; }
   .scroll-cue::before { content:''; position:absolute; z-index:-1; inset:-3rem -5rem -2rem; background:radial-gradient(ellipse at 50% 55%, rgba(5,2,10,.62), transparent 70%); }
   .sc-script { font-family:var(--font-hand,'Mansalva',cursive); font-size:clamp(1.5rem,2.3vw,2.2rem); line-height:1; color:#FFD9B8; transform:rotate(-3deg); text-shadow:0 3px 18px rgba(5,2,10,.85); }
   .sc-arrow { width:1.9rem; height:3rem; overflow:visible; animation:sc-bob 1.7s ease-in-out infinite; }
   .sc-arrow path { stroke:#FFC79A; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 2px 8px rgba(5,2,10,.8)); }
-  .sc-pill { display:inline-flex; align-items:center; gap:.85rem; padding:.7rem 1.3rem .7rem .95rem; border-radius:999px; font:700 .66rem var(--font-body,'DM Sans',sans-serif); letter-spacing:.22em; color:#fff0e6;
-    background:linear-gradient(145deg, rgba(255,255,255,.2), rgba(255,255,255,.06)); border:1px solid rgba(255,238,248,.45);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 14px 40px rgba(5,2,10,.55); backdrop-filter:blur(14px) saturate(1.3); -webkit-backdrop-filter:blur(14px) saturate(1.3);
-    animation:sc-glow 2.4s ease-in-out infinite; }
+  /* Bewusst KEINE Pill: der Skip-Button oben rechts ist die Pill, der Hinweis bleibt reiner Text. */
+  .sc-pill { display:inline-flex; align-items:center; gap:.8rem; font:700 .68rem var(--font-body,'DM Sans',sans-serif); letter-spacing:.22em; color:#fff0e6; text-shadow:0 2px 14px rgba(5,2,10,.9); }
   .sc-mouse { position:relative; width:1.15rem; height:1.8rem; border-radius:1rem; border:1.6px solid #FFD0A8; flex:none; }
   .sc-mouse b { position:absolute; left:50%; top:.28rem; width:.24rem; height:.42rem; margin-left:-.12rem; border-radius:.2rem; background:#FF945A; animation:sc-wheel 1.5s ease-in-out infinite; }
   @keyframes sc-wheel { 0% { transform:translateY(.62rem); opacity:0; } 25% { opacity:1; } 80% { transform:translateY(0); opacity:0; } 100% { opacity:0; } }
@@ -696,7 +696,7 @@
     .memory,.memory.right { left:6vw; right:6vw; width:auto; top:52%; }
     .memory-thought { font-size:clamp(2.45rem,10.5vw,4.8rem); }
     .mem-card { width:min(15rem,62vw); }
-    .skip { right:5vw; bottom:auto; top:4.6rem; }
+    .skip { left:50%; right:auto; transform:translateX(-50%); bottom:4.6rem; }
     .scroll-cue { bottom:1.4rem; } .sc-pill { font-size:.58rem; letter-spacing:.16em; }
   }
   @media (prefers-reduced-motion: reduce) {
