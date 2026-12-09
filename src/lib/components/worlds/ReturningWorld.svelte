@@ -13,11 +13,9 @@
   import { returning, nameOf, imgOf, coverOf, fmt, pct, monthLabel, dateLabel } from './data.js';
 
   const tracks = returning.tracks, reel = returning.reel;
-  const OUT = { 'artist-revival': { c: '#F660B9', l: 'The whole artist came back' }, 'lasting-return': { c: '#FF945A', l: 'It stayed for weeks' }, 'single-return': { c: '#C39BFF', l: 'A single visit' } };
   let selId = $state(reel[0]?.trackId ?? tracks[0].track.id);
   const sel = $derived(tracks.find((t) => t.track.id === selId) ?? tracks[0]);
   const selIdx = $derived(tracks.findIndex((t) => t.track.id === selId));
-  const out = $derived(OUT[sel.aftermath.outcome]);
   function monthsBetween(a, b) { const o = []; let [y, m] = a.split('-').map(Number); const [y1, m1] = b.split('-').map(Number); while (y < y1 || (y === y1 && m <= m1)) { o.push(`${y}-${String(m).padStart(2, '0')}`); m++; if (m > 12) { m = 1; y++; } } return o; }
   const life = $derived.by(() => { const d = Object.fromEntries(sel.life); const ms = monthsBetween(sel.life[0][0], sel.life.at(-1)[0]); const mx = Math.max(...sel.life.map((l) => l[1])); const ri = ms.indexOf(sel.returnDate.slice(0, 7)); const li = ms.indexOf(sel.lastBeforeReturn.slice(0, 7)); return { ms, d, mx, ri, li }; });
   const after = $derived(sel.aftermath);
@@ -47,18 +45,18 @@
   const pick = (id) => { if (!running) { selId = id; why = reel.find((r) => r.trackId === id)?.reason ?? ''; } };
 
   // ---------- First Spark ----------------------------------------------------------------------------------------
-  const KINDS = [['immediate', 'Immediate favourites', 'Loved within a week'], ['slow', 'Slow burners', 'Peaked months after the first listen'], ['lasting', 'Long companions', 'Heard in four or more years'], ['returning', 'Returners', 'Went quiet, then came back'], ['other', 'Everything else', 'No clear pattern']];
   const ST = returning.firstSpark.types;
-  let kind = $state('immediate');
-  const RULE = { immediate: 'Three or more listens in the first week, and the peak within the first two months.', slow: 'A quiet first month, then the peak at least three months after the first listen.', lasting: 'Listened to in four or more different years.', returning: 'A silence of a year or more, then at least three listening days within 90 days.', other: 'None of the other patterns fits clearly.' };
-  const TAG = { immediate: 'NEW ENTRY', slow: 'SLEEPER HIT', lasting: 'EVERGREEN', returning: 'RE-ENTRY', other: 'NO PATTERN' };
-  const examples = $derived(ST[kind].examples.slice(0, 3));
+  const KINDS = [['immediate', 'Love at first listen', 'Three plays in the first week, peak within two months.'], ['slow', 'Slow burners', 'A quiet first month, peak at least three months later.'], ['lasting', 'Long companions', 'Played in four or more different years.']];
+  const otherShare = 1 - KINDS.reduce((n, k) => n + ST[k[0]].share, 0);
+  const ordered = Object.fromEntries(KINDS.map(([k]) => [k, [...ST[k].examples].sort((a, b) => (a.artistId === 'raye') - (b.artistId === 'raye'))]));
+  let ei = $state(0);
+  const exOf = (k) => ordered[k][ei % ordered[k].length];
   function curve(e) {
     const ms = monthsBetween(e.life[0][0], e.life.at(-1)[0]), d = Object.fromEntries(e.life), mx = Math.max(...e.life.map((l) => l[1]));
     const pts = ms.map((m, i) => [ms.length > 1 ? (i / (ms.length - 1)) * 300 : 0, 84 - ((d[m] ?? 0) / mx) * 76]);
     const pk = ms.indexOf(e.peak) >= 0 ? ms.indexOf(e.peak) : pts.findIndex((p) => p[1] === Math.min(...pts.map((q) => q[1])));
     const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
-    return { line, area: `${line} L300 88 L0 88 Z`, px: pts[pk][0], py: pts[pk][1], n: ms.length, pk };
+    return { line, area: `${line} L300 88 L0 88 Z`, px: pts[pk][0], py: pts[pk][1], n: ms.length, pk, span: ms.length > 24 ? `${Math.round(ms.length / 12)} years later` : `${ms.length} months later` };
   }
 
   // ---------- Invisible favourites ---------------------------------------------------------------------------------
@@ -68,31 +66,24 @@
   const invTotal = inv.reduce((n, x) => n + x.listens, 0);
 </script>
 
-<section id="returning" aria-label="World 05 · The songs that found their way back">
+<section id="returning" style="--wa:#7FE0B8" aria-label="World 05 · The songs that found their way back">
   <WorldEntrance kind="sleeves"
     eyebrow="WORLD FIVE · REDISCOVERY" numeral="05" title="The songs that" em="found their way back."
-    lead="Some songs disappear for years. Then, suddenly, someone presses their button again."
-    chips={[{ id: 'returning-arcs', n: '01', label: 'The record crate' }, { id: 'returning-spark', n: '02', label: 'The first spark' }, { id: 'returning-invisible', n: '03', label: 'Invisible favourites' }]}
-    palette={{ a1: '#FFB98E', a2: '#FF945A', a3: '#F660B9' }} />
+    lead="Songs fall silent for years and then return. Others never reach the top and still never leave."
+    chips={[{ id: 'returning-arcs', n: '01', label: 'The record crate' }, { id: 'returning-spark', n: '02', label: 'Three kinds of songs' }, { id: 'returning-invisible', n: '03', label: 'Invisible favourites' }]}
+    palette={{ a1: '#7FE0B8', a2: '#BFF3DD', a3: '#3FAE86' }} />
 
-  <BeatScreen ask={`Of ${fmt(returning.returnsFound)} songs that went quiet for a year, how many came back and stayed?`} value={returning.strongReturns} line="came back and stayed." em="Which ones?" guess="A handful." colors={['#FFB98E', '#F660B9', '#C39BFF']} bpm={8} />
+  <BeatScreen ask={`Of ${fmt(returning.returnsFound)} songs that went quiet for a year, how many came back and stayed?`} value={returning.strongReturns} line="came back and stayed." em="Which ones?" guess="A handful." colors={['#7FE0B8', '#3FAE86', '#BFF3DD']} bpm={8} />
 
-  <div class="tw-sec flat" style="--a1:#FFB98E;--a2:#FF945A;--a3:#F660B9">
+  <div class="tw-sec flat" style="--a1:#7FE0B8;--a2:#5CCBA0;--a3:#3FAE86">
     <ShapeGlow shape="rays" />
 
     <!-- 01 JUKEBOX -->
     <div id="returning-arcs" class="vch">
-      <div class="vch-head">
-        <div>
-          <div use:cinematicReveal><ChapterMark n={1} total={3} title="The record crate" /></div>
-          <h3 class="vch-h" use:cinematicReveal>A long silence. <em>Then the return.</em></h3>
-          <p class="vch-q"><b>THE QUESTION</b>Which songs vanished for a year, then came back?</p>
-        </div>
-        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
-          <li><span>These <b>{tracks.length} songs</b> were silent for 365+ days and came back loudest.</span></li>
-          <li><span><b>Dig through the crate</b> by swiping or with the arrow keys, or press <b>Let the data pick</b>.</span></li>
-          <li><span>The bars at the bottom are <b>minutes per month</b>: first encounter, the gap, the return.</span></li>
-        </ol></details>
+      <div class="vch-head center">
+        <div use:cinematicReveal><ChapterMark n={1} title="The record crate" center /></div>
+        <h3 class="vch-h" use:cinematicReveal>A long silence. <em>Then the return.</em></h3>
+        <p class="vch-sub" use:cinematicReveal>{tracks.length} of the {returning.strongReturns} songs that came back after a year of silence, longest silence first. Dig through the crate, or let the data pick one.</p>
       </div>
       <div class="jb" use:cinematicReveal={{ y: 50 }}>
         <div class="dig" role="listbox" tabindex="0" aria-label="Record crate: songs that came back" onkeydown={digKey} onpointerdown={digDown} onpointermove={digMove} onpointerup={digUp} onpointercancel={digUp}>
@@ -111,86 +102,74 @@
         </div>
         <div class="dt">
           <div class="top"><span class="neon">NOW PLAYING</span><button class="coin" onclick={pull} disabled={running}>{running ? 'searching…' : '● Let the data pick'}</button></div>
-          <p class="tw-over" style="color:{out.c}">{out.l}</p>
           <p class="tw-big">{sel.track.title}</p>
           <p class="tw-note">{nameOf(sel.track.artistId)}</p>
-          <SongPreview title={sel.track.title} artist={nameOf(sel.track.artistId)} auto />
+          <SongPreview title={sel.track.title} artist={nameOf(sel.track.artistId)} tone="#7FE0B8" auto />
           <div class="facts"><div><span>First observed</span><b>{dateLabel(sel.firstPlayed)}</b></div><div><span>Silence</span><b>{fmt(sel.gapDays)} days</b><small>{(sel.gapDays / 365).toFixed(1)} years</small></div><div><span>Came back</span><b>{dateLabel(sel.returnDate)}</b></div></div>
           <p class="story">{story}</p>
           {#if why}<p class="why5">★ {why}</p>{/if}
           <div class="tube" role="img" aria-label="Minutes per month for {sel.track.title}: first encounter, silence, return">
-            <div class="bars">{#each life.ms as m, i}{@const v = life.d[m] ?? 0}<i class:ret={i >= life.ri} class:gap={i > life.li && i < life.ri} style="height:{v ? Math.max(8, (v / life.mx) * 100) : 0}%;--c:{out.c}"></i>{/each}</div>
+            <div class="bars">{#each life.ms as m, i}{@const v = life.d[m] ?? 0}<i class:ret={i >= life.ri} class:gap={i > life.li && i < life.ri} style="height:{v ? Math.max(8, (v / life.mx) * 100) : 0}%"></i>{/each}</div>
             <div class="tl"><span>{monthLabel(sel.life[0][0])}</span><span class="gp"><Ti kind="ff" size=".9em" /> {fmt(sel.gapDays)} days of silence</span><span>{monthLabel(sel.life.at(-1)[0])}</span></div>
           </div>
         </div>
       </div>
-      <details class="dsc noted"><summary>Method &amp; notes</summary><p class="tw-note foot">A recorded gap is not proof that a song was forgotten. First observed is not first ever heard.</p></details>
+      <div class="lkey" aria-label="How to read the crate">
+        <span class="lk"><span class="ic" aria-hidden="true"><i style="height:.5rem;background:#7FE0B8"></i><i style="height:1.2rem;background:#7FE0B8"></i></span><span><b>Bar:</b> minutes I played the song in that month. The empty stretch is the silence</span></span>
+        <span class="lk"><span><b>First observed</b> means first in my data, which starts in Feb 2018</span></span>
+      </div>
     </div>
 
-    <!-- 02 SPARK -->
+    <!-- 02 SONG LIVES -->
     <div id="returning-spark" class="vch">
-      <div class="vch-head">
-        <div>
-          <div use:cinematicReveal><ChapterMark n={2} total={3} title="The first spark" /></div>
-          <h3 class="vch-h" use:cinematicReveal>How does a song <em>begin?</em></h3>
-          <p class="vch-q"><b>THE QUESTION</b>Do songs hit me at once, or grow on me slowly?</p>
-        </div>
-        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
-          <li><span><b>Press a button.</b> Each one is a way a song enters my life, counted over {fmt(returning.firstSpark.total)} songs with 8+ listens.</span></li>
-          <li><span>Each <b>curve</b> shows one song: minutes per month, from the first listen (left) to today (right).</span></li>
-          <li><span>The <b>dot</b> marks the peak month. Early dot: love at first listen. Late dot: a slow burner.</span></li>
-        </ol></details>
+      <div class="vch-head center">
+        <div use:cinematicReveal><ChapterMark n={2} title="Three kinds of songs" center /></div>
+        <h3 class="vch-h" use:cinematicReveal>Some hit at once. <em>Some grow. Some stay.</em></h3>
+        <p class="vch-sub" use:cinematicReveal>I sorted the {fmt(returning.firstSpark.total)} songs I played at least eight times by how their story went. The other {pct(otherShare, 0)} fit no pattern, or are the returners from chapter 1.</p>
       </div>
-      <div class="vch-split spark-split">
-        <div class="btns vch-side" use:cinematicReveal={{ y: 40 }}>
-          {#each KINDS as [k, l, d]}
-            <button class="bt" class:on={kind === k} onclick={() => (kind = k)} aria-pressed={kind === k}>
-              <span class="led"></span><b>{fmt(ST[k].count)}</b><span class="bl">{l}<small>{d}</small></span><i style="--w:{ST[k].share * 100}%"></i>
-            </button>
-          {/each}
-        </div>
-        <div class="vch-stage ex sheet"><p class="hd"><b>THE FIRST SPARK CHART</b><span>{KINDS.find((x) => x[0] === kind)[1]}</span><span class="cols">TITLE · PEAK · MONTHS ON CHART</span></p>
-          <details class="dsc noted"><summary>Note</summary><p class="rule"><b>{KINDS.find((x) => x[0] === kind)[1]} · {pct(ST[kind].share, 0)} of songs.</b> {RULE[kind]}</p></details>
-          {#each examples as e, i (kind + e.title)}
-            {@const c = curve(e)}
-            <article class="tk chart"><span class="rk">{i + 1}</span><span class="tag" data-k={kind}>{TAG[kind]}</span>
-              <Cover src={coverOf(e.artistId, e.title)} label={nameOf(e.artistId)} size="clamp(4rem, 7vh, 6.4rem)" />
-              <div><p class="tw-big">{e.title}</p><p class="tw-note">{nameOf(e.artistId)} · {e.listens} listens · {fmt(e.minutes)} min</p><p class="tw-note">First listen {monthLabel(e.life[0][0])} · peak {monthLabel(e.peak)}</p></div>
-              <div class="cv">
-                <svg viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true"><path d={c.area} fill="url(#cva)" /><path d={c.line} fill="none" stroke="#1b1030" stroke-width="2.2" vector-effect="non-scaling-stroke" /><defs><linearGradient id="cva" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F660B9" stop-opacity=".55" /><stop offset="1" stop-color="#F660B9" stop-opacity="0" /></linearGradient></defs></svg>
-                <i class="pk" style="left:{(c.px / 300) * 100}%;top:{(c.py / 96) * 100}%"><em>peak</em></i>
-                <span class="ax l">first listen</span><span class="ax r">{c.n} months later</span>
-              </div>
-            </article>
-          {/each}
-        </div>
+      <div class="sp3" use:cinematicReveal={{ y: 40 }}>
+        {#each KINDS as [k, label, rule]}
+          {@const e = exOf(k)}
+          {@const c = curve(e)}
+          <article class="sc">
+            <p class="shr"><b>{pct(ST[k].share, 0)}</b> of my songs</p>
+            <h4>{label}</h4>
+            <p class="rl">{rule}</p>
+            <div class="cv">
+              <svg viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true"><path d={c.area} fill="url(#cva)" /><path d={c.line} fill="none" stroke="#7FE0B8" stroke-width="2.4" vector-effect="non-scaling-stroke" /><defs><linearGradient id="cva" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FE0B8" stop-opacity=".4" /><stop offset="1" stop-color="#7FE0B8" stop-opacity="0" /></linearGradient></defs></svg>
+              <i class="pk" style="left:{(c.px / 300) * 100}%;top:{(c.py / 96) * 100}%"></i>
+              <span class="ax l">first listen</span><span class="ax r">{c.span}</span>
+            </div>
+            <div class="sg"><Cover src={coverOf(e.artistId, e.title)} label={nameOf(e.artistId)} size="clamp(3.6rem, 6.4vh, 5.4rem)" /><p><b>{e.title}</b><small>{nameOf(e.artistId)} · {e.listens} listens</small></p></div>
+            <SongPreview title={e.title} artist={nameOf(e.artistId)} tone="#7FE0B8" />
+          </article>
+        {/each}
+      </div>
+      <div class="tw-row mid"><button class="tw-btn" onclick={() => (ei += 1)}>Show other songs</button></div>
+      <div class="lkey" aria-label="How to read the curves">
+        <span class="lk"><span class="ic" aria-hidden="true"><i style="height:.5rem;background:#7FE0B8"></i><i style="height:1.2rem;background:#7FE0B8"></i></span><span><b>Curve:</b> minutes I played the song each month, from its first listen</span></span>
+        <span class="lk"><i class="dtl" aria-hidden="true"></i><span><b>Dot:</b> the peak month</span></span>
       </div>
     </div>
 
   </div>
 
-  <BeatScreen ask="How many listens went to songs that never made a monthly top ten?" value={invTotal} line="listens went to songs that never charted." em="Who were they?" guess="Not many." colors={['#F660B9', '#FF945A', '#FFD0A8']} bpm={7} />
+  <BeatScreen ask="How many listens went to songs that never made a monthly top ten?" value={invTotal} line="listens went to songs that never charted." em="Who were they?" guess="Not many." colors={['#3FAE86', '#5CCBA0', '#BFF3DD']} bpm={7} />
 
-  <div class="tw-sec flat" style="--a1:#FFB98E;--a2:#FF945A;--a3:#F660B9">
+  <div class="tw-sec flat" style="--a1:#7FE0B8;--a2:#5CCBA0;--a3:#3FAE86">
     <ShapeGlow shape="rings" />
     <!-- 03 REGAL -->
     <div id="returning-invisible" class="vch">
-      <div class="vch-head">
-        <div>
-          <div use:cinematicReveal><ChapterMark n={3} total={3} title="Invisible favourites" /></div>
-          <h3 class="vch-h" use:cinematicReveal>Never on top, <em>never gone.</em></h3>
-          <p class="vch-q"><b>THE QUESTION</b>Which songs stayed with me for years without ever being a hit?</p>
-        </div>
-        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
-          <li><span>Each sleeve is a song with <b>25+ listens</b> over at least three years that never made a monthly top ten.</span></li>
-          <li><span><b>Hover or click a sleeve</b> to read its numbers. The <b>ring wear</b> on the cover grows with every listen.</span></li>
-        </ol></details>
+      <div class="vch-head center">
+        <div use:cinematicReveal><ChapterMark n={3} title="Invisible favourites" center /></div>
+        <h3 class="vch-h" use:cinematicReveal>Never on top, <em>never gone.</em></h3>
+        <p class="vch-sub" use:cinematicReveal>Songs I played 25+ times over at least three years that never made a monthly top ten. Hover a sleeve to hear it.</p>
       </div>
       <div class="vch-split inv-split">
         <div class="pull tw-card vch-side" aria-live="polite">
           <Cover src={coverOf(inv[sh].artistId, inv[sh].title)} label={nameOf(inv[sh].artistId)} size="clamp(7rem, 16vh, 14rem)" />
           <p class="tw-big">{inv[sh].title}</p><p class="tw-note">{nameOf(inv[sh].artistId)}</p>
-          <SongPreview title={inv[sh].title} artist={nameOf(inv[sh].artistId)} />
+          <SongPreview title={inv[sh].title} artist={nameOf(inv[sh].artistId)} tone="#7FE0B8" />
           <div class="facts"><div><span>Listens</span><b>{inv[sh].listens}</b></div><div><span>Months</span><b>{inv[sh].months}</b></div><div><span>Years</span><b>{inv[sh].years}</b><small>{inv[sh].from}–{inv[sh].to}</small></div></div>
         </div>
         <div class="crate vch-stage" use:cinematicReveal={{ y: 40 }}>
@@ -202,21 +181,24 @@
           {/each}
         </div>
       </div>
-      <details class="dsc noted"><summary>Method &amp; notes</summary><p class="tw-note foot">{returning.invisibleDefinition} The bar under each sleeve shows its listens.</p></details>
+      <div class="lkey" aria-label="How to read the sleeves">
+        <span class="lk"><span class="ic" aria-hidden="true"><i style="height:.5rem;background:#7FE0B8"></i><i style="height:1.2rem;background:#7FE0B8"></i></span><span><b>Bar and number:</b> how often I played the song</span></span>
+        <span class="lk"><span><b>Worn sleeve:</b> the more listens, the more scuffed it looks</span></span>
+      </div>
     </div>
   </div>
-  <BeatScreen kicker="Some stay away, some stay forever" line="Songs come back." em="One artist never left." next={{ to: 'raye', label: 'Enter world 06' }} colors={['#C39BFF', '#a8283e', '#F660B9']} bpm={8} />
+  <BeatScreen kicker="Some stay away, some stay forever" line="Songs come back." em="One artist never left." next={{ to: 'raye', label: 'Enter world 06' }} colors={['#7FE0B8', '#a8283e', '#BFF3DD']} bpm={8} />
 </section>
 
 <style>
-  .info { display: grid; gap: .7rem; align-content: center; } .facts { display: flex; flex-wrap: wrap; gap: .8rem 2.4rem; margin-top: .4rem; } .facts div { display: grid; gap: .1rem; } .facts span { font: 700 clamp(.7rem, .85vw, 1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .16em; text-transform: uppercase; color: #CDB5D2; } .facts b { font: 800 clamp(1.4rem, 2.2vw, 2.6rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.03em; color: #fff; } .facts small { color: #FFB98E; font: 600 1rem var(--font-body, 'DM Sans', sans-serif); }
-  .story { margin: .4rem 0 0; font: 500 clamp(1.1rem, 1.5vw, 1.7rem)/1.3 var(--font-body, 'DM Sans', sans-serif); color: #f0dde8; max-width: 40ch; }
+  .info { display: grid; gap: .7rem; align-content: center; } .facts { display: flex; flex-wrap: wrap; gap: .8rem 2.4rem; margin-top: .4rem; } .facts div { display: grid; gap: .1rem; } .facts span { font: 700 clamp(.7rem, .85vw, 1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .16em; text-transform: uppercase; color: #B9CFC8; } .facts b { font: 800 clamp(1.4rem, 2.2vw, 2.6rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.03em; color: #fff; } .facts small { color: #7FE0B8; font: 600 1rem var(--font-body, 'DM Sans', sans-serif); }
+  .story { margin: .4rem 0 0; font: 500 clamp(1.1rem, 1.5vw, 1.7rem)/1.3 var(--font-body, 'DM Sans', sans-serif); color: #e4f2ec; max-width: 40ch; }
   .btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(clamp(9rem, 12vw, 16rem), 1fr)); gap: 1rem; margin-top: 2rem; }
-  .bt { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: grid; gap: .35rem; justify-items: start; padding: 1.3rem 1.2rem 1.5rem; border-radius: 20px; background: linear-gradient(180deg, #2c2148, #1a1230); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 6px 0 #0b0716, 0 16px 24px -10px #000; transition: transform .15s, box-shadow .15s, border-color .3s; } .bt:hover { border-color: #FFB98E; } .bt:active { transform: translateY(5px); box-shadow: 0 1px 0 #0b0716; } .bt:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  .led { position: absolute; right: 1rem; top: 1rem; width: .9rem; aspect-ratio: 1; border-radius: 50%; background: #3a2d5c; } .bt.on .led { background: #FF945A; box-shadow: 0 0 14px #FF945A, 0 0 30px #FF945A; } .bt.on { border-color: #FF945A; background: linear-gradient(180deg, #4a2c3c, #261629); }
-  .bt b { font: 800 clamp(2rem, 3.2vw, 4rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.04em; color: #fff; } .bl { font: 700 clamp(.9rem, 1.1vw, 1.3rem) var(--font-body, 'DM Sans', sans-serif); color: #FFD0A8; } .bt small { font: 400 clamp(.78rem, .9vw, 1.05rem) var(--font-body, 'DM Sans', sans-serif); color: #CDB5D2; } .bt i { position: absolute; left: 1.2rem; bottom: .7rem; height: 4px; width: min(calc(100% - 2.4rem), var(--w)); min-width: 6px; border-radius: 4px; background: linear-gradient(90deg, #F660B9, #FF945A); }
+  .bt { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: grid; gap: .35rem; justify-items: start; padding: 1.3rem 1.2rem 1.5rem; border-radius: 20px; background: linear-gradient(180deg, #17302b, #0f211e); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 6px 0 #07120f, 0 16px 24px -10px #000; transition: transform .15s, box-shadow .15s, border-color .3s; } .bt:hover { border-color: #7FE0B8; } .bt:active { transform: translateY(5px); box-shadow: 0 1px 0 #07120f; } .bt:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .led { position: absolute; right: 1rem; top: 1rem; width: .9rem; aspect-ratio: 1; border-radius: 50%; background: #2b4a42; } .bt.on .led { background: #5CCBA0; box-shadow: 0 0 14px #5CCBA0, 0 0 30px #5CCBA0; } .bt.on { border-color: #5CCBA0; background: linear-gradient(180deg, #1f4a3d, #12302a); }
+  .bt b { font: 800 clamp(2rem, 3.2vw, 4rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.04em; color: #fff; } .bl { font: 700 clamp(.9rem, 1.1vw, 1.3rem) var(--font-body, 'DM Sans', sans-serif); color: #BFF3DD; } .bt small { font: 400 clamp(.78rem, .9vw, 1.05rem) var(--font-body, 'DM Sans', sans-serif); color: #B9CFC8; } .bt i { position: absolute; left: 1.2rem; bottom: .7rem; height: 4px; width: min(calc(100% - 2.4rem), var(--w)); min-width: 6px; border-radius: 4px; background: linear-gradient(90deg, #3FAE86, #5CCBA0); }
   .ex { display: grid; gap: 1rem; margin-top: 1.4rem; } .tk { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.4rem; align-items: center; } @media (max-width: 900px) { .tk { grid-template-columns: auto 1fr; } .sp { grid-column: 1 / -1; } }
-  .sp { display: flex; align-items: end; gap: 2px; height: clamp(4rem, 6vw, 7rem); } .sp i { flex: 1; min-width: 2px; background: linear-gradient(#FFB98E, #F660B9); border-radius: 2px 2px 0 0; }
+  .sp { display: flex; align-items: end; gap: 2px; height: clamp(4rem, 6vw, 7rem); } .sp i { flex: 1; min-width: 2px; background: linear-gradient(#7FE0B8, #3FAE86); border-radius: 2px 2px 0 0; }
   .shelf { margin-top: 2.4rem; display: grid; gap: 1.4rem; } .spines { display: flex; align-items: end; gap: clamp(.4rem, .8vw, 1rem); height: clamp(16rem, 24vw, 30rem); padding: 0 1rem; }
   .sp2 { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; max-width: 8rem; height: var(--h); border-radius: 6px 6px 0 0; background: linear-gradient(90deg, color-mix(in oklab, var(--c) 70%, #000), var(--c) 40%, color-mix(in oklab, var(--c) 60%, #000)); display: grid; place-items: center; transition: transform .35s cubic-bezier(.3,.8,.2,1), filter .3s; filter: saturate(.7) brightness(.8); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); } .sp2:hover, .sp2.on { transform: translateY(-1.6rem); filter: none; } .sp2:focus-visible { outline: 3px solid #fff; }
   .sp2 span { writing-mode: vertical-rl; transform: rotate(180deg); font: 700 clamp(.8rem, 1vw, 1.2rem) var(--font-body, 'DM Sans', sans-serif); color: #fff; text-shadow: 0 1px 4px #000a; max-height: 90%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: .4rem 0; }
@@ -228,17 +210,17 @@
   .btns { display: grid; gap: .7rem; margin: 0; grid-template-columns: 1fr; align-content: start; }
   .bt { grid-template-columns: auto 1fr; align-items: center; gap: 1rem; padding: .8rem 1.2rem 1.1rem; justify-items: start; } .bt b { font-size: clamp(1.6rem, 2.6vw, 3rem); } .bl { display: grid; } .bt small { display: block; }
   .ex { display: grid; gap: .8rem; align-content: start; margin: 0; min-height: 0; }
-  .rule { margin: 0; font: 500 clamp(1rem, 1.3vw, 1.5rem)/1.3 var(--font-body, 'DM Sans', sans-serif); color: #EBD9EA; } .rule b { color: #FFD0A8; }
+  .rule { margin: 0; font: 500 clamp(1rem, 1.3vw, 1.5rem)/1.3 var(--font-body, 'DM Sans', sans-serif); color: #e4f2ec; } .rule b { color: #BFF3DD; }
   .tk { grid-template-columns: auto minmax(0, .8fr) minmax(0, 1.4fr); padding: .6rem 1.2rem; gap: 1.2rem; }
   .cv { position: relative; height: clamp(4.4rem, 8vh, 7rem); padding-bottom: 1.3rem; box-sizing: border-box; } .cv svg { width: 100%; height: 100%; display: block; border-bottom: 1px solid rgba(255,255,255,.25); }
-  .pk { position: absolute; width: .9rem; height: .9rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(246,96,185,.5), 0 0 14px #F660B9; transform: translate(-50%, -50%); } .pk em { position: absolute; left: 50%; bottom: 140%; transform: translateX(-50%); font: 700 .75rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .12em; text-transform: uppercase; color: #FFD0A8; font-style: normal; }
-  .ax { position: absolute; bottom: 0; font: 600 clamp(.7rem, .8vw, .95rem) var(--font-body, 'DM Sans', sans-serif); color: #B8A2C6; } .ax.l { left: 0; } .ax.r { right: 0; }
+  .pk { position: absolute; width: .9rem; height: .9rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(127,224,184,.4), 0 0 14px #3FAE86; transform: translate(-50%, -50%); } .pk em { position: absolute; left: 50%; bottom: 140%; transform: translateX(-50%); font: 700 .75rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .12em; text-transform: uppercase; color: #BFF3DD; font-style: normal; }
+  .ax { position: absolute; bottom: 0; font: 600 clamp(.7rem, .8vw, .95rem) var(--font-body, 'DM Sans', sans-serif); color: #9FB9B0; } .ax.l { left: 0; } .ax.r { right: 0; }
   .inv-split { grid-template-columns: minmax(17rem, 26%) minmax(0, 1fr); min-height: 0; } .ex.vch-stage, .crate.vch-stage { min-height: 0; flex: none; }
   .pull { display: grid; gap: .8rem; align-content: start; justify-items: start; padding: clamp(1rem, 1.6vw, 1.8rem); }
   .crate { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(.7rem, 1.4vw, 1.6rem); align-content: center; min-height: 0; }
   .sl { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: .45rem; transition: transform .35s cubic-bezier(.3,.8,.2,1), filter .3s; filter: saturate(.75) brightness(.82); transform: perspective(900px) rotateY(-8deg); } .sl :global(.cov) { width: 100%; height: auto; aspect-ratio: 1; }
-  .sl:hover, .sl.on { transform: translateY(-.8rem) scale(1.04); filter: none; } .sl.on :global(.cov) { box-shadow: 0 0 0 3px #FF945A, 0 0 36px rgba(255,148,90,.7); } .sl:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-  .lb { position: relative; display: block; height: 1.4rem; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; } .lb i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #F660B9, #FF945A); opacity: .85; } .lb b { position: relative; padding-left: .5rem; font: 700 .85rem/1.4rem var(--font-body, 'DM Sans', sans-serif); color: #fff; }
+  .sl:hover, .sl.on { transform: translateY(-.8rem) scale(1.04); filter: none; } .sl.on :global(.cov) { box-shadow: 0 0 0 3px #5CCBA0, 0 0 36px rgba(127,224,184,.6); } .sl:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  .lb { position: relative; display: block; height: 1.4rem; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; } .lb i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #3FAE86, #5CCBA0); opacity: .85; } .lb b { position: relative; padding-left: .5rem; font: 700 .85rem/1.4rem var(--font-body, 'DM Sans', sans-serif); color: #fff; }
 
   /* ---------- Kapitel 2: Chart ---------- */
   .sheet { background: #F8EEE8; color: #1b1030; border-radius: 12px; padding: 0 clamp(1rem, 1.6vw, 2rem) 1rem; border-top: .9rem solid #d9262c; box-shadow: 0 30px 50px -30px #000; align-content: start; }
@@ -246,7 +228,7 @@
   .sheet .rule { color: #3a2a4f; } .sheet .rule b { color: #d9262c; }
   .tk.chart { position: relative; background: transparent; border: 0; border-bottom: 2px solid rgba(27,16,48,.2); border-radius: 0; box-shadow: none; padding: .5rem 0 .5rem clamp(3.4rem, 5vw, 6rem); grid-template-columns: auto minmax(0, .9fr) minmax(0, 1.3fr); } .tk.chart :global(.tw-big) { color: #1b1030; } .tk.chart :global(.tw-note) { color: #5a4a6a; }
   .rk { position: absolute; left: 0; top: 50%; transform: translateY(-50%); font: 800 clamp(2.4rem, 4.4vw, 5.4rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.06em; color: #1b1030; line-height: 1; }
-  .tag { position: absolute; left: clamp(3.4rem, 5vw, 6rem); top: .35rem; font: 800 clamp(.6rem, .72vw, .85rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .12em; color: #fff; background: #d9262c; border-radius: 3px; padding: .1rem .45rem; z-index: 1; } .tag[data-k='slow'], .tag[data-k='lasting'] { background: #2d8aa3; } .tag[data-k='returning'] { background: #6a4ba8; } .tk.chart .cv svg path:first-child { opacity: .22; }
+  .tag { position: absolute; left: clamp(3.4rem, 5vw, 6rem); top: .35rem; font: 800 clamp(.6rem, .72vw, .85rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .12em; color: #fff; background: #d9262c; border-radius: 3px; padding: .1rem .45rem; z-index: 1; } .tag[data-k='slow'], .tag[data-k='lasting'] { background: #2d8aa3; } .tag[data-k='returning'] { background: #2b4a42; } .tk.chart .cv svg path:first-child { opacity: .22; }
   .tk.chart .pk { background: #d9262c; box-shadow: 0 0 0 4px rgba(217,38,44,.25); } .tk.chart .pk em { color: #d9262c; } .tk.chart .ax { color: #6b5a7a; }
   /* ---------- Kapitel 3: abgenutzte Hüllen ---------- */
   .sv { position: relative; display: block; padding: 7%; border-radius: 4px; background: linear-gradient(135deg, #f0e4cf, #cdb996 70%, #b8a27e); box-shadow: 0 10px 18px -8px #000, inset 0 0 0 1px rgba(0,0,0,.15); overflow: hidden; }
@@ -276,14 +258,14 @@
   .st { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8cqw; padding: .55cqw .9cqw; border-radius: .5cqw; background: linear-gradient(180deg, #fbf6e4, #e8dfc0); color: #2a1a0e; box-shadow: 0 .25cqw .4cqw rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.15); transition: transform .2s; } .st:hover { transform: translateY(-.2cqw); } .st:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   .cd { font: 800 max(.7rem, 1.2cqw) 'Courier New', monospace; color: #fff; background: #2d8aa3; padding: .1cqw .5cqw; border-radius: .3cqw; } .tx { display: grid; line-height: 1.15; min-width: 0; } .tx span { font: 800 max(.72rem, 1.3cqw) var(--font-body, 'DM Sans', sans-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tx i { font: 500 max(.66rem, 1.05cqw) var(--font-body, 'DM Sans', sans-serif); font-style: normal; color: #6b4a3a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .st em { width: 1.8cqw; height: .4cqw; background: #d9432b; position: relative; } .st em::after { content: ''; position: absolute; right: -.1cqw; top: 50%; border: .6cqw solid transparent; border-left: .9cqw solid #d9432b; border-right: 0; transform: translateY(-50%); }
-  .st.on { background: linear-gradient(180deg, #fff1b8, #f0c85a); box-shadow: 0 0 0 .3cqw #F660B9, 0 0 2cqw #FF945A; }
+  .st.on { background: linear-gradient(180deg, #fff1b8, #f0c85a); box-shadow: 0 0 0 .3cqw #3FAE86, 0 0 2cqw #5CCBA0; }
   .dt { display: grid; gap: .55rem; align-content: center; min-width: 0; } .dt :global(p) { margin: 0; }
-  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.6rem; padding: .6rem 1.2rem; border-radius: 14px; background: #0b0713; border: 1px solid color-mix(in oklab, var(--a2) 50%, transparent); }
-  .neon { font: 800 clamp(.8rem, 1vw, 1.2rem) var(--font-family, 'Syne', sans-serif); letter-spacing: .3em; color: #F660B9; text-shadow: 0 0 12px #F660B9, 0 0 28px #F660B9; }
-  .coin { cursor: pointer; font: 700 clamp(.8rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .12em; text-transform: uppercase; color: #1b1030; padding: .7rem 1.3rem; border-radius: 999px; border: 0; background: linear-gradient(180deg, #FFD0A8, #FF945A); box-shadow: 0 5px 0 #8a4a2a, 0 0 24px rgba(255,148,90,.5); } .coin:disabled { opacity: .6; cursor: wait; } .coin:active { transform: translateY(4px); box-shadow: 0 1px 0 #8a4a2a; } .coin:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  .why5 { font: 500 clamp(1.05rem, 1.5vw, 1.7rem) var(--font-body, 'DM Sans', sans-serif); color: #FFB98E; } .dnote { font: 500 clamp(.8rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); color: #B8A2C6; }
-  .tube { display: grid; gap: .4rem; padding: .8rem 1rem; border-radius: 16px; background: #0b0713; border: 1px solid rgba(255,255,255,.12); } .tube .bars { display: flex; align-items: end; gap: 1px; height: clamp(4rem, 8vh, 8rem); } .tube i { flex: 1; min-width: 2px; border-radius: 2px 2px 0 0; background: #6a4ba8; transition: height .5s; } .tube i.ret { background: var(--c); } .tube i.gap { background: transparent; }
-  .tl { display: flex; justify-content: space-between; font: 700 clamp(.75rem, .9vw, 1.05rem) var(--font-body, 'DM Sans', sans-serif); color: #B8A2C6; } .gp { color: #FFB98E; letter-spacing: .14em; text-transform: uppercase; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.6rem; padding: .6rem 1.2rem; border-radius: 14px; background: #07120f; border: 1px solid color-mix(in oklab, var(--a2) 50%, transparent); }
+  .neon { font: 800 clamp(.8rem, 1vw, 1.2rem) var(--font-family, 'Syne', sans-serif); letter-spacing: .3em; color: #3FAE86; text-shadow: 0 0 12px #3FAE86, 0 0 28px #3FAE86; }
+  .coin { cursor: pointer; font: 700 clamp(.8rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .12em; text-transform: uppercase; color: #1b1030; padding: .7rem 1.3rem; border-radius: 999px; border: 0; background: linear-gradient(180deg, #BFF3DD, #5CCBA0); box-shadow: 0 5px 0 #2d7a5c, 0 0 24px rgba(255,148,90,.5); } .coin:disabled { opacity: .6; cursor: wait; } .coin:active { transform: translateY(4px); box-shadow: 0 1px 0 #2d7a5c; } .coin:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .why5 { font: 500 clamp(1.05rem, 1.5vw, 1.7rem) var(--font-body, 'DM Sans', sans-serif); color: #7FE0B8; } .dnote { font: 500 clamp(.8rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); color: #9FB9B0; }
+  .tube { display: grid; gap: .4rem; padding: .8rem 1rem; border-radius: 16px; background: #07120f; border: 1px solid rgba(255,255,255,.12); } .tube .bars { display: flex; align-items: end; gap: 1px; height: clamp(4rem, 8vh, 8rem); } .tube i { flex: 1; min-width: 2px; border-radius: 2px 2px 0 0; background: #2b4a42; transition: height .5s; } .tube i.ret { background: var(--c); } .tube i.gap { background: transparent; }
+  .tl { display: flex; justify-content: space-between; font: 700 clamp(.75rem, .9vw, 1.05rem) var(--font-body, 'DM Sans', sans-serif); color: #9FB9B0; } .gp { color: #7FE0B8; letter-spacing: .14em; text-transform: uppercase; }
   @media (max-width: 1000px) { .jb { grid-template-columns: 1fr; } }
   @media (min-width: 1001px) and (max-height: 1000px) { .tk.chart .cv { height: 9.5rem; min-height: 0; align-self: center; } .tk.chart { padding-top: .25rem; padding-bottom: .25rem; } .tk.chart :global(.tw-big) { font-size: 1.05rem; line-height: 1.1; } .tk.chart :global(.tw-note) { font-size: .75rem; margin: .15rem 0 0; } }
   .dig { position: relative; min-width: 0; height: clamp(24rem, 54vh, 34rem); outline: none; cursor: grab; touch-action: pan-y; user-select: none; display: grid; align-items: end; } .dig:active { cursor: grabbing; } .dig:focus-visible { outline: 2px solid #FFC79A; outline-offset: 6px; border-radius: 1rem; }
@@ -291,9 +273,19 @@
   .sl5 { all: unset; position: absolute; left: 50%; bottom: 3.4rem; width: clamp(8.6rem, 15vw, 13rem); aspect-ratio: 1; margin-left: calc(clamp(8.6rem, 15vw, 13rem) / -2); z-index: calc(20 - var(--ad)); cursor: pointer; transform-origin: 50% 100%; transform: translateX(calc(var(--d) * clamp(2rem, 3.4vw, 3.4rem) + var(--s) * clamp(3rem, 6vw, 5.4rem))) translateZ(calc(var(--ad) * -3.2rem)) rotateY(calc(var(--s) * -52deg)); transition: transform .65s cubic-bezier(.2,.9,.2,1); border-radius: .35rem; box-shadow: 0 1.6rem 2.4rem -1rem #000; overflow: hidden; opacity: calc(1 - var(--ad) * .1); }
   .sl5.front { transform: translateY(-2.6rem) scale(1.18); box-shadow: 0 2.4rem 3.4rem -1rem #000, 0 0 3rem color-mix(in oklab, var(--a2) 40%, transparent); }
   .sl5 :global(img), .sl5 :global(.cov) { border-radius: 0; box-shadow: none; }
-  .cfront { position: relative; z-index: 40; display: flex; justify-content: space-between; align-items: center; height: 4.6rem; padding: 0 1.4rem; border-radius: .7rem .7rem 1.4rem 1.4rem; background: linear-gradient(180deg, #2b2049, #150f2c); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 1.4rem 2.4rem -1rem #000; border: 1px solid rgba(195,155,255,.35); pointer-events: none; }
+  .cfront { position: relative; z-index: 40; display: flex; justify-content: space-between; align-items: center; height: 4.6rem; padding: 0 1.4rem; border-radius: .7rem .7rem 1.4rem 1.4rem; background: linear-gradient(180deg, #17302b, #0f211e); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 1.4rem 2.4rem -1rem #000; border: 1px solid rgba(127,224,184,.35); pointer-events: none; }
   .cfront span { font: 700 .7rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .3em; color: #ffd0a8; } .cfront b { font: 600 .8rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .12em; color: #cdb5d2; }
-  .dctl { position: absolute; z-index: 50; left: 0; right: 0; bottom: -3.2rem; display: flex; justify-content: center; align-items: center; gap: 1rem; font: 500 .62rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; text-transform: uppercase; color: #cdb5d2; } .dctl button { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid rgba(195,155,255,.45); background: rgba(255,255,255,.05); color: #f8eee8; cursor: pointer; } .dctl button:disabled { opacity: .3; cursor: default; }
+  .dctl { position: absolute; z-index: 50; left: 0; right: 0; bottom: -3.2rem; display: flex; justify-content: center; align-items: center; gap: 1rem; font: 500 .62rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; text-transform: uppercase; color: #cdb5d2; } .dctl button { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid rgba(127,224,184,.45); background: rgba(255,255,255,.05); color: #f8eee8; cursor: pointer; } .dctl button:disabled { opacity: .3; cursor: default; }
   @media (max-width: 1000px) { .dig { margin-bottom: 3rem; } }
   .dt :global(.spw), .pull :global(.spw) { margin-top: .6rem; }
+  /* ---------- Kapitel 2 neu: drei Muster ---------- */
+  .sp3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.4vw, 3rem); width: min(96rem, 100%); margin: 0 auto; }
+  .sc { display: grid; gap: .7rem; align-content: start; padding: clamp(1.2rem, 2vw, 2.2rem); border-radius: 22px; background: rgba(255,255,255,.05); border: 1px solid rgba(127,224,184,.25); }
+  .sc .shr { margin: 0; font: 600 clamp(1rem, 1.2vw, 1.3rem) var(--font-body, 'DM Sans', sans-serif); color: #B9CFC8; } .sc .shr b { font: 800 clamp(2.4rem, 3.6vw, 4.2rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.04em; color: #7FE0B8; margin-right: .4rem; }
+  .sc h4 { margin: 0; font: 800 clamp(1.4rem, 1.9vw, 2.2rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.02em; color: #fff; } .sc .rl { margin: 0; font: 500 clamp(1rem, 1.15vw, 1.3rem)/1.35 var(--font-body, 'DM Sans', sans-serif); color: #cfe0d9; min-height: 2.7em; }
+  .sc .cv { height: clamp(6rem, 12vh, 10rem); margin-top: .6rem; } .sc .pk { background: #fff; box-shadow: 0 0 0 4px rgba(127,224,184,.5), 0 0 14px #7FE0B8; }
+  .sg { display: flex; align-items: center; gap: 1rem; margin-top: .4rem; } .sg p { margin: 0; display: grid; gap: .1rem; min-width: 0; } .sg b { font: 700 clamp(1.05rem, 1.3vw, 1.5rem) var(--font-body, 'DM Sans', sans-serif); color: #fff; } .sg small { font: 400 clamp(.9rem, 1vw, 1.15rem) var(--font-body, 'DM Sans', sans-serif); color: #B9CFC8; }
+  .tw-row.mid { display: flex; justify-content: center; margin: clamp(.8rem, 2vh, 1.6rem) 0 .4rem; }
+  .dtl { display: inline-block; width: .9rem; height: .9rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(127,224,184,.5); flex: none; }
+  .tube i.ret { background: #7FE0B8; }
 </style>

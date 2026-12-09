@@ -98,6 +98,7 @@
   const ROWS = 16;
   const tmax = Math.max(...dc.map((x) => x.totalMinutes));
   const lit = (x) => Math.max(1, Math.round((x.totalMinutes / tmax) * ROWS));
+  const mins = (v) => (v < 0.5 ? '<1 min' : v < 10 ? `${v.toFixed(1)} min` : `${Math.round(v)} min`);
   const newRows = (x) => Math.round(lit(x) * x.newShare);
   let hov = $state(dc.length - 1);
   const hr = $derived(dc[hov]);
@@ -245,11 +246,11 @@
         <div class="vch-side">
           <div class="read tw-card">
             <b>{monthLabel(hr.month)}</b>
-            <span class="big"><em>{Math.round(hr.newShare * 100)}%</em> new</span>
-            <span class="sm">{hr.newArtists} new artist{hr.newArtists === 1 ? '' : 's'} · {Math.round(hr.totalMinutes)} min in total</span>
-            {#if hr.newTop?.length}
+            {#if hr.totalMinutes < 30}<span class="big"><em>{mins(hr.totalMinutes)}</em> listened</span>{:else}<span class="big"><em>{Math.round(hr.newShare * 100)}%</em> new</span>{/if}
+            <span class="sm">{#if hr.totalMinutes < 30}Too quiet a month to say anything about new or familiar.{:else}{hr.newArtists} new artist{hr.newArtists === 1 ? '' : 's'} · {mins(hr.totalMinutes)} in total{/if}</span>
+            {#if hr.totalMinutes >= 30 && hr.newTop?.filter((t) => t[1] >= 1).length}
               <p class="tw-over">Newcomers with most minutes</p>
-              <ul class="newl">{#each hr.newTop.slice(0, 3) as [id, m]}<li><Cover src={imgOf(id)} label={nameOf(id)} round size="clamp(2.2rem, 3.6vh, 3.2rem)" /><b>{nameOf(id)}</b><small>{Math.round(m)} min</small></li>{/each}</ul>
+              <ul class="newl">{#each hr.newTop.filter((t) => t[1] >= 1).slice(0, 3) as [id, m]}<li><Cover src={imgOf(id)} label={nameOf(id)} round size="clamp(2.2rem, 3.6vh, 3.2rem)" /><b>{nameOf(id)}</b><small>{mins(m)}</small></li>{/each}</ul>
             {/if}
           </div>
           <div class="tw-row">

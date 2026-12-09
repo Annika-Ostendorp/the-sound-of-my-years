@@ -5,16 +5,15 @@
   import { onDestroy } from 'svelte';
   import { Tween } from 'svelte/motion';
   import { cubicOut } from 'svelte/easing';
+  import { flip } from 'svelte/animate';
   import WorldEntrance from './WorldEntrance.svelte';
   import SongPreview from '../hardware/SongPreview.svelte';
-  import deckTracks from '../../data/worlds/deck_tracks.json';
   import dejaTracks from '../../data/worlds/deja_tracks.json';
   import BeatScreen from '../world01/BeatScreen.svelte';
   import ChapterMark from '../world01/ChapterMark.svelte';
   import Cover from '../portal/Cover.svelte';
   import { cinematicReveal } from '../../motion/cinematicReveal.js';
-  import { eras, nameOf, imgOf, fmt, pct, monthLabel, dateLabel, colorOf } from './data.js';
-  import { flip } from 'svelte/animate';
+  import { eras, nameOf, imgOf, fmt, pct, monthLabel, dateLabel, colorOf, coverOf } from './data.js';
 
   const months = eras.months, n = months.length;
   const idx = Object.fromEntries(months.map((m, i) => [m.month, i]));
@@ -22,17 +21,18 @@
   // ---------- Kapitel 1: die Platte spielt von außen (2018) nach innen (heute) ---------------------------------
   const RO = 470, RI = 160;
   const rAt = (i) => RO - ((RO - RI) * i) / n;
-  const EC = ['#F660B9', '#FF945A', '#C39BFF', '#7fc8ff', '#FFD0A8', '#9c89dc', '#e08ad0', '#b9a8ff'];
-  const bands = eras.eras.map((e, k) => { const i0 = idx[e.from], i1 = idx[e.to] + 1; return { ...e, k, i0, i1, rOut: rAt(i0), rIn: rAt(i1), col: k % 2 ? '#3b2d63' : '#2b2049', c: EC[k % EC.length] }; });
+  const EC = Array(8).fill('#8FCBFF');
+  const bands = eras.eras.map((e, k) => { const i0 = idx[e.from], i1 = idx[e.to] + 1; return { ...e, k, i0, i1, rOut: rAt(i0), rIn: rAt(i1), col: k % 2 ? '#26405f' : '#1b2f49', c: EC[k % EC.length] }; });
   const eraAtR = (r) => { const i = ((RO - r) / (RO - RI)) * n; return bands.find((b) => i >= b.i0 && i < b.i1) ?? bands[bands.length - 1]; };
   const needle = new Tween(rAt(bands[bands.length - 1].i0 + 2), { duration: 900, easing: cubicOut });
   const era = $derived(eraAtR(needle.current));
   const mIdx = $derived(Math.max(0, Math.min(n - 1, Math.floor(((RO - needle.current) / (RO - RI)) * n))));
   let playing = $state(false), raf = 0, svgEl, dragging = false;
   const fromEvent = (e) => { const b = svgEl.getBoundingClientRect(), s = 1000 / b.width; return Math.hypot((e.clientX - b.left) * s - 500, (e.clientY - b.top) * s - 500); };
-  const place = (e) => { const r = fromEvent(e); if (r > RO + 14 || r < RI - 30) return; needle.set(Math.max(RI + 4, Math.min(RO - 4, r)), { duration: dragging ? 0 : 700 }); };
-  const down = (e) => { stop(); dragging = true; svgEl.setPointerCapture(e.pointerId); place(e); };
-  const move = (e) => { if (dragging) place(e); };
+  const place = (e, d = 140) => { const r = fromEvent(e); if (r > RO + 30 || r < RI - 40) return; const b = eraAtR(Math.max(RI + 1, Math.min(RO - 1, r))); needle.set((b.rOut + b.rIn) / 2, { duration: Math.max(d, 380) }); };
+  const setMonth = (k) => { stop(); needle.set(rAt(Math.max(0, Math.min(n - 1, k)) + 0.5), { duration: 350 }); };
+  const down = (e) => { stop(); dragging = true; svgEl.setPointerCapture(e.pointerId); place(e, 300); };
+  const move = (e) => { if (dragging) place(e, 90); };
   const up = () => (dragging = false);
   function stop() { playing = false; cancelAnimationFrame(raf); }
   function play() {
@@ -47,40 +47,36 @@
   const arm = $derived({ x: 500, y: 500 - needle.current });
   const yearMarks = eras.years.map((y, i) => ({ y, lab: i % 2 === 0, r: rAt(idx[`${y}-01`] ?? months.findIndex((m) => m.month.startsWith(String(y)))) })).filter((m) => m.r > RI + 6);
 
-  // ---------- Kapitel 2: Zwei Schallplatten aus dem Regal ziehen und vergleichen ------------------------------------
-  // Regal = acht Epochen oder neun Jahre. Zwei Klicks wählen A und B, darunter vergleicht ein Slope-Graph die Top 7.
-  let mode = $state('era');
-  const shelf = $derived(mode === 'era'
-    ? bands.map((b) => ({ key: 'e' + b.k, label: `${b.from.slice(0, 4)}–${b.to.slice(2, 4)}`, sub: `Era ${String(b.k + 1).padStart(2, '0')}`, i0: b.i0, i1: b.i1, cover: b.top[0][0] }))
-    : eras.years.map((y) => { const ix = months.map((m, i) => (m.month.startsWith(String(y)) ? i : -1)).filter((i) => i >= 0); return { key: 'y' + y, label: String(y), sub: `${ix.length} months`, i0: ix[0], i1: ix[ix.length - 1] + 1, cover: null }; }));
-  let picks = $state(['e' + Math.min(3, bands.length - 1), 'e' + (bands.length - 1)]);
-  $effect(() => { mode; picks = mode === 'era' ? ['e' + Math.min(3, bands.length - 1), 'e' + (bands.length - 1)] : ['y' + eras.years[Math.max(0, eras.years.length - 4)], 'y' + eras.years.at(-1)]; });
+  // ---------- Kapitel 2: Then and now – ein Jahr wählen, mit heute vergleichen -----------------------------------------
+  const canon = {};
   function rangeTop(i0, i1) {
     const acc = {}; let tot = 0;
-    for (const m of months.slice(i0, i1)) { tot += m.totalMinutes; for (const a of m.artistMinutes) acc[a.artistId] = (acc[a.artistId] ?? 0) + a.minutes; }
-    const sorted = Object.entries(acc).sort((a, b) => b[1] - a[1]);
-    const all = Object.fromEntries(Object.entries(acc).map(([id, mn]) => [id, tot ? mn / tot : 0]));
-    return { all, tot, top: sorted.slice(0, 7).map(([id, mn], r) => ({ id, mn, share: tot ? mn / tot : 0, rank: r + 1 })), from: months[i0].month, to: months[i1 - 1].month, rank: Object.fromEntries(sorted.map(([id], r) => [id, r + 1])) };
+    for (const m of months.slice(i0, i1)) { tot += m.totalMinutes; for (const a of m.artistMinutes) { const id = (canon[nameOf(a.artistId)] ??= a.artistId); acc[id] = (acc[id] ?? 0) + a.minutes; } }
+    return Object.fromEntries(Object.entries(acc).map(([id, mn]) => [id, tot ? mn / tot : 0]));
   }
-  const sel2 = (k) => shelf.find((x) => x.key === k) ?? shelf[0];
-  const A = $derived(rangeTop(sel2(picks[0]).i0, sel2(picks[0]).i1)), B = $derived(rangeTop(sel2(picks[1]).i0, sel2(picks[1]).i1));
-  const clickShelf = (k) => { if (picks[0] === k || picks[1] === k) return; picks = [picks[1], k]; };
-  const coverFor = (x) => x.cover ?? rangeTop(x.i0, x.i1).top[0].id;
-  const setPick = (d, k) => { picks = d ? [picks[0], k] : [k, picks[1]]; };
-  const PADC = ['#F660B9', '#FF945A', '#C39BFF', '#7fc8ff', '#FFD0A8', '#9c89dc', '#e08ad0', '#b9a8ff', '#e8d36a'];
-  let xf = $state(50), mixing = $state(false), mraf = 0;
-  const xv = $derived(xf / 100);
-  const mixRows = $derived.by(() => {
-    const ids = [...new Set([...A.top.map((t) => t.id), ...B.top.map((t) => t.id)])];
-    return ids.map((id) => { const a = A.all[id] ?? 0, b = B.all[id] ?? 0; return { id, a, b, v: (1 - xv) * a + xv * b }; }).sort((p, q) => q.v - p.v).slice(0, 8);
+  const nowYear = String(eras.years.at(-1));
+  const thenYears = eras.years.filter((y) => String(y) !== nowYear);
+  const yRange = (y) => { const i0 = months.findIndex((m) => m.month.startsWith(String(y))), i1 = months.length - [...months].reverse().findIndex((m) => m.month.startsWith(String(y))); return [i0, i1]; };
+  let thenY = $state(thenYears.includes(2022) ? 2022 : thenYears.at(-3));
+  const NOW = rangeTop(...yRange(nowYear));
+  const movers = $derived.by(() => {
+    const A = rangeTop(...yRange(thenY)), ids = [...new Set([...Object.keys(A), ...Object.keys(NOW)])];
+    const rows = ids.map((id) => ({ id, a: A[id] ?? 0, b: NOW[id] ?? 0, d: (NOW[id] ?? 0) - (A[id] ?? 0) }));
+    return { up: rows.filter((r) => r.d > 0).sort((p, q) => q.d - p.d).slice(0, 5), down: rows.filter((r) => r.d < 0).sort((p, q) => p.d - q.d).slice(0, 5) };
   });
-  const mmax = $derived(Math.max(0.01, ...mixRows.map((x) => x.v)));
-  function automix() {
-    cancelAnimationFrame(mraf); mixing = true; const from = xf, to = xf < 50 ? 100 : 0, t0 = performance.now(), dur = 4200;
-    const tick = (t) => { const p = Math.min(1, (t - t0) / dur), e = p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2; xf = from + (to - from) * e; if (p < 1) mraf = requestAnimationFrame(tick); else mixing = false; };
-    mraf = requestAnimationFrame(tick);
-  }
-  onDestroy(() => cancelAnimationFrame(mraf));
+  const yearShares = Object.fromEntries(thenYears.map((y) => [y, rangeTop(...yRange(y))]));
+  const channels = (() => {
+    const ids = new Set([...Object.keys(NOW), ...Object.values(yearShares).flatMap((o) => Object.keys(o))]);
+    const top = [...ids].map((id) => ({ id, sc: Math.max(...thenYears.map((y) => Math.abs((yearShares[y][id] ?? 0) - (NOW[id] ?? 0)))) })).sort((p, q) => q.sc - p.sc).slice(0, 8).map((x) => x.id);
+    return top.sort((p, q) => (NOW[q] ?? 0) - (NOW[p] ?? 0));
+  })();
+  const cmax = Math.max(...channels.flatMap((id) => [NOW[id] ?? 0, ...thenYears.map((y) => yearShares[y][id] ?? 0)]));
+  const sp = (v) => (v < 0.0005 ? '0' : v < 0.095 ? (v * 100).toFixed(1) : Math.round(v * 100)) + '%';
+  let mixT = $state(0);
+  const top4 = (o) => Object.entries(o).sort((p, q) => q[1] - p[1]).slice(0, 4).map((e) => e[0]);
+  const mixAll = $derived.by(() => { const A = yearShares[thenY]; return [...new Set([...Object.keys(A), ...Object.keys(NOW)])].map((id) => ({ id, a: A[id] ?? 0, b: NOW[id] ?? 0 })); });
+  const mixRows = $derived([...mixAll].sort((p, q) => (q.a + (q.b - q.a) * mixT) - (p.a + (p.b - p.a) * mixT)).slice(0, 6));
+  const mmax = $derived(Math.max(0.01, ...mixAll.map((x) => Math.max(x.a, x.b))));
 
   // ---------- Kapitel 3: Déjà vu ---------------------------------------------------------------------------------------
   const pairs = eras.dejaVu, pairOf = Object.fromEntries(pairs.map((p) => [p.dateA, p]));
@@ -90,9 +86,15 @@
   let chosen = $state(pairs[0].dateA), spinning = $state(false), shown = $state(pairs[0].dateB), tmr;
   const pr = $derived(pairOf[chosen]);
   const dj = $derived(dejaTracks[pr.dateA + '|' + pr.dateB]);
+  const idByName = Object.fromEntries(Object.keys(eras.directory).map((id) => [nameOf(id), id]));
+  const albumOf = $derived(dj ? coverOf(idByName[dj.artist] ?? pr.sharedArtistId, dj.title) : null);
   // Deck-Song: meistgehörter Song des Top-Artists genau in diesem Zeitraum (aus meiner History, nicht irgendein Hit des Artists)
-  const dt = (X) => deckTracks[`${X.from}|${X.to}|${X.top[0].id}`];
   const dA = $derived(eras.dejaVuDays[pr.dateA]), dB = $derived(eras.dejaVuDays[pr.dateB]);
+  const venn = $derived.by(() => {
+    const a = dA.top.map((t) => t[0]), b = dBshow.top.map((t) => t[0]);
+    const both = [...new Set([...a.filter((x) => b.includes(x)), ...(spinning ? [] : [pr.sharedArtistId])])];
+    return { both, onlyA: a.filter((x) => !both.includes(x)), onlyB: b.filter((x) => !both.includes(x)) };
+  });
   const hmax = (d) => Math.max(1, ...d.h);
   const ROWS5 = 10;
   const dBshow = $derived(spinning ? eras.dejaVuDays[shown] ?? dB : dB);
@@ -103,8 +105,11 @@
   }
   onDestroy(() => clearInterval(tmr));
   const surprise = () => choose(pairs[Math.floor(Math.random() * Math.min(40, pairs.length))].dateA);
+  const sims = pairs.map((p) => p.cosineSimilarity), smin = Math.min(...sims), smax = Math.max(...sims);
+  const tOf = (v) => (smax > smin ? (v - smin) / (smax - smin) : 1);
   const echoYears = [...new Set(pairs.map((p) => p.dateB.slice(0, 4)))].sort();
   const echoN = Object.fromEntries(echoYears.map((y) => [y, pairs.filter((p) => p.dateB.startsWith(y)).length]));
+  const maxN = Math.max(...Object.values(echoN));
   let yr = $state(null);
   const inYr = (d) => !yr || pairOf[d].dateB.startsWith(yr);
   function chooseYear(y) {
@@ -116,48 +121,41 @@
   const gauge = (v) => { const a = Math.PI * (1 - v); return `M 20 100 A 80 80 0 0 1 ${100 + 80 * Math.cos(a)} ${100 - 80 * Math.sin(a)}`; };
 </script>
 
-<section id="eras" aria-label="World 04 · The eras I never named">
+<section id="eras" style="--wa:#8FCBFF" aria-label="World 04 · The eras I never named">
   <WorldEntrance kind="vinyl"
     eyebrow="WORLD FOUR · TIME LENS" numeral="04" title="The eras" em="I never named."
-    lead="My years pressed onto one record: the needle starts in 2018 and travels inward."
-    chips={[{ id: 'eras-stream', n: '01', label: 'The record of my years' }, { id: 'eras-lens', n: '02', label: 'Two decks' }, { id: 'eras-deja', n: '03', label: 'Musical déjà vu' }]}
-    palette={{ a1: '#F660B9', a2: '#C39BFF', a3: '#FF945A' }} />
+    lead="Where each phase began, who left, who stayed, and which days sound like each other."
+    chips={[{ id: 'eras-stream', n: '01', label: 'The record of my years' }, { id: 'eras-lens', n: '02', label: 'Then and now' }, { id: 'eras-deja', n: '03', label: 'Musical déjà vu' }]}
+    palette={{ a1: '#8FCBFF', a2: '#D6EEFF', a3: '#5E9BD6' }} />
 
-  <BeatScreen ask="How many different artists have been my number one, month after month, since February 2018?" value={leaders} line="different names have been on top." em="Did I ever really change?" guess="Maybe three or four." colors={['#7fc8ff', '#C39BFF', '#F660B9']} bpm={8} />
+  <BeatScreen ask="How many different artists have been my number one, month after month, since February 2018?" value={leaders} line="different names have been on top." em="So when did my taste shift?" guess="Maybe three or four." colors={['#8FCBFF', '#5E9BD6', '#2f5b8c']} bpm={8} />
 
-  <div class="tw-sec flat" style="--a1:#F660B9;--a2:#C39BFF;--a3:#FF945A">
+  <div class="tw-sec flat" style="--a1:#8FCBFF;--a2:#5E9BD6;--a3:#3b6ea8">
     <ShapeGlow shape="ribbon" />
 
     <!-- 01 PLATTE -->
     <div id="eras-stream" class="vch">
-      <div class="vch-head">
-        <div>
-          <div use:cinematicReveal><ChapterMark n={1} total={3} title="The record of my years" /></div>
-          <h3 class="vch-h" use:cinematicReveal>Eight chapters <em>pressed into vinyl.</em></h3>
-          <p class="vch-q"><b>THE QUESTION</b>Did my taste change slowly, or in clear phases?</p>
-        </div>
-        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
-          <li><span><b>The needle travels through time:</b> outside is 2018, the centre is today. The years sit along the scale.</span></li>
-          <li><span>Each <b>ring</b> is one era, a stretch of months with a similar artist mix. The lit ring is where the needle is.</span></li>
-          <li><span><b>Drag the needle</b> across the record, press <b>Play</b>, or pick an era below.</span></li>
-        </ol></details>
+      <div class="vch-head center">
+        <div use:cinematicReveal><ChapterMark n={1} title="The record of my years" center /></div>
+        <h3 class="vch-h" use:cinematicReveal>Eight eras, <em>pressed into one record.</em></h3>
+        <p class="vch-sub" use:cinematicReveal>Each ring is an era: a stretch of months with a similar mix of artists. Press play and hear 2018 turn into today.</p>
       </div>
       <div class="era-split">
         <div class="rec" use:cinematicReveal={{ y: 40 }}>
           <svg bind:this={svgEl} viewBox="0 0 1000 1000" role="slider" tabindex="0" aria-label="Needle position in time" aria-valuetext="{monthLabel(months[mIdx].month)}, era {era.k + 1}"
-            onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onkeydown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goEra(bands[Math.min(7, era.k + 1)]); if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goEra(bands[Math.max(0, era.k - 1)]); }}>
+            onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onkeydown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); setMonth(mIdx + 1); } if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); setMonth(mIdx - 1); } }}>
             <defs>
               <radialGradient id="gv" cx="500" cy="500" r="7" gradientUnits="userSpaceOnUse" spreadMethod="repeat"><stop offset="0" stop-color="#000" stop-opacity="0" /><stop offset=".55" stop-color="#000" stop-opacity=".42" /><stop offset="1" stop-color="#000" stop-opacity="0" /></radialGradient>
               <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0" /><stop offset=".5" stop-color="#fff" stop-opacity=".2" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
-              <radialGradient id="lg" cx=".38" cy=".3"><stop offset="0" stop-color="#FF945A" /><stop offset="1" stop-color="#F660B9" /></radialGradient>
-              <linearGradient id="plinth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d2349" /><stop offset="1" stop-color="#150f26" /></linearGradient>
+              <radialGradient id="lg" cx=".38" cy=".3"><stop offset="0" stop-color="#D6EEFF" /><stop offset="1" stop-color="#8FCBFF" /></radialGradient>
+              <linearGradient id="plinth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22344f" /><stop offset="1" stop-color="#0f1726" /></linearGradient>
               <radialGradient id="gv2" cx="500" cy="500" r="3.2" gradientUnits="userSpaceOnUse" spreadMethod="repeat"><stop offset="0" stop-color="#fff" stop-opacity=".07" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></radialGradient>
               <filter id="dsh"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-opacity=".6" /></filter>
             </defs>
             <!-- Plattenteller: Zarge, Metallring, schwarzes Vinyl -->
             <rect x="4" y="4" width="992" height="992" rx="64" fill="url(#plinth)" stroke="rgba(255,255,255,.16)" stroke-width="2" />
             <circle cx="70" cy="70" r="9" fill="#1b1230" stroke="#6d5c93" /><circle cx="930" cy="930" r="9" fill="#1b1230" stroke="#6d5c93" /><circle cx="70" cy="930" r="9" fill="#1b1230" stroke="#6d5c93" />
-            <circle cx="500" cy="500" r={RO + 14} fill="#2a2142" stroke="#8c7fae" stroke-opacity=".6" stroke-width="2" />
+            <circle cx="500" cy="500" r={RO + 14} fill="#1f3047" stroke="#7f9bbd" stroke-opacity=".6" stroke-width="2" />
             <circle cx="500" cy="500" r={RO + 5} fill="#050309" />
             <g class="spinlayer" class:spin={playing}>
               {#each bands as b}
@@ -186,198 +184,156 @@
             <text x="500" y="486" text-anchor="middle" class="lb1">ERA {String(era.k + 1).padStart(2, '0')}</text>
             <text x="500" y="526" text-anchor="middle" class="lb2">{era.from.slice(0, 4)}–{era.to.slice(2, 4)}</text>
             <g filter="url(#dsh)" style="pointer-events:none">
-              <line x1="905" y1="95" x2={arm.x} y2={arm.y} stroke="#e8dff0" stroke-width="9" stroke-linecap="round" />
+              <line x1="905" y1="95" x2={arm.x} y2={arm.y} stroke="#e8dff0" stroke-width="11" stroke-linecap="round" />
               <circle cx="905" cy="95" r="44" fill="#2a2142" stroke="#8c7fae" stroke-width="3" /><circle cx="905" cy="95" r="14" fill="#e8dff0" />
-              <circle cx={arm.x} cy={arm.y} r="13" fill="#fff" /><circle cx={arm.x} cy={arm.y} r="26" fill="none" stroke="#fff" stroke-opacity=".5" />
+              <circle cx={arm.x} cy={arm.y} r="56" fill="#8FCBFF" fill-opacity=".18" stroke="#fff" stroke-opacity=".7" stroke-width="4" /><circle cx={arm.x} cy={arm.y} r="36" fill="#fff" /><circle cx={arm.x} cy={arm.y} r="11" fill="#1b2f49" />
             </g>
           </svg>
+          <div class="estrip" role="group" aria-label="Eras">{#each bands as b}<button class:on={b.k === era.k} onclick={() => goEra(b)} style="--g:{b.c}"><i></i><span>{b.from.slice(0, 4)}{#if bands.filter((x) => x.from.slice(0, 4) === b.from.slice(0, 4)).length > 1}<small>{bands[b.k - 1]?.from.slice(0, 4) === b.from.slice(0, 4) ? 'late' : 'early'}</small>{/if}</span></button>{/each}</div>
         </div>
         <div class="card2 tw-card" aria-live="polite" use:cinematicReveal={{ y: 40 }}>
           <div class="ctrl"><button class="tw-btn" onclick={play} aria-pressed={playing}><Ti kind={playing ? 'pause' : 'play'} size=".9em" /> {playing ? 'Pause' : 'Play the record'}</button><span class="now">{monthLabel(months[mIdx].month)}</span></div>
-          <p class="tw-over" style="color:{era.c}">Era {String(era.k + 1).padStart(2, '0')} · {monthLabel(era.from)} – {monthLabel(era.to)} · {fmt(era.minutes)} min</p>
+          <p class="tw-over" style="color:{era.c}">Era {String(era.k + 1).padStart(2, '0')} · {monthLabel(era.from)} – {monthLabel(era.to)}</p>
+          <p class="cap2">Share of the {fmt(era.minutes)} minutes I listened in this era</p>
           <ol class="tr">
             {#each era.top.slice(0, 4) as t}
               <li><Cover src={imgOf(t[0])} label={nameOf(t[0])} round size="clamp(2.6rem, 4.4vh, 4rem)" /><span class="tn"><b>{nameOf(t[0])}</b><i style="--w:{(t[2] / era.top[0][2]) * 100}%"></i></span><em>{pct(t[2], 0)}</em></li>
             {/each}
           </ol>
-          {#if era.rising.length}<details class="dsc noted"><summary>New at the top</summary><p class="tw-over up">New at the top</p><div class="tw-row">{#each era.rising as id}<span class="tw-pick on"><Cover src={imgOf(id)} label={nameOf(id)} round size="1.8rem" />{nameOf(id)}</span>{/each}</div></details>{:else}<p class="tw-note">The first era in the archive.</p>{/if}
-          <div class="tw-row eb">{#each bands as b}<button class="tw-pick" class:on={b.k === era.k} onclick={() => goEra(b)}>{String(b.k + 1).padStart(2, '0')} · {b.from.slice(0, 4)}</button>{/each}</div>
+          {#if era.rising.length}<p class="newline"><span class="tw-over">New at the top</span>{era.rising.map((id) => nameOf(id)).join('  ·  ')}</p>{:else}<p class="tw-note">The first era in the archive.</p>{/if}
         </div>
       </div>
-      <details class="dsc noted"><summary>Method &amp; notes</summary><p class="tw-note foot">Method: monthly artist shares (Hellinger distance), 8 segments of at least 4 months.</p></details>
+      <div class="lkey" aria-label="How to read the record">
+        <span class="lk"><span class="rg" aria-hidden="true"></span><span><b>Ring:</b> one era, a thicker ring is a longer era. Outside is 2018, the centre is today</span></span>
+        <span class="lk"><span class="ic" aria-hidden="true"><i style="height:.5rem;background:#8FCBFF"></i><i style="height:1.2rem;background:#8FCBFF"></i></span><span><b>Bar and %:</b> how much of the era's listening time went to that artist</span></span>
+      </div>
     </div>
 
     <!-- 02 REGAL -->
     <div id="eras-lens" class="vch">
-      <div class="vch-head">
-        <div>
-          <div use:cinematicReveal><ChapterMark n={2} total={3} title="Two decks" /></div>
-          <h3 class="vch-h" use:cinematicReveal>Two decks, <em>one crossfader.</em></h3>
-          <p class="vch-q"><b>THE QUESTION</b>Who did I leave behind, and who moved in?</p>
-        </div>
-        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
-          <li><span><b>Press a pad</b> on deck A or deck B to load an era or a year onto that deck.</span></li>
-          <li><span>Switch the pads between <b>eras</b> and <b>years</b> in the mixer.</span></li>
-          <li><span><b>Move the crossfader</b> (or press Mix): the artists blend from A to B and re-sort. The numbers show A → B.</span></li>
-        </ol></details>
+      <div class="vch-head center">
+        <div use:cinematicReveal><ChapterMark n={2} title="Then and now" center /></div>
+        <h3 class="vch-h" use:cinematicReveal>Who got louder, <em>and who faded out?</em></h3>
+        <p class="vch-sub" use:cinematicReveal>Deck A is an earlier year, deck B is {nowYear}. The fader mixes their listening: left is that year alone, right is {nowYear} alone, in between a blend of both.</p>
       </div>
-      <div class="booth" use:cinematicReveal={{ y: 40 }}>
-        {#each [0, 1] as d}
-          {@const X = d ? B : A}
-          <section class="dk" class:b={d === 1} style="--dc:{d ? '#F660B9' : '#FF945A'}" aria-label="Deck {d ? 'B' : 'A'}">
-            <p class="tw-over dh"><b>DECK {d ? 'B' : 'A'}</b> · {monthLabel(X.from)} – {monthLabel(X.to)}</p>
-            <div class="jog"><div class="plat5 spin"><span class="lb5"><Cover src={imgOf(X.top[0].id)} label={nameOf(X.top[0].id)} round size="100%" /></span></div><i class="ring5"></i><span class="tn5">{nameOf(X.top[0].id)}</span></div>
-            {#if dt(X)}<div class="dp"><SongPreview title={dt(X).title} artist={dt(X).artist} label="Hear {dt(X).title}" tone={d ? '#F660B9' : '#FF945A'} /></div>{/if}
-            <div class="pads" role="group" aria-label="Choose deck {d ? 'B' : 'A'}">
-              {#each shelf as x, i (x.key)}
-                <button class="pad" class:on={picks[d] === x.key} style="--pc:{PADC[i % PADC.length]}" onclick={() => setPick(d, x.key)} aria-pressed={picks[d] === x.key}><b>{x.label}</b><small>{x.sub}</small></button>
-              {/each}
-            </div>
-          </section>
-          {#if d === 0}
-            <section class="mxr" aria-label="Mixer">
-              <div class="mh"><span>MIXER</span><div class="tw-row"><button class="tw-btn" aria-pressed={mode === 'era'} onclick={() => (mode = 'era')}>Eras</button><button class="tw-btn" aria-pressed={mode === 'year'} onclick={() => (mode = 'year')}>Years</button></div></div>
-              <ol class="mrows">
-                {#each mixRows as m, i (m.id)}
-                  <li animate:flip={{ duration: 450 }}><span class="mk">{i + 1}</span><Cover src={imgOf(m.id)} label={nameOf(m.id)} round size="clamp(2.4rem, 4.6vh, 4rem)" /><span class="mn"><b>{nameOf(m.id)}</b><i style="width:{(m.v / mmax) * 100}%;background:color-mix(in oklab, #F660B9 {xf}%, #FF945A)"></i></span><em>{pct(m.a, 0)}<s>→</s>{pct(m.b, 0)}</em></li>
-                {/each}
-              </ol>
-              <div class="xfw">
-                <div class="xfl"><span style="color:#FF945A">A</span><span>CROSSFADER</span><span style="color:#F660B9">B</span></div>
-                <input class="xf" type="range" min="0" max="100" step="1" bind:value={xf} oninput={() => { cancelAnimationFrame(mraf); mixing = false; }} aria-label="Crossfader between deck A and deck B" aria-valuetext="{100 - Math.round(xf)} percent A, {Math.round(xf)} percent B" />
-                <button class="tw-btn mixb" onclick={automix} disabled={mixing}>{#if mixing}mixing…{:else if xf < 50}<Ti kind="play" size=".9em" /> Mix A into B{:else}<span style="display:inline-block;transform:scaleX(-1)"><Ti kind="play" size=".9em" /></span> Mix B into A{/if}</button>
-              </div>
-            </section>
-          {/if}
-        {/each}
-      </div>
-    </div>
-
-  </div>
-
-  <BeatScreen ask="On how many days in 2026 did I sound like a day from 2024 or 2025?" value={recent} suffix=" %" line="echo 2024 or 2025." em="Which year do I sound like?" guess="Maybe half of them." colors={['#F660B9', '#FF945A', '#C39BFF']} bpm={9} />
-
-  <div class="tw-sec flat" style="--a1:#F660B9;--a2:#C39BFF;--a3:#FF945A">
-    <ShapeGlow shape="bands" />
-    <!-- 03 DEJA VU -->
-    <div id="eras-deja" class="vch">
-      <div class="vch-head">
-        <div>
-          <div use:cinematicReveal><ChapterMark n={3} total={3} title="Musical déjà vu" /></div>
-          <h3 class="vch-h" use:cinematicReveal>A day in {year} that <em>sounds like another.</em></h3>
-          <p class="vch-q"><b>THE QUESTION</b>Is there a day in my past that sounded like today?</p>
+      <div class="tn mixer" use:cinematicReveal={{ y: 40 }}>
+        <div class="decks">
+          <div class="deck a"><span class="tw-over">Deck A</span><div class="dyr"><button class="stp" aria-label="Earlier year" disabled={thenY === thenYears[0]} onclick={() => (thenY = thenYears[Math.max(0, thenYears.indexOf(thenY) - 1)])}>‹</button><b>{thenY}</b><button class="stp" aria-label="Later year" disabled={thenY === thenYears.at(-1)} onclick={() => (thenY = thenYears[Math.min(thenYears.length - 1, thenYears.indexOf(thenY) + 1)])}>›</button></div></div>
+          <div class="xf"><input type="range" min="0" max="1" step="0.005" bind:value={mixT} aria-label="Crossfader from deck A to deck B" /><div class="xl"><span>A · {thenY}</span><span class="xm">{mixT < 0.02 ? `only ${thenY}` : mixT > 0.98 ? `only ${nowYear}` : `${Math.round((1 - mixT) * 100)}% ${thenY} · ${Math.round(mixT * 100)}% ${nowYear}`}</span><span>B · {nowYear}</span></div></div>
+          <div class="deck b"><span class="tw-over">Deck B</span><div class="dyr"><b>{nowYear}</b></div></div>
         </div>
-        <details class="dsc howd"><summary>How to read this</summary><ol class="how">
-          <li><span><b>Pick a year chip</b> to see which of my {year} days echo it, or <b>pick a day</b> in {year}. The darker pink the dot, the stronger its twin.</span></li>
-          <li><span>The lower spectrogram spins back through the years and stops at the day with the <b>most similar mix of artists</b>.</span></li>
-          <li><span>Each <b>column</b> is one hour of the day, the taller it glows the more I listened. The <b>similarity line</b> between the two spectrograms shows how alike the two days are by artists.</span></li>
-        </ol></details>
-      </div>
-      <div class="vch-split dj-split">
-        <div class="vch-side">
-          <div class="yrs" role="group" aria-label="Year the echo comes from"><span class="tw-over">The echo comes from</span>
-            <div class="yc">{#each echoYears as y}<button class="chip" aria-pressed={yr === y} onclick={() => chooseYear(y)}>{y}<small>{echoN[y]}</small></button>{/each}</div>
-          </div>
-          <div class="cal" role="group" aria-label="Days in {year} with enough listening">
-            {#each mNames as mn}
-              <div class="mc"><span>{monthLabel(mn, true)}</span>
-                <div class="dd">{#each dayList.filter((d) => d.startsWith(mn)) as d}<button class="dot" class:on={d === chosen} class:dim={!inYr(d)} style="--s:{pairOf[d].cosineSimilarity}" title="{dateLabel(d)} · {pct(pairOf[d].cosineSimilarity, 0)}" aria-label="{dateLabel(d)}, similarity {pct(pairOf[d].cosineSimilarity, 0)}" onclick={() => choose(d)}></button>{/each}</div></div>
-            {/each}
-          </div>
-          <div class="tw-row"><button class="tw-btn" onclick={surprise}>Surprise me</button><button class="tw-btn" onclick={() => choose(pairs[0].dateA)}>Strongest twin</button></div>
-          <details class="dsc noted"><summary>Check</summary><p class="tw-note chk">{#if !spinning}Shared artists: {pr.sharedArtists}. Without {nameOf(pr.sharedArtistId)}, the strongest link, the match is still {pct(pr.withoutTop, 0)}{pr.withoutTop > 0.35 ? ': it does not hang on one artist.' : ': this twin leans on that one artist.'}{/if}</p></details>
-        </div>
-        <div class="duo">
-          {#each [{ d: dA, date: pr.dateA, col: '#FF945A', lab: `A day in ${year}`, spin: false }, { d: dBshow, date: spinning ? shown : pr.dateB, col: '#F660B9', lab: 'The echo from the past', spin: spinning }] as r, i}
-            <div class="spec" class:fog={r.spin} style="--pc:{r.col}">
-              <div class="sp-h"><p class="tw-over" style="color:{r.col}">{r.lab}</p><p class="tw-big">{dateLabel(r.date)}</p>
-                <div class="tops">{#each r.d.top.slice(0, 3) as [id]}<span><Cover src={imgOf(id)} label={nameOf(id)} round size="2rem" />{nameOf(id)}</span>{/each}</div></div>
-              <div class="sp-g">
-                <div class="sg5" class:flick={r.spin} role="img" aria-label="Spectrogram of {dateLabel(r.date)}: minutes listened in each hour of the day">
-                  {#each r.d.h as v, h}
-                    {@const lit = Math.round((v / hmax(r.d)) * ROWS5)}
-                    <div class="sc5" title="{String(h).padStart(2, '0')}:00 · {Math.round(v)} min">{#each Array(ROWS5) as _, k}<i class:on={k < lit} style="--k:{k / (ROWS5 - 1)}"></i>{/each}</div>
-                  {/each}
-                </div>
-                <div class="hx" aria-hidden="true">{#each [0, 6, 12, 18, 23] as h}<span style="left:{(h + .5) / 24 * 100}%">{String(h).padStart(2, '0')}</span>{/each}</div>
-              </div>
-            </div>
-            {#if i === 0}
-              <div class="sim" aria-live="polite">
-                <span class="pl">SIMILARITY</span>
-                <div class="trk" role="img" aria-label="Similarity of the two days by artists: {spinning ? 'searching' : pct(pr.cosineSimilarity, 0)}">
-                  <b style="width:{spinning ? 0 : pr.cosineSimilarity * 100}%"></b><i style="left:{spinning ? 0 : pr.cosineSimilarity * 100}%"></i>
-                  <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">{#each Array(24) as _, h}<line x1={(h + .5) / 24 * 100} y1="0" x2={(h + .5) / 24 * 100} y2="8" />{/each}</svg>
-                </div>
-                <p class="sc">{#if spinning}turning back…{:else}<b>{pct(pr.cosineSimilarity, 0)}</b> alike{/if}</p>
-                {#if !spinning && dj}<div class="lnk"><SongPreview title={dj.title} artist={dj.artist} label="Hear the link" tone="#C39BFF" /><p><b>{dj.title}</b> · {dj.artist}<small>{dj.both ? 'Played on both days.' : 'The shared artist\'s most played song on these days.'}</small></p></div>{/if}
-              </div>
-            {/if}
+        <div class="mrows">
+          {#each mixRows as m (m.id)}
+            {@const v = m.a + (m.b - m.a) * mixT}
+            <div class="mrow" animate:flip={{ duration: 350 }}><Cover src={imgOf(m.id)} label={nameOf(m.id)} round size="clamp(2.6rem, 4.8vh, 3.8rem)" /><b>{nameOf(m.id)}</b>
+              <span class="mbar"><i style="width:{(v / mmax) * 100}%;background:color-mix(in srgb, #FFE3C2 {Math.round(mixT * 100)}%, #8FCBFF)"></i></span><em>{sp(v)}</em></div>
           {/each}
         </div>
       </div>
-      <details class="dsc noted"><summary>Method &amp; notes</summary><p class="tw-note foot">{eras.dejaVuMethod}</p></details>
+      <div class="lkey" aria-label="How to read the mix">
+        <span class="lk"><span class="ic" aria-hidden="true"><i style="height:.5rem;background:#8FCBFF"></i><i style="height:1.2rem;background:#FFE3C2"></i></span><span><b>Bar and %:</b> the artist's share of my listening, blended by the fader. Shown are the six biggest at that mix</span></span>
+      </div>
+    </div>
+
+  </div>
+
+  <BeatScreen ask="For how many days in 2026 is the closest twin a day from 2024 or 2025?" value={recent} suffix=" %" line="of my 2026 days have their closest twin in the last two years." em="Here is how a twin looks." guess="Maybe half of them." colors={['#8FCBFF', '#5E9BD6', '#2f5b8c']} bpm={9} />
+
+  <div class="tw-sec flat" style="--a1:#8FCBFF;--a2:#5E9BD6;--a3:#3b6ea8">
+    <ShapeGlow shape="bands" />
+    <!-- 03 DEJA VU -->
+    <div id="eras-deja" class="vch">
+      <div class="vch-head center">
+        <div use:cinematicReveal><ChapterMark n={3} title="Musical déjà vu" center /></div>
+        <h3 class="vch-h" use:cinematicReveal>A day in {year} that <em>sounds like another.</em></h3>
+        <p class="vch-sub" use:cinematicReveal>For every day in 2026 I looked for the earlier day with the most similar mix of artists. Pick a day to meet its twin.</p>
+      </div>
+      <div class="vch-split dj-split">
+        <div class="vch-side">
+          <span class="tw-over">My days in 2026 · pick one</span>
+          <div class="cal" role="group" aria-label="Days in {year} with enough listening">
+            {#each mNames as mn}
+              <div class="mc"><span>{monthLabel(mn, true)}</span>
+                <div class="dd">{#each dayList.filter((d) => d.startsWith(mn)) as d}<button class="dot" class:dim={!inYr(d)} class:on={d === chosen} title={dateLabel(d)} aria-label={dateLabel(d)} onclick={() => choose(d)}></button>{/each}</div></div>
+            {/each}
+          </div>
+          <div class="twy2" role="group" aria-label="Which year the twin days come from"><span class="tw-over">Which year the twin days are from</span>
+        <div class="tb">{#each echoYears as y}<button class:on={yr === y} class:off={yr && yr !== y} onclick={() => chooseYear(y)} title="{echoN[y]} days in {year} sound most like a day in {y}"><b>{echoN[y]}</b><i style="height:{6 + (echoN[y] / maxN) * 50}px"></i><span>{y}</span></button>{/each}</div></div>
+          <div class="tw-row"><button class="tw-btn" onclick={surprise}>Surprise me</button><button class="tw-btn" onclick={() => choose(pairs[0].dateA)}>Strongest twin</button></div>
+        </div>
+        <div class="venn" class:fog={spinning} aria-live="polite">
+          <p class="vdates"><span class="da">{dateLabel(pr.dateA)}</span><i>and</i><span class="db">{dateLabel(spinning ? shown : pr.dateB)}</span></p>
+          <p class="vsim">{#if spinning}looking for the twin…{:else}<b>{pct(pr.cosineSimilarity, 0)}</b> match between these two days{/if}</p>
+          <p class="tw-over vb">Artists I played on both days</p>
+          <div class="both big">{#each venn.both as id}<div class="va"><Cover src={imgOf(id)} label={nameOf(id)} round size="clamp(5.5rem, 12vh, 9rem)" /><b>{nameOf(id)}</b></div>{/each}</div>
+          {#if !spinning && dj}<div class="lnk h"><Cover src={albumOf} label={dj.title} size="clamp(4.6rem, 8.4vh, 6.6rem)" /><div class="lt"><span class="tw-over">The song that connects them</span><b>{dj.title}</b><small>{dj.both ? `by ${dj.artist}` : `by ${dj.artist}, my most played of the two days`}</small></div><SongPreview title={dj.title} artist={dj.artist} label="Hear the song" tone="#8FCBFF" /></div>{/if}
+        </div>
+      </div>
+      <div class="lkey one" aria-label="How to read the days">
+        <span class="lk"><i class="td a" aria-hidden="true"></i><span><b>Blue dot:</b> a day in {year}</span></span>
+        <span class="lk"><i class="td b" aria-hidden="true"></i><span><b>Sand dot:</b> the day I picked</span></span>
+        <span class="lk"><span class="ic" aria-hidden="true"><i style="height:.5rem;background:#6f9fd0"></i><i style="height:1.2rem;background:#6f9fd0"></i></span><span><b>Number and bar:</b> how many of my 2026 days have their twin in that year. Click to grey out the rest</span></span>
+      </div>
     </div>
   </div>
-  <BeatScreen kicker="One record, eight eras" line="Eras end." em="Some songs don’t." next={{ to: 'returning', label: 'Enter world 05' }} colors={['#C39BFF', '#8b5bc9', '#F660B9']} bpm={8} />
+  <BeatScreen kicker="One record, eight eras" line="Eras end." em="Some songs don’t." next={{ to: 'returning', label: 'Enter world 05' }} colors={['#8FCBFF', '#5E9BD6', '#2f5b8c']} bpm={8} />
 </section>
 
 <style>
   .era-split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 4rem); align-items: center; flex: 1; min-height: 0; } @media (max-width: 1000px) { .era-split { grid-template-columns: 1fr; } }
-  .rec { display: grid; place-items: center; height: max(26rem, calc(100svh - 33rem)); } .rec svg { height: 100%; max-width: 100%; aspect-ratio: 1; width: auto; display: block; cursor: crosshair; touch-action: none; filter: drop-shadow(0 30px 50px rgba(0,0,0,.6)); } .rec svg:focus-visible { outline: 3px solid #FFC79A; outline-offset: 6px; border-radius: 50%; }
+  .rec { display: grid; place-items: center; height: max(26rem, calc(100svh - 33rem)); } .rec svg { height: 100%; max-width: 100%; aspect-ratio: 1; width: auto; display: block; cursor: grab; touch-action: none; filter: drop-shadow(0 30px 50px rgba(0,0,0,.6)); } .rec svg:focus-visible { outline: 3px solid #D6EEFF; outline-offset: 6px; border-radius: 50%; }
   .ring { transition: opacity .4s; opacity: .95; } .ring.on { filter: drop-shadow(0 0 18px var(--g)); }
   .spinlayer { transform-origin: 500px 500px; } .spinlayer.spin { animation: spin 5s linear infinite; }
   .ym { font: 700 30px var(--font-body, 'DM Sans', sans-serif); fill: #fff !important; paint-order: stroke; stroke: #050309; stroke-width: 6px; stroke-linejoin: round; } .lb1 { font: 800 30px var(--font-family, 'Syne', sans-serif); fill: #1a1030 !important; letter-spacing: .1em; } .lb2 { font: 700 26px var(--font-body, 'DM Sans', sans-serif); fill: #1a1030 !important; }
-  .ctrl { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; } .now { font: 800 clamp(1.4rem, 2vw, 2.4rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.03em; color: #FFE0C8; }
+  .ctrl { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; } .now { font: 800 clamp(1.4rem, 2vw, 2.4rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.03em; color: #D6EEFF; }
   .card2 { display: grid; gap: clamp(.7rem, 1.6vh, 1.1rem); padding: clamp(1rem, 2vw, 2rem); align-content: start; }
-  .tr { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(.5rem, 1.2vh, .9rem); } .tr li { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; } .tn { display: grid; gap: .4rem; } .tn b { font: 700 clamp(1.05rem, 1.4vw, 1.6rem) var(--font-body, 'DM Sans', sans-serif); } .tn i { display: block; height: 6px; width: var(--w); border-radius: 6px; background: linear-gradient(90deg, #F660B9, #FF945A); transition: width .6s; } .tr em { font: normal 800 clamp(1.1rem, 1.5vw, 1.7rem) var(--font-family, 'Syne', sans-serif); color: #FFD0A8; }
+  .tr { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(.5rem, 1.2vh, .9rem); } .tr li { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; } .tn { display: grid; gap: .4rem; } .tn b { font: 700 clamp(1.05rem, 1.4vw, 1.6rem) var(--font-body, 'DM Sans', sans-serif); } .tr .tn i { display: block; height: 6px; width: var(--w); border-radius: 6px; background: #8FCBFF; transition: width .6s; } .tr em { font: normal 800 clamp(1.1rem, 1.5vw, 1.7rem) var(--font-family, 'Syne', sans-serif); color: #D6EEFF; }
   .up { margin: 0; } .tw-pick :global(.cov) { display: inline-block; vertical-align: middle; margin-right: .5rem; }
-  /* ---------- Kapitel 2: DJ-Pult (Referenz: Pioneer DDJ-FLX4, Denon Prime) ---------- */
-  .booth { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(.6rem, 1.2vw, 1.6rem); padding: clamp(.8rem, 1.4vw, 1.8rem); border-radius: 22px; background: linear-gradient(180deg, #1d1d22, #101013); border: 2px solid #2a2a31; box-shadow: 0 40px 70px -30px #000, inset 0 2px 0 rgba(255,255,255,.1), inset 0 0 0 5px #09090b; }
-  .dk { display: grid; grid-template-rows: auto 1fr auto; gap: .7rem; min-width: 0; } .dh { margin: 0; color: var(--dc); } .dh b { color: #fff; }
-  .jog { position: relative; display: grid; place-items: center; min-height: 0; }
-  .plat5 { width: max(13rem, min(94%, calc(100svh - 47rem))); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(from 20deg, #2a2a30, #151518 20%, #2f2f36 40%, #141416 60%, #2c2c33 80%, #2a2a30); box-shadow: 0 0 0 .5rem #0b0b0d, 0 20px 30px -10px #000, inset 0 0 0 .4rem #1c1c20; } .plat5.spin { animation: spin 6s linear infinite; }
-  .plat5::before { content: ''; position: absolute; inset: 7%; border-radius: 50%; background: repeating-radial-gradient(circle, #060608 0 3px, #17171b 3px 4px); }
-  .lb5 { position: relative; width: 44%; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 .35rem var(--dc), 0 0 28px color-mix(in oklab, var(--dc) 70%, transparent); overflow: hidden; display: block; }
-  .ring5 { position: absolute; width: max(13rem, min(94%, calc(100svh - 47rem))); aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 .3rem color-mix(in oklab, var(--dc) 55%, transparent); pointer-events: none; opacity: .0; }
-  .tn5 { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); padding: .2rem .9rem; border-radius: 999px; background: rgba(0,0,0,.75); font: 700 clamp(.8rem, 1vw, 1.15rem) var(--font-body, 'DM Sans', sans-serif); color: #fff; white-space: nowrap; }
-  .pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
-  .pad { all: unset; min-width: 0; box-sizing: border-box; cursor: pointer; display: grid; justify-items: center; align-content: center; gap: .1rem; padding: .7rem .2rem; border-radius: 8px; background: color-mix(in oklab, var(--pc) 16%, #17171b); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--pc) 40%, #000), 0 3px 0 #050506; color: #f4efe9; transition: background .2s, box-shadow .2s, transform .1s; } .pad b { font: 800 clamp(.85rem, 1.05vw, 1.25rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.02em; } .pad small { font: 600 clamp(.62rem, .75vw, .9rem) var(--font-body, 'DM Sans', sans-serif); opacity: .75; }
-  .pad:hover { transform: translateY(-1px); background: color-mix(in oklab, var(--pc) 30%, #17171b); } .pad.on { background: var(--pc); color: #1a0f2c; box-shadow: 0 0 22px color-mix(in oklab, var(--pc) 85%, transparent), inset 0 0 0 2px rgba(255,255,255,.5); transform: translateY(2px); } .pad:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-  .mxr { display: grid; grid-template-rows: auto 1fr auto; gap: .7rem; min-width: 0; padding: clamp(.7rem, 1.1vw, 1.3rem); border-radius: 14px; background: #0b0b0e; box-shadow: inset 0 0 0 1px #2d2d35; }
-  .mh { display: flex; align-items: center; justify-content: space-between; } .mh > span { font: 800 clamp(.8rem, 1vw, 1.15rem) var(--font-family, 'Syne', sans-serif); letter-spacing: .3em; color: #9d9da9; }
-  .mrows { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(.3rem, .8vh, .6rem); align-content: start; min-height: 0; } .mrows li { display: grid; grid-template-columns: 1.4rem auto minmax(0, 1fr) auto; gap: .8rem; align-items: center; }
-  .mk { font: 800 1rem var(--font-family, 'Syne', sans-serif); color: #6f6f7b; text-align: center; } .mn { display: grid; gap: .3rem; min-width: 0; } .mn b { font: 700 clamp(.95rem, 1.25vw, 1.45rem) var(--font-body, 'DM Sans', sans-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mn i { display: block; height: .55rem; border-radius: 3px; transition: width .15s; background-size: 100%; box-shadow: 0 0 10px rgba(255,255,255,.12); }
-  .mrows em { font: normal 700 clamp(.8rem, 1vw, 1.15rem) 'Courier New', monospace; color: #cbd0ff; white-space: nowrap; } .mrows em s { text-decoration: none; padding: 0 .3rem; color: #6f6f7b; }
-  .xfw { display: grid; gap: .5rem; justify-items: center; } .xfl { display: flex; width: 100%; justify-content: space-between; font: 800 clamp(.8rem, 1vw, 1.15rem) var(--font-family, 'Syne', sans-serif); letter-spacing: .2em; color: #8f8f9b; }
-  .xf { -webkit-appearance: none; appearance: none; width: 100%; height: 3.2rem; background: transparent; cursor: ew-resize; } .xf::-webkit-slider-runnable-track { height: .5rem; border-radius: 3px; background: linear-gradient(90deg, #FF945A, #F660B9); box-shadow: 0 0 0 2px #000; } .xf::-moz-range-track { height: .5rem; border-radius: 3px; background: linear-gradient(90deg, #FF945A, #F660B9); }
-  .xf::-webkit-slider-thumb { -webkit-appearance: none; width: 3.2rem; height: 3rem; margin-top: -1.25rem; border-radius: 6px; background: linear-gradient(90deg, #111 0 38%, #fff 38% 46%, #111 46% 54%, #fff 54% 62%, #111 62%), #222; box-shadow: 0 6px 10px #000a, inset 0 0 0 2px #555; } .xf::-moz-range-thumb { width: 3.2rem; height: 3rem; border-radius: 6px; border: 2px solid #555; background: linear-gradient(90deg, #111 0 38%, #fff 38% 46%, #111 46% 54%, #fff 54% 62%, #111 62%), #222; } .xf:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-  .mixb:disabled { opacity: .6; }
-  @media (max-width: 1000px) { .booth { grid-template-columns: 1fr; } .plat5 { max-height: 16rem; } }
-  .dj-split { grid-template-columns: minmax(19rem, 30%) minmax(0, 1fr); min-height: 0; }
-  .cal { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: .5rem .8rem; }
-  .mc > span { font: 700 .8rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .18em; color: #CDB5D2; text-transform: uppercase; }
-  .dd { display: flex; flex-wrap: wrap; gap: 5px; margin-top: .35rem; }
-  .dot { width: clamp(.8rem, .9vw, 1.1rem); aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: color-mix(in oklab, #F660B9 calc(var(--s) * 140%), #4a3a73); transition: transform .2s; }
-  .dot:hover { transform: scale(1.4); } .dot.on { outline: 3px solid #FFD0A8; outline-offset: 3px; transform: scale(1.3); } .dot:focus-visible { outline: 3px solid #fff; }
-  .duo { display: grid; grid-template-rows: auto auto auto; gap: clamp(.6rem, 1.6vh, 1.4rem); align-content: center; min-width: 0; }
-  .tops { display: flex; flex-wrap: wrap; gap: .4rem 1rem; justify-content: center; } .tops span { display: inline-flex; align-items: center; gap: .5rem; font: 600 clamp(.85rem, 1vw, 1.15rem) var(--font-body, 'DM Sans', sans-serif); }
-  .chk { color: #E6D0E4; }
-  .spec { display: grid; grid-template-columns: minmax(11rem, 24%) minmax(0, 1fr); gap: clamp(.8rem, 1.6vw, 2rem); align-items: center; padding: clamp(.7rem, 1.2vw, 1.4rem); border-radius: 16px; background: #0b0b10; box-shadow: inset 0 0 0 1px #2a2a33; } .spec.fog .tw-big { opacity: .55; } .sp-h { display: grid; gap: .35rem; justify-items: start; text-align: left; } .sp-h .tops { justify-content: flex-start; }
-  .sg5 { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: clamp(2px, .25vw, 4px); height: clamp(5rem, 13vh, 11rem); } .sc5 { display: flex; flex-direction: column-reverse; gap: clamp(1px, .2vh, 3px); min-width: 0; } .sc5 i { flex: 1; border-radius: 2px; background: #17171d; } .sc5 i.on { background: color-mix(in oklab, var(--pc) calc(55% + var(--k) * 45%), #fff calc(var(--k) * 22%)); box-shadow: 0 0 8px color-mix(in oklab, var(--pc) 55%, transparent); }
-  .sg5.flick .sc5 i.on { animation: fl5 .18s steps(2) infinite; } @keyframes fl5 { 50% { opacity: .4; } }
-  .hx { position: relative; height: 1.1rem; margin-top: .25rem; } .hx span { position: absolute; transform: translateX(-50%); font: 700 .72rem 'Courier New', monospace; color: #8f8f9c; }
-  .sim { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: clamp(.8rem, 1.6vw, 2rem); align-items: center; padding: 0 clamp(.7rem, 1.2vw, 1.4rem); }
-    .trk { position: relative; height: .9rem; border-radius: 999px; background: linear-gradient(90deg, #4a3a8c, #C39BFF 38%, #F660B9 72%, #FFD0A8); box-shadow: inset 0 0 0 1px #0006; } .trk b { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: transparent; transition: width 1s cubic-bezier(.3,1.2,.4,1); } .trk i { position: absolute; top: 50%; width: 1.3rem; aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #1a1426, 0 0 14px #fff8; transform: translate(-50%, -50%); transition: left 1s cubic-bezier(.3,1.2,.4,1); } .trk svg { position: absolute; left: 0; top: -.5rem; width: 100%; height: calc(100% + 1rem); overflow: visible; opacity: .35; pointer-events: none; } .trk line { stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; }
-  #eras-deja .foot { max-width: none; margin: 0; }
-  @media (max-height: 1000px) { .sg5 { height: 4.2rem; } .spec { padding: .5rem .8rem; } .spec { grid-template-columns: minmax(13rem, 30%) minmax(0, 1fr); } .sp-h { gap: .15rem; } .sp-h .tw-big { font-size: 1.3rem; margin: 0; } .sp-h .tops { gap: .15rem .7rem; } .sp-h .tops span { font-size: .8rem; } .sp-h .tops span:nth-child(n+3) { display: none; } .duo { gap: .4rem; } .cal { grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr)); gap: .2rem .6rem; } .dd { gap: 3px; margin-top: .15rem; } .dot { width: .7rem; } .mc > span { font-size: .7rem; } .chk { font-size: .85rem; } }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .spinlayer.spin, .plat5.spin, .sg5.flick .sc5 i.on { animation: none; } }
-  .yrs { display: grid; gap: .5rem; } .yc { display: flex; flex-wrap: wrap; gap: .4rem; }
-  .chip { all: unset; cursor: pointer; display: inline-flex; align-items: baseline; gap: .4rem; padding: .4rem .8rem; border-radius: 99px; border: 1px solid rgba(195,155,255,.45); color: #e6d0e4; font: 700 .8rem var(--font-body, 'DM Sans', sans-serif); background: rgba(255,255,255,.04); transition: background .25s, color .25s; }
-  .chip small { font: 600 .6rem var(--font-body, 'DM Sans', sans-serif); opacity: .65; } .chip:hover { background: rgba(195,155,255,.18); } .chip[aria-pressed='true'] { background: #C39BFF; color: #1b0c2c; } .chip:focus-visible { outline: 2px solid #FFC79A; outline-offset: 2px; }
-  .dot.dim { opacity: .2; }
-  .dp { display: flex; justify-content: center; margin-top: .6rem; }
-  .tops :global(.spw) { margin-left: .3rem; }
-  .lnk { grid-column: 1 / -1; justify-self: center; display: flex; align-items: center; gap: 1rem; margin: .2rem 0 0; padding: .45rem 1.3rem .45rem .5rem; border-radius: 999px; background: rgba(195,155,255,.1); border: 1px solid rgba(195,155,255,.28); text-align: left; } .lnk p { margin: 0; font: 400 clamp(.8rem, .95vw, 1.05rem)/1.3 var(--font-body, 'DM Sans', sans-serif); color: #d9c8e6; } .lnk p small { display: block; font-size: .85em; opacity: .75; } .lnk b { color: #fff; font-weight: 700; }
+  /* ---------- Kapitel 2: Then and now ---------- */
+  .tn { display: grid; gap: clamp(.8rem, 1.8vh, 1.3rem); } .tn-yrs { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center; } .tn-yrs .tw-over { margin-right: .5rem; }
+  .fader { display: grid; gap: .5rem; justify-items: center; } .fd { width: min(46rem, 90%); } .fd input { width: 100%; height: 3rem; margin: 0; background: transparent; cursor: pointer; accent-color: #8FCBFF; appearance: none; } .fd input::-webkit-slider-runnable-track { height: 8px; border-radius: 8px; background: linear-gradient(90deg, #8FCBFF55, #FFE3C255); } .fd input::-webkit-slider-thumb { appearance: none; width: 2.6rem; height: 3.4rem; margin-top: -1.4rem; border-radius: 10px; background: #fff; box-shadow: 0 0 0 4px #8FCBFF, 0 6px 18px #0008; } .fd input::-moz-range-track { height: 8px; border-radius: 8px; background: #8FCBFF55; } .fd input::-moz-range-thumb { width: 2.6rem; height: 3.4rem; border-radius: 10px; background: #fff; border: 4px solid #8FCBFF; }
+  .ft { display: flex; justify-content: space-between; padding: 0 .2rem; } .ft button { all: unset; cursor: pointer; font: 700 1rem var(--font-body, 'DM Sans', sans-serif); color: #9fb4cc; padding: .2rem .3rem; } .ft button.on { color: #fff; }
+  .tn-track .tl, .tn-track .td { transition: left .6s cubic-bezier(.2,.7,.2,1), width .6s cubic-bezier(.2,.7,.2,1); }
+  .chs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(.6rem, 1.6vw, 2rem); padding: 1rem 1.5rem 1.2rem; border-radius: 22px; background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.12); } .chn { display: grid; justify-items: center; gap: .55rem; } .chn .rd { font: 800 clamp(1.1rem, 1.5vw, 1.7rem) var(--font-family, 'Syne', sans-serif); color: #D6EEFF; } .chn .nm { font: 700 clamp(.85rem, 1vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); text-align: center; color: #fff; }
+  .trk { position: relative; width: 14px; height: clamp(11rem, 29vh, 19rem); border-radius: 8px; background: rgba(0,0,0,.45); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); } .trk i { position: absolute; display: block; } .trk .fill { left: 0; right: 0; bottom: 0; border-radius: 8px; background: linear-gradient(0deg, #5E9BD6, #8FCBFF); transition: height .7s cubic-bezier(.2,.7,.2,1); } .trk .cap { left: 50%; width: 3rem; height: 2rem; margin-left: -1.5rem; border-radius: 8px; background: #fff; box-shadow: 0 0 0 3px #8FCBFF, 0 6px 14px #0009; transition: bottom .7s cubic-bezier(.2,.7,.2,1); } .trk .cap::after { content: ''; position: absolute; left: 20%; right: 20%; top: 50%; height: 3px; background: #1b2f49; } .trk .gh { left: -1.2rem; right: -1.2rem; height: 4px; border-radius: 4px; background: #FFE3C2; box-shadow: 0 0 10px #FFE3C2aa; }
+  .nt { display: inline-block; width: 1.6rem; height: 4px; border-radius: 4px; background: #FFE3C2; vertical-align: .25rem; }
+  .twy { display: flex; gap: .6rem; align-items: end; margin-top: 1rem; } .twy button { all: unset; cursor: pointer; display: grid; justify-items: center; gap: .3rem; font: 700 .9rem var(--font-body, 'DM Sans', sans-serif); color: #cfd9e6; } .twy button i { display: block; width: 1.9rem; border-radius: 6px 6px 0 0; background: #8FCBFF88; } .twy button.on { color: #fff; } .twy button.on i { background: #FFE3C2; } .dot.dim { opacity: .18; }
+  .tn-key { margin: 0; text-align: center; color: #cfd9e6; font: 500 1rem var(--font-body, 'DM Sans', sans-serif); } .tn-key span { margin: 0 .4rem; opacity: .6; }
+  .lk .td { flex: none; } .tn .td, .lk .td { display: inline-block; width: .9rem; height: .9rem; border-radius: 50%; vertical-align: -.1rem; } .tn .td.a, .lk .td.a { background: #8FCBFF; } .tn .td.b, .lk .td.b { background: #FFE3C2; }
+  .tn-cols { margin-top: clamp(.6rem, 2vh, 1.6rem); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 3vw, 3.5rem); } .tn-col { display: grid; gap: clamp(.7rem, 2vh, 1.4rem); align-content: start; } .tn-col .tw-over { margin: 0; }
+  .tn-row { display: grid; grid-template-columns: auto minmax(7rem, 11rem) minmax(0, 1fr) 6.4rem; gap: 1rem; align-items: center; } .tn-row b { font: 700 clamp(1rem, 1.25vw, 1.4rem) var(--font-body, 'DM Sans', sans-serif); } .tn-row em { font: 700 1rem var(--font-body, 'DM Sans', sans-serif); font-style: normal; text-align: right; white-space: nowrap; color: #e6eef8; }
+  .tn-track { position: relative; height: 1.4rem; } .tn-track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(255,255,255,.12); } .tn-track .tl { position: absolute; top: 50%; height: 4px; margin-top: -2px; background: linear-gradient(90deg, #8FCBFF, #FFE3C2); border-radius: 4px; } .tn-track .td { position: absolute; top: 50%; margin: -.5rem 0 0 -.5rem; width: 1rem; height: 1rem; transition: left .5s; } .tn-track .tl { transition: left .5s, width .5s; }
+  /* ---------- Kapitel 3: Venn ---------- */
+  .venn { display: grid; gap: clamp(.8rem, 2vh, 1.4rem); align-content: center; transition: opacity .3s; } .venn.fog { }
+  .vsim { margin: 0; text-align: center; font: 500 1.2rem var(--font-body, 'DM Sans', sans-serif); color: #d9e4f2; } .vsim b { font: 800 clamp(2rem, 3.2vw, 3.6rem) var(--font-family, 'Syne', sans-serif); color: #fff; margin-right: .3rem; }
+  .vcols { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: clamp(.8rem, 1.6vw, 2rem); align-items: start; } .vcol { display: grid; gap: .8rem; justify-items: center; text-align: center; padding: 1rem .6rem; border-radius: 18px; } .vcol .tw-over { margin: 0; } .vcol.a .tw-over { color: #8FCBFF; } .vcol.b .tw-over { color: #FFE3C2; } .vcol.mid { background: rgba(214,238,255,.08); box-shadow: inset 0 0 0 1.5px rgba(214,238,255,.35); } .vcol.mid .tw-over { color: #fff; }
+  .va { display: grid; gap: .4rem; justify-items: center; } .va b { font: 700 clamp(1rem, 1.2vw, 1.3rem) var(--font-body, 'DM Sans', sans-serif); }
+  .vcol .lnk { display: grid; gap: .4rem; justify-items: center; margin-top: .4rem; } .vcol .lnk p { margin: 0; display: grid; gap: .15rem; } .vcol .lnk b { font: 700 1.05rem var(--font-body, 'DM Sans', sans-serif); } .vcol .lnk small { font-size: .9rem; color: #cfd9e6; }
+  .dot { background: rgba(143,203,255,.72) !important; } .dot:hover { background: #D6EEFF !important; } .dot.on { background: #FFE3C2 !important; box-shadow: 0 0 14px #FFE3C2; outline: 2px solid #FFE3C2; outline-offset: 3px; transform: scale(1.2); }
+  .dj-split { grid-template-columns: minmax(19rem, 28%) minmax(0, 1fr); min-height: 0; }
+  .cal { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: .5rem .8rem; } .mc > span { font: 700 .8rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .18em; color: #CDB5D2; text-transform: uppercase; } .dd { display: flex; flex-wrap: wrap; gap: 5px; margin-top: .35rem; }
+  .dot { width: clamp(1rem, 1.1vw, 1.3rem); aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0; cursor: pointer; transition: transform .2s; } .dot:hover { transform: scale(1.4); } .dot:focus-visible { outline: 3px solid #fff; }
+  .chip { all: unset; cursor: pointer; display: inline-flex; padding: .45rem .95rem; border-radius: 99px; border: 1px solid rgba(143,203,255,.5); color: #e6eef8; font: 700 1rem var(--font-body, 'DM Sans', sans-serif); background: rgba(255,255,255,.04); transition: background .25s, color .25s; } .chip:hover { background: rgba(143,203,255,.18); } .chip[aria-pressed='true'] { background: #8FCBFF; color: #0c1a2c; } .chip:focus-visible { outline: 2px solid #D6EEFF; outline-offset: 2px; }
+  .nw { display: grid; gap: .4rem; } .lk .rg { width: 1.9rem; aspect-ratio: 1; border-radius: 50%; border: 5px solid #8FCBFF; box-shadow: 0 0 0 3px #1b2f49; } .lkey { margin-top: 1rem; }
+  .twy2 { display: grid; gap: .6rem; justify-items: center; margin-bottom: .4rem; } .tb { display: flex; gap: clamp(.8rem, 2vw, 2rem); align-items: end; } .tb button { all: unset; cursor: pointer; display: grid; justify-items: center; gap: .25rem; color: #cfd9e6; transition: opacity .25s; } .tb b { font: 700 1.05rem var(--font-body, 'DM Sans', sans-serif); color: #fff; } .tb i { display: block; width: 3.2rem; border-radius: 6px 6px 0 0; background: #8FCBFF99; } .tb span { font: 700 1rem var(--font-body, 'DM Sans', sans-serif); } .tb button.on i { background: #FFE3C2; } .tb button.off { opacity: .45; } .tb button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .dj-split { grid-template-columns: minmax(24rem, 44%) minmax(0, 1fr); } .cal { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem 1rem; } .dd { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; } .dd .dot { width: auto; }
+  .rec { grid-template-rows: minmax(0, 1fr) auto; row-gap: 1.2rem; place-items: center; } .rec svg { height: 100%; }
+  .estrip { display: grid; grid-template-columns: repeat(8, 1fr); gap: .5rem; width: min(100%, 36rem); } .estrip button { all: unset; cursor: pointer; display: grid; gap: .45rem; justify-items: center; font: 700 1rem var(--font-body, 'DM Sans', sans-serif); color: #9fb4cc; } .estrip i { display: block; width: 100%; height: 8px; border-radius: 8px; background: rgba(143,203,255,.28); transition: background .3s; } .estrip button:hover i { background: rgba(143,203,255,.6); } .estrip button.on { color: #fff; } .estrip button.on i { background: #8FCBFF; box-shadow: 0 0 14px #8FCBFF; } .estrip button:focus-visible { outline: 2px solid #D6EEFF; outline-offset: 4px; }
+  .card2 { gap: clamp(1rem, 2.4vh, 1.8rem); } .card2 .tr { gap: clamp(.9rem, 2vh, 1.4rem); } .newline { margin: 0; display: grid; gap: .4rem; font: 700 1.15rem var(--font-body, 'DM Sans', sans-serif); color: #fff; } .newline .tw-over { margin: 0; }
+  .venn { transition: none; } .venn.fog { opacity: 1; } .venn.fog .va, .venn.fog .lnk, .venn.fog .vsim { opacity: .4; } .vcols { align-items: stretch; min-height: clamp(20rem, 40vh, 27rem); }
+  .mixer { gap: clamp(1rem, 2.4vh, 1.8rem); } .decks { display: grid; grid-template-columns: 1fr minmax(18rem, 34rem) 1fr; gap: clamp(1rem, 3vw, 3rem); align-items: center; }
+  .deck { display: grid; gap: .3rem; padding: 1rem 1.4rem; border-radius: 18px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); justify-items: center; } .deck.a .tw-over { color: #8FCBFF; } .deck.b .tw-over { color: #FFE3C2; } .deck .tw-over { margin: 0; } .dyr { display: flex; align-items: center; gap: 1rem; } .dyr b { font: 800 clamp(2rem, 3.4vw, 3.6rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.03em; color: #fff; } .deck.a b { color: #8FCBFF; } .deck.b b { color: #FFE3C2; }
+  .stp { all: unset; cursor: pointer; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(143,203,255,.55); color: #fff; font: 700 1.6rem/1 var(--font-body, 'DM Sans', sans-serif); } .stp:hover:not(:disabled) { background: rgba(143,203,255,.2); } .stp:disabled { opacity: .3; cursor: default; } .stp:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .xf { display: grid; gap: .3rem; } .xf input { width: 100%; height: 3.4rem; margin: 0; background: transparent; cursor: ew-resize; appearance: none; } .xf input::-webkit-slider-runnable-track { height: 10px; border-radius: 10px; background: linear-gradient(90deg, #8FCBFF, #FFE3C2); } .xf input::-webkit-slider-thumb { appearance: none; width: 2.2rem; height: 3.6rem; margin-top: -1.3rem; border-radius: 8px; background: #fff; box-shadow: 0 0 0 4px #1b2f49, 0 6px 16px #000a; } .xf input::-moz-range-track { height: 10px; border-radius: 10px; background: linear-gradient(90deg, #8FCBFF, #FFE3C2); } .xf input::-moz-range-thumb { width: 2.2rem; height: 3.6rem; border-radius: 8px; background: #fff; border: 0; } .xl { display: flex; justify-content: space-between; font: 700 1rem var(--font-body, 'DM Sans', sans-serif); color: #cfd9e6; }
+  .mrows { display: grid; gap: clamp(.7rem, 1.8vh, 1.3rem); width: min(60rem, 100%); margin: 0 auto; } .mrow { display: grid; grid-template-columns: auto minmax(8rem, 13rem) minmax(0, 1fr) 4.6rem; gap: 1.2rem; align-items: center; } .mrow b { font: 700 clamp(1rem, 1.25vw, 1.4rem) var(--font-body, 'DM Sans', sans-serif); } .mbar { height: 14px; border-radius: 14px; background: rgba(255,255,255,.08); overflow: hidden; } .mbar i { display: block; height: 100%; border-radius: 14px; transition: width .12s linear; } .mrow em { font: normal 800 clamp(1.1rem, 1.5vw, 1.7rem) var(--font-family, 'Syne', sans-serif); color: #fff; text-align: right; }
+  .vch-side .twy2 { justify-items: start; margin: .2rem 0 .4rem; } .vch-side .tb { gap: .9rem; } .vch-side .tb i { width: 2.6rem; }
+  .estrip small { display: block; font: 600 .85rem var(--font-body, 'DM Sans', sans-serif); color: #9fb4cc; margin-top: -.15rem; } .estrip button span { text-align: center; }
+  .era-split { grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr); } .rec { height: max(30rem, calc(100svh - 22rem)); } .card2 { gap: clamp(.7rem, 1.6vh, 1.2rem); padding: clamp(1rem, 1.6vw, 1.6rem); } .card2 .tr { gap: clamp(.6rem, 1.3vh, 1rem); }
+  .vcol.mid { background: none; box-shadow: none; padding-top: 1rem; } .vcol .both { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem 1.4rem; } .vcol .lnk { padding: 1rem 1.2rem; border-radius: 18px; background: rgba(214,238,255,.08); box-shadow: inset 0 0 0 1.5px rgba(214,238,255,.35); margin-top: 1rem; } .vcol .lnk .tw-over { margin: 0; color: #D6EEFF; }
+  .venn .vdates { margin: 0; display: flex; justify-content: center; align-items: baseline; gap: .8rem; font: 800 clamp(1.1rem, 1.6vw, 1.7rem) var(--font-family, 'Syne', sans-serif); } .venn .vdates i { font: 500 1rem var(--font-body, 'DM Sans', sans-serif); font-style: normal; color: #9fb4cc; } .vdates .da { color: #8FCBFF; } .vdates .db { color: #FFE3C2; } .venn .vb { text-align: center; margin: .6rem 0 0; color: #D6EEFF; }
+  .both.big { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem 2.4rem; } .both.big .va b { font-size: clamp(1.1rem, 1.4vw, 1.5rem); }
+  .lnk.h { display: flex; align-items: center; gap: 1.4rem; justify-content: center; padding: 1rem 1.6rem; border-radius: 18px; background: rgba(214,238,255,.08); box-shadow: inset 0 0 0 1.5px rgba(214,238,255,.35); margin: .8rem auto 0; max-width: 100%; } .lnk.h .lt { display: grid; gap: .25rem; text-align: left; } .lnk.h .lt .tw-over { margin: 0; color: #D6EEFF; } .lnk.h .lt b { font: 700 1.3rem var(--font-body, 'DM Sans', sans-serif); } .lnk.h .lt small { font-size: 1rem; color: #cfd9e6; }
+  .lkey .lk { white-space: nowrap; } .dj-split ~ .lkey { gap: .6rem 2rem; }
+  .lkey.one { white-space: nowrap; gap: 1rem 2.4rem; } .lkey.one .lk span { white-space: nowrap; }
+  .xl .xm { color: #fff; font-weight: 800; }
 </style>

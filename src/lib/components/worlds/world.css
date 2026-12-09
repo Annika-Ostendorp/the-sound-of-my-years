@@ -80,10 +80,10 @@
 
 /* Gemeinsames Kapitel-Muster (World 02): große Frage, kleine Erklärzeile, sichtbare Legende statt Info-Buttons */
 .vch-head.center { display: block; text-align: center; }
-.vch-head.center .vch-h { margin: 0; }
+.vch-head.center .vch-h { margin: clamp(.9rem, 2vh, 1.5rem) 0 0; }
 .vch-sub { margin: .8rem 0 0; font: 400 clamp(1rem, 1.25vw, 1.3rem)/1.4 var(--font-body, 'DM Sans', sans-serif); color: #D9C3DF; }
 .vch-sub em { font: inherit; color: color-mix(in oklab, var(--wa, #FFB98E) 35%, white); font-weight: 600; }
-.lkey { display: flex; flex-wrap: nowrap; justify-content: center; gap: 1rem 3rem; margin: 0; padding: 1rem 1.6rem; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); }
+.lkey { display: flex; flex-wrap: nowrap; justify-content: center; gap: 1rem 3rem; margin: 0; padding: .4rem 0; }
 .lk { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 1rem; font: 500 1rem/1.35 var(--font-body, 'DM Sans', sans-serif); color: #F1E2EE; text-align: left; }
 .lk b { font-weight: 700; color: #fff; }
 .lk .ic { display: inline-flex; align-items: flex-end; gap: 4px; }

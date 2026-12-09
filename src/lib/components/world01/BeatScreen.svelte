@@ -56,7 +56,7 @@
   .line em { display: block; font: inherit; letter-spacing: inherit; color: var(--wa, #FFB98E); }
   .line.wide { max-width: min(92vw, 27em); }
   .guess { margin: 0; display: grid; gap: .3rem; justify-items: center; } .guess small { font: 600 .85rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .26em; text-transform: uppercase; color: #CDB5D2; }
-    .guess span { font: italic 400 clamp(1.7rem, 3vw, 2.8rem)/1.2 var(--font-editorial, 'Instrument Serif', serif); color: #FFD9B8; text-decoration: line-through; text-decoration-color: transparent; text-decoration-thickness: 2px; transition: text-decoration-color .8s .4s; } .guess.struck span { text-decoration-color: rgba(246,96,185,.8); }
+    .guess span { font: italic 400 clamp(1.7rem, 3vw, 2.8rem)/1.2 var(--font-editorial, 'Instrument Serif', serif); color: color-mix(in oklab, var(--wa, #FFB98E) 40%, white); text-decoration: line-through; text-decoration-color: transparent; text-decoration-thickness: 2px; transition: text-decoration-color .8s .4s; } .guess.struck span { text-decoration-color: color-mix(in oklab, var(--wa, #FFB98E) 85%, transparent); }
   .ask { margin: 0; font: 650 clamp(2.2rem, min(4.2vw, 7vh), 4.2rem)/1.04 var(--font-family, 'Syne', sans-serif); letter-spacing: -.05em; color: #FFF3EE; max-width: 24ch; }
   .seq .guess { margin-top: .4rem; } .seq .guess span { font-size: clamp(1.7rem, 3vw, 2.8rem); }
   .seq .fact { opacity: 0; transform: translateY(24px); filter: blur(10px); transition: opacity .9s, transform .9s, filter .9s; } .seq.rev .fact { opacity: 1; transform: none; filter: none; } .seq.rev .line.fact { transition-delay: .5s; }
