@@ -10,7 +10,7 @@
 </div>
 
 <style>
-  .mark { display: flex; align-items: center; gap: 1rem; font: 700 .9rem/1 var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; color: #FFE0C8; }
+  .mark { display: flex; align-items: center; gap: 1rem; font: 700 .9rem/1 var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; color: color-mix(in oklab, var(--wa, #FFB98E) 35%, white); }
   .mark.center { justify-content: center; }
   .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 3rem; height: 2.1rem; padding: 0 .8rem; border-radius: 999px; border: 1.5px solid var(--wa, #FFB98E); color: var(--wa, #FFB98E); font: 800 .95rem/1 var(--font-body, 'DM Sans', sans-serif); letter-spacing: .06em; padding-top: 1px; }
 </style>

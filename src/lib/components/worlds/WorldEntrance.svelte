@@ -11,6 +11,7 @@
   import './world.css';
   let { id = '', kind = 'rings', eyebrow = '', numeral = '02', title = '', em = '', lead = '', chips = [], palette = {}, hint = 'scroll to enter', bars = null } = $props();
   const HOURS = [.22, .14, .1, .08, .08, .12, .26, .42, .5, .46, .4, .44, .6, .52, .56, .62, .78, 1, .86, .7, .62, .5, .38, .3];
+  const DESK = [1, .82, .66, .58, .46, .38, .3, .22];
   const ORBITS = [{ a: 44, b: 20, r: -25, t: 11, d: 2.6 }, { a: 66, b: 34, r: 40, t: 17, d: 2.2 }, { a: 86, b: 46, r: -60, t: 24, d: 3 }, { a: 102, b: 60, r: 12, t: 33, d: 2 }];
   let on = $state(false), host, now = $state(null), snd = $state(false), vis = $state(false), paused = $state(false), done = $state(false);
   const WID = { '02': 'rhythm', '03': 'gravity', '04': 'eras', '05': 'returning', '06': 'raye', '07': 'rabbit', '08': 'expectation' };
@@ -46,6 +47,7 @@
     {#if kind === 'rings' || kind === 'day'}<Aura bg="transparent" pulse={.38} bpm={9} colors={[palette.a1 ?? '#FF945A', palette.a2 ?? '#F660B9', palette.a3 ?? '#C39BFF']} />
     {:else if kind === 'clock'}<div class="ck"><svg viewBox="-110 -110 220 220"><defs><radialGradient id="cksun"><stop offset="0" stop-color="#fff3ee" stop-opacity=".9" /><stop offset="1" stop-color="#ff945a" stop-opacity="0" /></radialGradient></defs><circle class="ring" r="62" /><circle class="ring" r="104" />{#each HOURS as h, i}<g transform="rotate({i * 15})"><line class="b" class:p={h === 1} style="--n:{i}" x1="0" y1="-66" x2="0" y2={-66 - 8 - h * 28} /></g>{/each}<line class="hand" x1="0" y1="0" x2="0" y2="-100" /><circle r="3" fill="#fff3ee" /></svg></div>
     {:else if kind === 'orbit'}<div class="ob"><svg viewBox="-110 -110 220 220"><defs><radialGradient id="obcore"><stop offset="0" stop-color="#fff3ee" /><stop offset=".35" stop-color="#c39bff" stop-opacity=".9" /><stop offset="1" stop-color="#f660b9" stop-opacity="0" /></radialGradient></defs>{#each ORBITS as o, i}<g transform="rotate({o.r})"><ellipse class="orb" rx={o.a} ry={o.b} /><circle class="dot" r={o.d}><animateMotion dur="{o.t}s" repeatCount="indefinite" path="M {o.a} 0 A {o.a} {o.b} 0 1 1 {-o.a} 0 A {o.a} {o.b} 0 1 1 {o.a} 0" /></circle></g>{/each}<circle class="core" r="26" /></svg></div>
+    {:else if kind === 'desk'}<div class="dk" aria-hidden="true"><svg viewBox="0 0 220 150">{#each DESK as h, c}<g transform="translate({c * 27 + 6} 0)"><g class="ch" style="--c:{c};--h:{h}">{#each Array(14) as _, k}<rect class="led" x="0" y={132 - k * 9} width="14" height="6" rx="2" style="--k:{k}" data-on={k < Math.round(h * 14) ? 1 : 0} />{/each}<rect class="cap" x="-3" y={132 - h * 126 - 4} width="20" height="9" rx="3" /></g></g>{/each}</svg></div>
     {:else if kind === 'scale'}<div class="sc"><svg viewBox="-110 -105 220 125"><path class="arc" d="M -100 0 A 100 100 0 0 1 100 0" />{#each Array(31) as _, i}<line class="tk" x1="0" y1={i % 5 === 0 ? -100 : -96} x2="0" y2="-90" transform="rotate({-90 + i * 6})" />{/each}<line class="gs" x1="0" y1="0" x2="0" y2="-88" /><line class="ds" x1="0" y1="0" x2="0" y2="-92" /><circle class="pv" r="4" /></svg></div>
     {:else if kind === 'vinyl'}<div class="rec"><div class="lbl"></div></div><div class="arm"></div>
     {:else if kind === 'jukebox'}<div class="arch"><span></span><span></span><span></span><span></span></div>
@@ -81,7 +83,7 @@
   /* weiche Kanten: oben aus dem Dunkel hinein, unten in die Fläche der Welt */
   .we::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 24vh; z-index: -1; background: linear-gradient(#100B1E, transparent); pointer-events: none; }
   .vis { position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%); opacity: 0; transition: opacity 2s ease .2s; } .on .vis { opacity: 1; }
-  .eye .en { display: inline-flex; align-items: center; justify-content: center; min-width: 3rem; height: 2.1rem; margin-right: 1.1em; padding: 1px .9rem 0; border-radius: 999px; background: #FFB98E; color: #100B1E; font: 800 .95rem/1 var(--font-body, 'DM Sans', sans-serif); letter-spacing: .06em; }
+  .eye .en { display: inline-flex; align-items: center; justify-content: center; min-width: 3rem; height: 2.1rem; margin-right: 1.1em; padding: 1px .9rem 0; border-radius: 999px; background: var(--wa, #FFB98E); color: #100B1E; font: 800 .95rem/1 var(--font-body, 'DM Sans', sans-serif); letter-spacing: .06em; }
   .in { max-width: min(1900px, 92vw); width: 100%; margin: 0 auto; position: relative; }
   .eye { display: flex; align-items: center; gap: .9rem; margin: 0; font: 700 clamp(.85rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .24em; color: var(--a1); }
   .eye span { width: 40px; height: 1.5px; background: var(--a1); opacity: .7; }
@@ -171,10 +173,14 @@
   .ob { position: absolute; right: -16vmin; top: 50%; width: 88vmin; aspect-ratio: 1; margin-top: -44vmin; } .ob svg { width: 100%; height: 100%; overflow: visible; }
   .ob .orb { fill: none; stroke: color-mix(in oklab, var(--a1) 45%, transparent); stroke-width: .35; } .ob .dot { fill: #fff3ee; filter: drop-shadow(0 0 4px var(--a2)); } .ob .core { fill: url(#obcore); animation: breathe 5s ease-in-out infinite; transform-origin: 0 0; }
   @keyframes breathe { 50% { transform: scale(1.12); } }
+  /* desk: acht Mischpult-Kanäle, LEDs steigen (Kapitel 1) */
+  .dk { position: absolute; right: 4vmin; top: 50%; width: 76vmin; aspect-ratio: 220 / 150; margin-top: -30vmin; } .dk svg { width: 100%; height: 100%; overflow: visible; }
+  .dk .led { fill: rgba(255,255,255,.07); } .dk .led[data-on="1"] { fill: var(--a1); opacity: 0; transform: translateY(6px); transition: opacity .6s, transform .6s; transition-delay: calc(var(--c) * .12s + var(--k) * .05s); } .on .dk .led[data-on="1"] { opacity: .9; transform: none; } .dk .led.top { fill: #fff3ee !important; filter: drop-shadow(0 0 4px var(--a1)); }
+  .dk .cap { fill: #e9e3f3; opacity: .85; } .dk .ch { animation: dkbob 7s ease-in-out infinite; animation-delay: calc(var(--c) * -.9s); } @keyframes dkbob { 50% { transform: translateY(-4px); } }
   /* scale: Erwartung (gestrichelt) gegen Messung (durchgezogen) auf einer Skala */
   .sc { position: absolute; right: -6vmin; top: 50%; width: 68vmin; aspect-ratio: 1.6; margin-top: -20vmin; } .sc svg { width: 100%; height: 100%; overflow: visible; }
   .sc .arc { fill: none; stroke: color-mix(in oklab, var(--a3) 45%, transparent); stroke-width: .8; } .sc .tk { stroke: color-mix(in oklab, var(--a1) 60%, transparent); stroke-width: .5; }
   .sc .gs { stroke: var(--a3); stroke-width: 1; stroke-dasharray: 3 3; transform-origin: 0 0; transform: rotate(-52deg); } .sc .ds { stroke: var(--a1); stroke-width: 1.6; stroke-linecap: round; transform-origin: 0 0; transform: rotate(-110deg); transition: transform 2.6s cubic-bezier(.3,1.4,.4,1) .5s; filter: drop-shadow(0 0 6px var(--a1)); } .on .sc .ds { transform: rotate(14deg); }
   .sc .pv { fill: #fff3ee; }
-  @media (prefers-reduced-motion: reduce) { .ck .hand, .ob .core { animation: none; } .ck .b, .sc .ds { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .ck .hand, .ob .core, .dk .ch { animation: none; } .ck .b, .sc .ds { transition: none; } }
 </style>

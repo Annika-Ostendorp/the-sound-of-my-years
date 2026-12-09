@@ -51,3 +51,12 @@
 - Skip Meter: Rot → Rosé (#D9358F) passend zur Farbwelt; „Hear a bit“ als leiser Textlink; Legende nennt Datenumfang (alle Jahre 2018–2026).
 - Mindestgrößen: Clock-Toolbar, Kern-Eyebrow, Beat-„Enter world“-Link, World-Karten-Texte auf ≥ 12 px angehoben.
 - ACHTUNG Datenordner: `src/lib/data/` nicht aus Zips übernehmen (previews.json im Arbeitsstand war leer → Songs fehlten).
+
+## World 03 (Gravity) finalisiert
+- Farbwelt Violett (`--wa:#C39BFF`), Kapitel-Header zentriert mit Untertitel, Kapitel-Pills in Weltfarbe, Entry-Pill folgt `--wa`.
+- Entry-Bild: Planeten ersetzt durch Mischpult-Kanäle (Kapitel 1), neue `kind="desk"` in WorldEntrance.
+- Kapitel 1: Rang-Zahlen weiß, LCD in Felder (Artist/Minutes/Rank + ▲▼), „so far“ für unvollständigen Monat, Legende statt Info/Notes.
+- Kapitel 2: Instrumente/Genre komplett entfernt (artist_instruments-Import raus), eine Kabelfarbe, „After X“ immer sichtbar, Legende.
+- Kapitel 3: Titel neu, Y-Achsen-Beschriftung entfernt, Newcomer inline, Legende + Hinweis zum Archivstart.
+- World 03, zweite Runde: Beruhigung (Matrix 16 Zeilen, neu = hell, bekannt = dunkles Violett, Hinweissatz entfernt), Amp: Knob/Kabel/Zahl alle = gemeinsame Sessions (relativ zum Maximum), linke Spalte neu geordnet (Amp wählen → Jahre in einer Zeile → Top 3 „After X“).
+- Weltfarbe auch in Beats (Zahl, Kicker, Next-Button), `.tw-btn`, ChapterMark-Text, `.vch-sub em` via `--wa` (Fallback Pfirsich); World-03-Glows/Aura nur Violett.

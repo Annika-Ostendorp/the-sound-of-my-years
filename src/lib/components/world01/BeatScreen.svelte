@@ -50,8 +50,8 @@
   .beat::before, .beat::after { content: ''; position: absolute; left: 0; right: 0; height: 22vh; z-index: 1; pointer-events: none; }
   .beat::before { top: 0; background: linear-gradient(#100B1E, transparent); } .beat::after { bottom: 0; background: linear-gradient(transparent, #100B1E); }
   .in { position: relative; z-index: 2; display: grid; gap: clamp(1rem, 3vh, 2rem); justify-items: center; max-width: 60rem; }
-  .kick { margin: 0; font: 600 .85rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .28em; text-transform: uppercase; color: #FFD0A8; }
-  .num { margin: 0; font: 700 clamp(4.2rem, 15vw, 13rem)/.9 var(--font-family, 'Syne', sans-serif); letter-spacing: -.06em; font-variant-numeric: tabular-nums; background: linear-gradient(180deg, #FFF3EE 30%, #FFB98E 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .kick { margin: 0; font: 600 .85rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .28em; text-transform: uppercase; color: color-mix(in oklab, var(--wa, #FFB98E) 55%, white); }
+  .num { margin: 0; font: 700 clamp(4.2rem, 15vw, 13rem)/.9 var(--font-family, 'Syne', sans-serif); letter-spacing: -.06em; font-variant-numeric: tabular-nums; background: linear-gradient(180deg, #FFF3EE 30%, var(--wa, #FFB98E) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .line { margin: 0; font: 650 clamp(2rem, min(3.5vw, 6.2vh), 3.9rem)/1.06 var(--font-family, 'Syne', sans-serif); letter-spacing: -.045em; color: #FFF3EE; max-width: min(92vw, 27em); text-wrap: balance; text-shadow: 0 4px 30px rgba(0,0,0,.5); }
   .line em { display: block; font: inherit; letter-spacing: inherit; color: var(--wa, #FFB98E); }
   .line.wide { max-width: min(92vw, 27em); }
@@ -61,7 +61,7 @@
   .seq .guess { margin-top: .4rem; } .seq .guess span { font-size: clamp(1.7rem, 3vw, 2.8rem); }
   .seq .fact { opacity: 0; transform: translateY(24px); filter: blur(10px); transition: opacity .9s, transform .9s, filter .9s; } .seq.rev .fact { opacity: 1; transform: none; filter: none; } .seq.rev .line.fact { transition-delay: .5s; }
   .seq:not(.rev) .num { pointer-events: none; }
-  .next { display: inline-flex; gap: .8rem; align-items: center; margin-top: 1rem; padding: .75rem 1.4rem; border-radius: 99px; border: 1.5px solid rgba(255,185,142,.6); color: #FFE0C8; text-decoration: none; font: 700 .85rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .22em; text-transform: uppercase; transition: background .25s, transform .25s; }
+  .next { display: inline-flex; gap: .8rem; align-items: center; margin-top: 1rem; padding: .75rem 1.4rem; border-radius: 99px; border: 1.5px solid color-mix(in oklab, var(--wa, #FFB98E) 60%, transparent); color: color-mix(in oklab, var(--wa, #FFB98E) 35%, white); text-decoration: none; font: 700 .85rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .22em; text-transform: uppercase; transition: background .25s, transform .25s; }
   .next:hover { background: rgba(255,185,142,.18); transform: translateY(-2px); }
   /* Inhalte erscheinen von selbst, sobald die Seite im Bild ist (kein weiteres Scrollen nötig) */
   .ask, .seq .guess, .chap, .kick, .line:not(.fact), .num:not(.fact), .guess.struck, .next { opacity: 0; transform: translateY(22px); filter: blur(8px); transition: opacity .9s ease, transform 1s cubic-bezier(.16,1,.3,1), filter .9s ease; }

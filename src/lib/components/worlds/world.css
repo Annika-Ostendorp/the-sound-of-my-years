@@ -13,7 +13,7 @@
 .tw-over { font: 700 .85rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; color: var(--a1); text-transform: uppercase; }
 .tw-big { font: 700 clamp(1.4rem, 2.6vw, 2.2rem)/1.05 var(--font-family, 'Syne', sans-serif); letter-spacing: -.03em; color: #FFF3EE; }
 .tw-note { font: 400 clamp(.95rem, .55vw + .55rem, 1.25rem)/1.5 var(--font-body, 'DM Sans', sans-serif); color: #B8A2C6; max-width: 68ch; }
-.tw-btn { font: 700 .85rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .16em; text-transform: uppercase; color: #FFE0C8; padding: .62rem 1.05rem; border-radius: 999px; border: 1.5px solid rgba(255,185,142,.6); background: rgba(255,255,255,.04); cursor: pointer; transition: background .25s, transform .25s, border-color .25s; }
+.tw-btn { font: 700 .85rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .16em; text-transform: uppercase; color: color-mix(in oklab, var(--wa, #FFB98E) 35%, white); padding: .62rem 1.05rem; border-radius: 999px; border: 1.5px solid color-mix(in oklab, var(--wa, #FFB98E) 65%, transparent); background: rgba(255,255,255,.04); cursor: pointer; transition: background .25s, transform .25s, border-color .25s; }
 .tw-btn:hover { background: rgba(255,185,142,.16); transform: translateY(-2px); }
 .tw-btn[aria-pressed="true"], .tw-btn.on { background: linear-gradient(90deg, var(--a1), var(--a2)); color: #1a0f2c; border-color: transparent; }
 .tw-btn:focus-visible, .tw-pick:focus-visible, .tw-range:focus-visible { outline: 2px solid #FFC79A; outline-offset: 3px; }
@@ -82,7 +82,7 @@
 .vch-head.center { display: block; text-align: center; }
 .vch-head.center .vch-h { margin: 0; }
 .vch-sub { margin: .8rem 0 0; font: 400 clamp(1rem, 1.25vw, 1.3rem)/1.4 var(--font-body, 'DM Sans', sans-serif); color: #D9C3DF; }
-.vch-sub em { font: inherit; color: #FFE0C8; font-weight: 600; }
+.vch-sub em { font: inherit; color: color-mix(in oklab, var(--wa, #FFB98E) 35%, white); font-weight: 600; }
 .lkey { display: flex; flex-wrap: nowrap; justify-content: center; gap: 1rem 3rem; margin: 0; padding: 1rem 1.6rem; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); }
 .lk { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 1rem; font: 500 1rem/1.35 var(--font-body, 'DM Sans', sans-serif); color: #F1E2EE; text-align: left; }
 .lk b { font-weight: 700; color: #fff; }
