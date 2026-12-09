@@ -68,5 +68,5 @@
   .px { position: relative; height: 320vh; background: #100B1E; }
   .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; }
-  .out { position: absolute; left: 50%; top: 84%; margin: 0; opacity: 0; font: italic 400 clamp(2rem, 5.4vw, 4.6rem)/1.05 var(--font-editorial, Georgia, serif); color: #fff3ee; text-shadow: 0 2px 30px #000a; white-space: nowrap; pointer-events: none; }
+  .out { position: absolute; left: 50%; top: 84%; margin: 0; opacity: 0; font: 650 clamp(2rem, 5.4vw, 4.6rem)/1.05 var(--font-family, 'Syne', sans-serif); color: #fff3ee; text-shadow: 0 2px 30px #000a; white-space: nowrap; pointer-events: none; }
 </style>

@@ -32,12 +32,12 @@
   .pic { position: relative; width: 100%; height: 100%; background: radial-gradient(ellipse at 50% 40%, #1b1813, #0b0a09 75%); display: grid; align-content: center; justify-items: center; text-align: center; padding: 6%; overflow: hidden; }
   .notch { position: absolute; right: 3%; top: 3%; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #0b0a09; opacity: .55; }
   .eye { margin: 0 0 1.2rem; font: 500 .66rem var(--font-body, sans-serif); letter-spacing: .26em; text-transform: uppercase; color: #8f8670; }
-  .dia h2 { margin: 0; font: 400 clamp(2rem, 5vw, 4.4rem)/1.06 var(--font-editorial, Georgia, serif) !important; font-size: clamp(2rem, 5vw, 4.4rem) !important; max-width: 20ch; letter-spacing: -.01em; }
+  .dia h2 { margin: 0; font: 650 clamp(2rem, 5vw, 4.4rem)/1.06 var(--font-family, 'Syne', sans-serif) !important; font-size: clamp(2rem, 5vw, 4.4rem) !important; max-width: 20ch; letter-spacing: -.01em; }
   .flash { position: absolute; inset: 0; background: #f6ecd2; opacity: 0; pointer-events: none; }
   .zet { position: relative; justify-self: center; background: #efe6d1; color: #2b2418; padding: 1rem 1.5rem 1.1rem; max-width: 20rem; transform: rotate(-1.6deg) translateY(10px); box-shadow: 0 16px 36px rgba(0,0,0,.55); opacity: 0; transition: opacity 1s 1.2s, transform 1.2s 1.2s; margin-top: -2.2rem; margin-left: min(34rem, 40vw); }
   .zet small { display: block; font: 600 .56rem var(--font-body, sans-serif); letter-spacing: .22em; text-transform: uppercase; color: #8a7a5a; margin-bottom: .3rem; }
-  .zet p { margin: 0; font: 400 1.3rem/1.3 var(--font-hand, 'Mansalva', cursive); }
-  .line { margin: 1.4rem 0 0; font: italic 400 clamp(1.1rem, 2vw, 1.6rem)/1.3 var(--font-editorial, Georgia, serif); color: #b3a78f; text-align: center; max-width: 34ch; opacity: 0; transition: opacity 1.2s 2.4s; }
+  .zet p { margin: 0; font: 500 1.3rem/1.3 var(--font-body, 'DM Sans', sans-serif); }
+  .line { margin: 1.4rem 0 0; font: 500 clamp(1.1rem, 2vw, 1.6rem)/1.3 var(--font-body, 'DM Sans', sans-serif); color: #b3a78f; text-align: center; max-width: 34ch; opacity: 0; transition: opacity 1.2s 2.4s; }
   .on .beam { opacity: 1; } .on .mount { opacity: 1; transform: none; } .on .flash { animation: klack .7s .05s ease-out; } .on .zet { opacity: 1; transform: rotate(-1.6deg); } .on .line { opacity: 1; }
   @keyframes klack { 0% { opacity: .95; } 18% { opacity: .1; } 28% { opacity: .55; } 100% { opacity: 0; } }
   @media (max-width: 760px) { .zet { margin-left: 0; margin-top: 0; } }

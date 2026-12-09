@@ -107,7 +107,7 @@
   .drawer-body { margin:auto 0; padding:clamp(2rem,7vh,4rem) 0; }
   .chapter-overline { margin:0; font-size:.64rem; font-weight:700; letter-spacing:.2em; color:#edaec9; }
   h2 { font-size:clamp(2.25rem,3.8vw,3.1rem); line-height:.98; font-weight:500; letter-spacing:-.05em; margin:1.05rem 0 .7rem; }
-  h2 em { font-family:'Instrument Serif',Georgia,serif; font-weight:400; color:#f0b7d7; }
+  h2 em { font-family:'DM Sans',sans-serif; font-weight:400; color:#f0b7d7; }
   .drawer-lead { margin:0; font-size:.85rem; color:#ad97b8; }
   .chapter-nav { display:flex; flex-direction:column; gap:.25rem; margin:clamp(1.6rem,4.3vh,2.8rem) 0 1.15rem; }
   .chapter-nav a,.chapter-planned { display:flex; gap:1rem; align-items:baseline; min-height:40px; padding:.52rem .15rem; text-decoration:none; }

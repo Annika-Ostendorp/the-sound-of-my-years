@@ -104,11 +104,12 @@
   }
 
   h2 em {
+    font-style: normal;
     display: block;
     margin-top: 0.3em;
 
-    font-family: var(--font-editorial);
-    font-weight: 400;
+    font-family: var(--font-family, 'Syne', sans-serif);
+    font-weight: 650;
     letter-spacing: -0.035em;
 
     color: #e9acd2;

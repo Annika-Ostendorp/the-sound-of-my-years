@@ -48,7 +48,7 @@
 
 <style>
   .sx { position: relative; margin-top: 6rem; color: #fff; }
-  .h { margin: 1rem 0 0; font: 700 clamp(2rem, 5vw, 3.4rem)/1 var(--font-family, 'Syne', sans-serif); letter-spacing: -.04em; } .h em { font: italic 400 1.05em var(--font-editorial, 'Instrument Serif', serif); color: #FFB98E; }
+  .h { margin: 1rem 0 0; font: 700 clamp(2rem, 5vw, 3.4rem)/1 var(--font-family, 'Syne', sans-serif); letter-spacing: -.04em; } .h em { font: inherit; color: #FFB98E; }
   .lead { margin: .8rem 0 0; font: 400 clamp(1.2rem, 1.6vw, 1.9rem)/1.5 var(--font-body, 'DM Sans', sans-serif); color: #E8D6F0; max-width: 46rem; }
   .card { margin-top: 1.6rem; padding: 1.2rem; border-radius: 22px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); display: grid; gap: .8rem; align-content: start; }
   .row { display: flex; gap: .5rem; flex-wrap: wrap; } .pk { all: unset; cursor: pointer; padding: .5rem 1.2rem; border-radius: 999px; border: 1.5px solid var(--c); color: var(--c); font: 700 clamp(.85rem, 1vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .12em; text-transform: uppercase; opacity: .45; } .pk.on { opacity: 1; background: color-mix(in srgb, var(--c) 22%, transparent); } .pk:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

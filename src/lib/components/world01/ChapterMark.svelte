@@ -1,19 +1,16 @@
 <script>
-  // Kapitel-Marke für World 01: gleiche Sprache wie der Einstieg, aber als Outline, damit Welt (gefüllt) und Kapitel (Kontur) klar unterscheidbar sind.
-  let { n = 1, total = 4, title = '', center = false } = $props();
+  // Kapitel-Marke: umrandete Pille mit Kapitelnummer (zweistellig wie die Chips im Welt-Einstieg) + Kapitelname.
+  // `total` bleibt nur aus Kompatibilitätsgründen als Prop, wird nicht mehr angezeigt.
+  let { n = 1, total = 0, title = '', center = false } = $props();
 </script>
 
 <div class="mark" class:center>
-  <span class="badge"><b>CH</b>{n}<small>/{total}</small></span>
-  <i aria-hidden="true"></i>
-  <span class="t">CHAPTER {n} · {title.toUpperCase()}</span>
+  <span class="badge">{String(n).padStart(2, '0')}</span>
+  <span class="t">{title.toUpperCase()}</span>
 </div>
 
 <style>
-  .mark { display: flex; align-items: center; gap: .9rem; font: 700 .68rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .22em; color: #FFE0C8; }
+  .mark { display: flex; align-items: center; gap: 1rem; font: 700 .9rem/1 var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; color: #FFE0C8; }
   .mark.center { justify-content: center; }
-  .badge { display: inline-flex; align-items: baseline; gap: .3rem; padding: .28rem .75rem; border-radius: 999px; border: 1.5px solid #FFB98E; color: #FFB98E; font: 700 .95rem var(--font-family, 'Syne', sans-serif); letter-spacing: .04em; }
-  .badge b { font: 700 .55rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; opacity: .85; }
-  .badge small { font-size: .6rem; opacity: .6; }
-  i { display: block; width: 34px; height: 1px; background: #FFB98E; opacity: .7; }
+  .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 3rem; height: 2.1rem; padding: 0 .8rem; border-radius: 999px; border: 1.5px solid var(--wa, #FFB98E); color: var(--wa, #FFB98E); font: 800 .95rem/1 var(--font-body, 'DM Sans', sans-serif); letter-spacing: .06em; padding-top: 1px; }
 </style>

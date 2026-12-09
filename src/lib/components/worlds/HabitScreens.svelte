@@ -70,12 +70,12 @@
   .knob::before { content: ''; position: absolute; inset: 11%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5a5266, #1a1620 62%, #050407); box-shadow: 0 10px 24px #000a, inset 0 2px 0 rgba(255,255,255,.3); }
   .knob i { position: absolute; left: 50%; top: 11%; width: 5px; height: 26%; margin-left: -2.5px; background: #fff; border-radius: 3px; transform-origin: 50% 146%; transform: rotate(calc(var(--p) - 135deg)); box-shadow: 0 0 10px var(--c); z-index: 1; }
   .knob b { position: relative; z-index: 2; margin-top: 30%; font: 800 clamp(2.2rem, 4.6vw, 4.6rem) var(--font-family, 'Syne', sans-serif); letter-spacing: -.04em; color: #fff; }
-  h4 { margin: 1rem 0 .2rem; font: 400 clamp(1.8rem, 3.2vw, 3.6rem)/1.05 var(--font-editorial, 'Instrument Serif', serif); color: #fff; }
+  h4 { margin: 1rem 0 .2rem; font: 650 clamp(1.8rem, 3.2vw, 3.6rem)/1.05 var(--font-family, 'Syne', sans-serif); color: #fff; }
   .ds { margin: 0; max-width: 24rem; font: 500 clamp(.95rem, 1.15vw, 1.3rem)/1.4 var(--font-body, 'DM Sans', sans-serif); color: #b9c6e8; }
   .panel { padding: clamp(1rem, 2vw, 1.8rem); border-radius: 18px; background: #06040f; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 30px 60px -30px #000; }
   .onair { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; padding-bottom: .9rem; border-bottom: 1px solid rgba(255,255,255,.08); }
   .lamp { width: 1.1rem; aspect-ratio: 1; border-radius: 50%; background: #ff3b52; box-shadow: 0 0 16px 4px #ff3b52, inset 0 0 0 2px #000; }
-  .onair b { font: 800 clamp(.85rem, 1vw, 1.2rem) var(--font-family, 'Syne', sans-serif); letter-spacing: .24em; color: #ff6b7d; } .ttl { font: 400 clamp(1.3rem, 1.8vw, 2.2rem) var(--font-editorial, 'Instrument Serif', serif); font-style: italic; color: #fff; } .onair i { margin-left: auto; font: 500 clamp(.8rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); font-style: normal; color: #9ad0ff; }
+  .onair b { font: 800 clamp(.85rem, 1vw, 1.2rem) var(--font-family, 'Syne', sans-serif); letter-spacing: .24em; color: #ff6b7d; } .ttl { font: 500 clamp(1.3rem, 1.8vw, 2.2rem) var(--font-body, 'DM Sans', sans-serif); font-style: normal; color: #fff; } .onair i { margin-left: auto; font: 500 clamp(.8rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); font-style: normal; color: #9ad0ff; }
   .ov { margin: 1rem 0 .4rem; font: 700 .76rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; text-transform: uppercase; color: var(--c); }
   .led { display: flex; align-items: flex-end; gap: clamp(3px, .6vw, 9px); height: clamp(13rem, 32vh, 22rem); padding-bottom: 1.8rem; }
   .bw { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; min-width: 0; cursor: crosshair; }

@@ -85,7 +85,7 @@
   @keyframes dealt { from { opacity: 0; transform: translateY(1.6rem) rotate(-1.5deg); } to { opacity: 1; transform: none; } }
   small { font: 700 clamp(.62rem, .72vw, .8rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .22em; color: #7a6d8c; }
   .qs { font: 800 clamp(1.6rem, 2.8vw, 3rem)/1.05 var(--font-family, 'Syne', sans-serif); letter-spacing: -.03em; }
-  .gs { font: 400 clamp(1.3rem, 2vw, 2.2rem)/1.2 var(--font-hand, 'Mansalva', cursive); color: #2b5fb0; }
+  .gs { font: 500 clamp(1.3rem, 2vw, 2.2rem)/1.2 var(--font-body, 'DM Sans', sans-serif); color: #2b5fb0; }
   .res { display: grid; gap: .5rem; border-top: 2px dashed rgba(21,18,28,.25); padding-top: .9rem; margin-top: .3rem; animation: dealt .5s ease both; }
   .nu { font: 800 clamp(2.2rem, 4.4vw, 4.6rem)/1 var(--font-family, 'Syne', sans-serif); letter-spacing: -.04em; }
   .ob { font: 500 clamp(1rem, 1.2vw, 1.3rem)/1.4 var(--font-body, 'DM Sans', sans-serif); color: #3a3248; max-width: 38rem; }
@@ -97,6 +97,6 @@
   .st { all: unset; cursor: pointer; align-self: flex-start; margin-top: auto; padding: .7rem 1.6rem; border-radius: 999px; background: #15121c; color: #fff; font: 800 clamp(.9rem, 1.05vw, 1.15rem) var(--font-family, 'Syne', sans-serif); letter-spacing: .03em; transition: background .2s, transform .2s; } .st:hover { background: #2b5fb0; transform: translateY(-2px); } .st:focus-visible { outline: 2px solid #2b5fb0; outline-offset: 3px; }
   .st.next { margin: 0; background: linear-gradient(135deg, #FF945A, #F660B9); color: #1a0f1e; } .st.next:hover { background: linear-gradient(135deg, #ffb07a, #ff80cc); }
   .ghost { all: unset; cursor: pointer; padding: .55rem 1.2rem; border-radius: 999px; border: 1.5px solid rgba(255,208,168,.5); color: #FFE0C8; font: 700 clamp(.75rem, .85vw, .95rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .16em; text-transform: uppercase; } .ghost:hover:not(:disabled) { background: rgba(255,208,168,.16); } .ghost:disabled { opacity: .3; cursor: default; } .ghost:focus-visible { outline: 2px solid #FFC79A; outline-offset: 3px; }
-  .close { margin: clamp(1.4rem, 4vh, 3rem) 0 0; text-align: center; font: italic 400 clamp(1.8rem, 3.6vw, 4.4rem)/1.05 var(--font-editorial, 'Instrument Serif', serif); background: linear-gradient(90deg, #FF945A, #F660B9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .close { margin: clamp(1.4rem, 4vh, 3rem) 0 0; text-align: center; font: 650 clamp(1.8rem, 3.6vw, 4.4rem)/1.05 var(--font-family, 'Syne', sans-serif); background: linear-gradient(90deg, #FF945A, #F660B9); -webkit-background-clip: text; background-clip: text; color: transparent; }
   @media (prefers-reduced-motion: reduce) { .slip, .res, .mt i { animation: none; } }
 </style>

@@ -7,10 +7,9 @@
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import rhythmData from '../../data/rhythm_2026_preview.json';
   import HandArrow from '../fatfish/HandArrow.svelte';
-  import ChapterMark from './ChapterMark.svelte';
 
-  // TODO(Annika): deine echte Vermutung. Eine von 'Night' | 'Morning' | 'Afternoon' | 'Evening'.
-  let { assumed = 'Evening' } = $props();
+  // Annikas echter Tipp (Eine von 'Night' | 'Morning' | 'Afternoon' | 'Evening').
+  let { assumed = 'Morning' } = $props();
 
   const PARTS = [
     { id: 'Night', range: '00–05', from: 0, to: 6 },
@@ -85,7 +84,7 @@
   });
 </script>
 
-<section id="chapter-2" class="check" bind:this={host} aria-labelledby="check-title">
+<section id="chapter-1-check" class="check" bind:this={host} aria-labelledby="check-title">
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
     <filter id="mc-wobble" x="-5%" y="-5%" width="110%" height="110%">
       <feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="2" seed="7" />
@@ -98,15 +97,13 @@
     <div class="glow b" bind:this={glowB} aria-hidden="true"></div>
 
     <div class="wrap">
-      <div class="chmark"><ChapterMark n={2} title="My guess vs. the data" /></div>
-      <p class="q"><b>THE QUESTION</b>In which part of the day do I listen to the most music?</p>
       <h3 id="check-title">I would have said <em>{guess.id.toLowerCase()}s.</em></h3>
 
       <div class="leads">
         <p class="lead" bind:this={leadA}>That is how my day feels in memory.</p>
         <p class="lead" bind:this={leadB}>
-          {#if hit}The data agrees: <b>{pct(top.share)}%</b> of my listening happens in the {top.id.toLowerCase()}.
-          {:else}The data disagrees: the <b>{top.id.toLowerCase()}</b> holds <b>{pct(top.share)}%</b> of my listening.{/if}
+          {#if hit}The data agrees: <b>{pct(top.share)}%</b> of my listening time happens in the {top.id.toLowerCase()}.
+          {:else}The data disagrees: the <b>{top.id.toLowerCase()}</b> holds <b>{pct(top.share)}%</b> of my listening time.{/if}
         </p>
       </div>
 
@@ -129,12 +126,6 @@
           {/each}
         </div>
       </div>
-
-      <div class="facts">
-        <div class="fact" bind:this={facts[0]}><b>{hh(peakH)}</b><span>my loudest hour</span></div>
-        <div class="fact" bind:this={facts[1]}><b>{hh(quietH)}</b><span>the quietest</span></div>
-        <div class="fact wide" bind:this={facts[2]}><b>{pct(guess.share)}%</b><span>{guess.id.toLowerCase()} is what I guessed, {hit ? 'and it holds' : `the ${top.id.toLowerCase()} holds ${pct(top.share)}%`}</span></div>
-      </div>
     </div>
   </div>
 </section>
@@ -145,23 +136,23 @@
   .glow { position: absolute; inset: 0; pointer-events: none; }
   .glow.a { background: radial-gradient(ellipse 55% 60% at 78% 78%, rgba(255,148,90,.34), transparent 70%), radial-gradient(ellipse 40% 40% at 10% 10%, rgba(120,70,190,.2), transparent 70%); }
   .glow.b { background: radial-gradient(ellipse 60% 62% at 52% 82%, rgba(246,96,185,.34), transparent 72%), radial-gradient(ellipse 40% 40% at 90% 8%, rgba(255,185,142,.16), transparent 70%); opacity: 0; }
-  .wrap { position: relative; width: 100%; max-width: min(1700px, 92vw); margin: 0 auto; padding: clamp(4.5rem, 9vh, 6rem) clamp(1.2rem, 5vw, 5rem) clamp(1.2rem, 3vh, 2.5rem); }
+  .wrap { position: relative; width: 100%; max-width: min(1500px, 92vw); margin: 0 auto; padding: clamp(7rem, 14vh, 10rem) clamp(1.2rem, 5vw, 5rem) clamp(5rem, 11vh, 8rem); }
 
-  .chmark { margin-bottom: clamp(.8rem, 2vh, 1.3rem); }
-  .chip { display: inline-flex; align-items: center; gap: .7rem; margin: 0; font: 700 .62rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .16em; }
+  .chip { display: inline-flex; align-items: center; gap: .7rem; margin: 0; font: 700 .85rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .16em; }
   .chip span { padding: .35rem .8rem; border-radius: 999px; border: 1.5px dashed rgba(255,199,154,.45); color: rgba(255,199,154,.55); transition: all .35s; }
   .chip :global(.r.on) { border-color: #FFC79A; color: #FFC79A; }
   .chip .d { border-style: solid; border-color: transparent; background: rgba(248,238,232,.14); color: #CDB5D2; }
   .chip :global(.d.on) { background: #F8EEE8; color: #100B1E; }
-  .chip i { font: italic 400 1.1rem var(--font-editorial, 'Instrument Serif', serif); color: #B79BC4; }
-  .q { margin: clamp(.9rem, 2.2vh, 1.5rem) 0 0; font: italic 400 clamp(1.3rem, min(2vw, 3.4vh), 2.3rem)/1.2 var(--font-editorial, 'Instrument Serif', serif); color: #E8B9D4; }
-  .q b { font: 700 clamp(.7rem, .8vw, .95rem) var(--font-body, 'DM Sans', sans-serif); font-style: normal; letter-spacing: .2em; color: #CDB5D2; padding: .3rem .7rem; border-radius: 999px; border: 1.5px dashed rgba(255,199,154,.5); margin-right: .8rem; vertical-align: .12em; }
-  h3 { margin: clamp(.5rem, 1.2vh, .9rem) 0 0; font: 650 clamp(2.6rem, min(6.4vw, 11vh), 6rem)/1 var(--font-display, 'Syne', sans-serif); letter-spacing: -.055em; color: #FFF3EE; }
-  h3 em { font: italic 400 1.08em/1 var(--font-editorial, 'Instrument Serif', serif); letter-spacing: -.02em; background: linear-gradient(90deg, #FFB98E, #F660B9); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .14em; }
+  .chip i { font: 500 1rem var(--font-body, 'DM Sans', sans-serif); color: #B79BC4; }
+  .cm { margin-bottom: clamp(.9rem, 2vh, 1.4rem); }
+  .q { margin: 0; white-space: nowrap; font: 650 clamp(1.8rem, min(3.3vw, 6vh), 3.6rem)/1.04 var(--font-family, 'Syne', sans-serif); letter-spacing: -.05em; color: #FFF3EE; }
+  .sub { margin: .7rem 0 0; font: 400 clamp(1rem, 1.25vw, 1.3rem)/1.4 var(--font-body, 'DM Sans', sans-serif); color: #D9C3DF; }
+  h3:not(.q) { margin: clamp(1.6rem, 4vh, 2.8rem) 0 0; font: 650 clamp(2.2rem, min(4.2vw, 7vh), 4.2rem)/1.04 var(--font-display, 'Syne', sans-serif); letter-spacing: -.055em; color: #FFF3EE; }
+  h3:not(.q) em { font: inherit; letter-spacing: inherit; color: var(--wa, #FFB98E); background: none; }
   .leads { display: grid; margin-top: clamp(.7rem, 1.8vh, 1.2rem); }
-  .lead { grid-area: 1 / 1; margin: 0; max-width: 34ch; font: 400 clamp(1.25rem, min(2.2vw, 3.6vh), 2rem)/1.25 var(--font-editorial, 'Instrument Serif', serif); color: #E6D0E4; will-change: opacity, transform; }
+  .lead { grid-area: 1 / 1; margin: 0; max-width: 40ch; font: 400 clamp(1.15rem, min(1.7vw, 3vh), 1.6rem)/1.4 var(--font-body, 'DM Sans', sans-serif); color: #E6D0E4; will-change: opacity, transform; }
   .lead:last-child { opacity: 0; }
-  .lead b { font-weight: 400; font-style: italic; color: #FFB98E; }
+  .lead b { font-weight: 700; font-style: normal; color: #FFB98E; }
 
   .chart { position: relative; margin-top: clamp(3.4rem, 8vh, 6.2rem); }
   .bar { display: flex; gap: .8rem; height: clamp(140px, min(21vw, 26vh), 360px); }
@@ -173,13 +164,13 @@
   .gring { position: absolute; inset: -5px; border-radius: 26px; border: 2px dashed #FFC79A; opacity: 0; pointer-events: none; }
   .seg strong { position: relative; font: 650 clamp(1.6rem, 3.6vw, 3.4rem)/1 var(--font-display, 'Syne', sans-serif); letter-spacing: -.05em; color: #F8EEE8; opacity: 0; }
   .seg strong small { font-size: .5em; margin-left: .1em; color: #C9AACB; }
-  .lab { position: relative; font: 700 .6rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .16em; color: #E7C6E2; }
-  .seg em { position: relative; font: italic 400 .95rem var(--font-editorial, 'Instrument Serif', serif); color: #B8A2C6; }
+  .lab { position: relative; font: 700 .85rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .16em; color: #E7C6E2; }
+  .seg em { position: relative; font: 500 .9rem var(--font-body, 'DM Sans', sans-serif); font-style: normal; color: #D8C2DC; }
   .seg:has(:global(.so.top)) strong, .seg:has(:global(.so.top)) .lab, .seg:has(:global(.so.top)) em { color: #1B0C2C; }
   .seg:has(:global(.so.top)) strong small { color: rgba(27,12,44,.6); }
 
   .note { position: absolute; bottom: calc(100% + .4rem); left: 70%; transform: translateX(-50%); display: flex; align-items: flex-end; gap: .2rem; pointer-events: none; z-index: 2; }
-  .script { font: 400 clamp(1.5rem, 2.6vw, 2.3rem)/1 var(--font-hand, 'Mansalva', cursive); color: #FFD9B8; white-space: nowrap; transform: rotate(-5deg); display: block; }
+  .script { font: italic 400 1.5rem/1 var(--font-editorial, 'Instrument Serif', serif); color: #FFD9B8; white-space: nowrap; display: block; }
   .arr { width: clamp(3.8rem, 6vw, 5.2rem); margin-bottom: -3.4rem; margin-left: -.4rem; }
 
   .facts { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: clamp(1.1rem, 2.6vh, 2rem); }
@@ -187,7 +178,7 @@
     background: linear-gradient(145deg, rgba(255,255,255,.12), rgba(255,255,255,.035)); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 18px 40px -18px rgba(0,0,0,.65); }
   .fact b { font: 700 clamp(1.3rem, 2.2vw, 1.9rem)/1 var(--font-display, 'Syne', sans-serif); letter-spacing: -.04em; color: #FFD0A8; }
-  .fact span { font: 500 .74rem/1.3 var(--font-body, 'DM Sans', sans-serif); letter-spacing: .03em; color: #D8C2DC; max-width: 16ch; }
+  .fact span { font: 500 .9rem/1.3 var(--font-body, 'DM Sans', sans-serif); letter-spacing: .03em; color: #D8C2DC; max-width: 16ch; }
   .fact.wide span { max-width: 26ch; }
 
   /* Ohne Pin (Reduced Motion / Mobil): Endzustand */

@@ -6,7 +6,7 @@
  */
 export const CHAPTERS = Object.freeze([
   { id: 'capsule', number: '01', anchor: 'top', title: 'Where does this start?', shortTitle: 'The Portal', status: 'live', period: '2018–2026', blurb: 'Eight years of my listening, folded into one tunnel.' },
-  { id: 'rhythm', number: '02', anchor: 'rhythm', title: 'When do I listen?', shortTitle: 'My day', status: 'preview', period: '2026', blurb: 'My loudest hour, and what I skip.' },
+  { id: 'rhythm', number: '02', anchor: 'rhythm', title: 'When do I listen the most?', shortTitle: 'My day', status: 'preview', period: '2026', blurb: 'My loudest hour, and what I skip.' },
   { id: 'gravity', number: '03', anchor: 'gravity', title: 'Whom do I keep orbiting?', shortTitle: 'Artists', status: 'preview', period: '2026', blurb: 'The artists that pull, and who shows up together.' },
   { id: 'eras', number: '04', anchor: 'eras', title: 'How did my taste change?', shortTitle: 'Eras', status: 'preview', period: '2018–2026', blurb: 'Eight years, sorted into the eras I never named.' },
   { id: 'returning', number: '05', anchor: 'returning', title: 'What came back?', shortTitle: 'Comebacks', status: 'preview', period: '2018–2026', blurb: 'Songs I dropped for years and found again.' },

@@ -1,9 +1,9 @@
 <script>
-  import ChapterMark from './ChapterMark.svelte';
   import { onMount } from 'svelte';
   import gsap from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import rhythmData from '../../data/rhythm_2026_preview.json';
+  import ChapterMark from './ChapterMark.svelte';
   import PeakCallout from '../fatfish/PeakCallout.svelte';
   import { cinematicReveal } from '../../motion/cinematicReveal.js';
 
@@ -38,7 +38,7 @@
   let visibleValues = $state([...profiles.ALL.hours.slice(12)]);
   let hoveredHour = $state(null);
   let pinnedHour = $state(null);
-  let openMenu = $state(null);     // 'day' | 'facts' | 'guide' | null
+  let openMenu = $state(null);     // 'day' | null
   let leaveTimer = null;
   let toolbar;
   let revealFinished = false;
@@ -158,6 +158,9 @@
   // kurze Schonfrist, damit man vom Balken zu den Bildern wandern kann, ohne dass sie verschwinden
   function leaveHour() { clearTimeout(leaveTimer); leaveTimer = setTimeout(() => { hoveredHour = null; }, 260); }
 
+  const peakHour = $derived((offset + peakPosition) % 24);
+  const peakLabel = $derived(`${peakHour < 12 ? 'Morning' : peakHour < 18 ? 'Afternoon' : peakHour < 22 ? 'Evening' : 'Night'} peak`);
+  const peakNote = $derived(['SAT','SUN'].includes(selectedDay) ? (selectedPeriod === 'PM' ? 'Weekend, no commute' : 'A slow weekend morning') : (selectedPeriod === 'PM' ? 'Back home, at my desk' : 'My uni commute'));
   function toggleMenu(name) { openMenu = openMenu === name ? null : name; }
   function handleDocumentKey(event) { if (event.key === 'Escape' && openMenu) { openMenu = null; } }
   function handleOutside(event) { if (openMenu && toolbar && !toolbar.contains(event.target)) openMenu = null; }
@@ -210,14 +213,16 @@
   });
 </script>
 
-<section id="chapter-1" class="rhythm-world clock-world" bind:this={root} aria-label="The listening clock">
+<section id="chapter-2" class="rhythm-world clock-world" bind:this={root} aria-label="The listening clock">
   <div class="stage-light" aria-hidden="true"><i class="l1"></i><i class="l2"></i><i class="l3"></i><div class="floor"></div></div>
   <div class="instrument-stage" bind:this={stage}>
     <header class="clock-head rhythm-appear">
-      <div class="chmark"><ChapterMark n={1} title="The listening clock" center /></div>
-      <p class="kicker"><span>TWELVE HOURS AT A TIME</span><i></i><span>{selectedPeriod === 'AM' ? 'MIDNIGHT — NOON' : 'NOON — MIDNIGHT'}</span></p>
-      <h3>Each bar is <em>one hour</em> of a day.</h3>
+      <div class="cm"><ChapterMark n={2} title="The listening clock" center /></div>
+      <h3 class="q">What does a whole day of mine sound like?</h3>
+      <p class="sub">Each bar is one hour of an average day: the longer the bar, the more minutes of music I played. Hover a bar to explore it, click to hold it.</p>
     </header>
+
+
 
     <div class="toolbar rhythm-appear" bind:this={toolbar} role="toolbar" aria-label="Clock controls">
       <div class="has-pop">
@@ -238,37 +243,6 @@
         <i class="thumb" aria-hidden="true"></i>
         <button type="button" aria-pressed={selectedPeriod === 'AM'} onclick={() => select(selectedDay, 'AM')}><strong>AM</strong><small>00–11</small></button>
         <button type="button" aria-pressed={selectedPeriod === 'PM'} onclick={() => select(selectedDay, 'PM')}><strong>PM</strong><small>12–23</small></button>
-      </div>
-
-
-
-      <span class="tb-gap" aria-hidden="true"></span>
-
-      <div class="has-pop">
-        <button type="button" class="tb-btn quiet" aria-haspopup="true" aria-expanded={openMenu === 'facts'} aria-controls="pop-facts" onclick={() => toggleMenu('facts')}>Key figures <i class="chev" aria-hidden="true"></i></button>
-        {#if openMenu === 'facts'}
-          <div class="pop pop-wide" id="pop-facts" role="region" aria-label="Key figures">
-            <div class="fact"><p class="label">DAILY MUSIC TIME · {rhythmData.period}</p><p class="big"><strong>{meanMinutes.toFixed(1)}</strong><span>min</span></p><p class="cap">Average recorded listening per calendar day</p></div>
-            <div class="fact"><p class="label">MOST ACTIVE HOUR</p><p class="big"><strong>{formatHour(overallPeak)}</strong></p><p class="cap">{profile.hours[overallPeak].toFixed(1)} min on average within that hour</p></div>
-            <div class="fact memory"><span class="tag">WHAT I REMEMBER</span><p class="quote">A whole day has its own rhythm. <em>Which hours do I return to?</em></p></div>
-          </div>
-        {/if}
-      </div>
-
-      <div class="has-pop">
-        <button type="button" class="tb-btn quiet" aria-haspopup="true" aria-expanded={openMenu === 'guide'} aria-controls="pop-guide" onclick={() => toggleMenu('guide')}>Guide <i class="chev" aria-hidden="true"></i></button>
-        {#if openMenu === 'guide'}
-          <div class="pop pop-wide" id="pop-guide" role="region" aria-label="How to read the clock">
-            <ol class="steps">
-              <li><b>1</b><span><strong>Longer means more music.</strong> One bar group is one hour of an average day.</span></li>
-              <li><b>2</b><span><strong>Hover or tap a bar</strong> to read that hour in the centre, with my three most-played artists of that hour next to the clock.</span></li>
-              <li><b>3</b><span><strong>Click a bar</strong> to hold that hour. The three artist portraits stay in view; hover one to see the name.</span></li>
-            </ol>
-            <div class="legend" aria-label="Colour legend"><span>LESS</span><i style={`background:linear-gradient(90deg,${COLORS.join(',')})`}></i><span>MORE</span></div>
-            <p class="legend-note"><i></i> Orange = busiest hour of this selection</p>
-            <p class="method-note">Lengths use one linear scale shared by all views. Averages per calendar day, durations split across clock-hour boundaries. Spotify Extended Streaming History, {rhythmData.period}, Europe/Berlin. The music-only filtering is still under review. The data describes recorded listening, not why you listened.</p>
-          </div>
-        {/if}
       </div>
     </div>
 
@@ -360,8 +334,7 @@
 
             <text class="core-eyebrow" x="450" y="386" text-anchor="middle">{hasSelection ? pinnedHour === activeHour && hoveredHour === null ? 'PINNED HOUR' : 'HOUR IN FOCUS' : 'MOST ACTIVE HOUR'}</text>
             <text class="core-hour" x="450" y="472" text-anchor="middle">{formatHour(activeHour)}</text>
-            <text class="core-value" x="450" y="536" text-anchor="middle">{activeValue.toFixed(1)} min</text>
-            <text class="core-foot" x="450" y="568" text-anchor="middle">AVERAGE WITHIN THIS HOUR</text>
+            <text class="core-value" x="450" y="536" text-anchor="middle">≈ {activeValue.toFixed(1)} min</text>
             <text class="dial-numeral" x="450" y="31" text-anchor="middle">12</text>
             <text class="dial-numeral" x="878" y="460" text-anchor="middle">3</text>
             <text class="dial-numeral" x="450" y="889" text-anchor="middle">6</text>
@@ -370,8 +343,8 @@
             <div class="callout-layer">
               <PeakCallout
                 target={lineFor(peakPosition, selectedHours[peakPosition]).outer}
-                label={selectedPeriod === 'PM' ? 'Afternoon peak' : 'Morning peak'}
-                value={`${formatHour(offset + peakPosition)} · ${selectedHours[peakPosition].toFixed(1)} min avg.`}
+                label={peakLabel}
+                value={peakNote}
                 muted={hasSelection}
               />
             </div>
@@ -393,9 +366,11 @@
           {/key}
         {/if}
       </div>
-      <p class="dial-hint" class:done={touched}><i aria-hidden="true"></i>{touched ? 'Click a bar to hold that hour' : 'Hover any bar to read that hour'}</p>
-      <p class="dial-legend">Next to the clock: my <b>top 3 artists</b> in the hour you point at, ranked by minutes listened in 2026.</p>
-
+    <div class="key" aria-label="How to read the clock">
+        <span class="k"><span class="ramp" aria-hidden="true">{#each [0,1,2,3,4] as c, n}<i style="height:{10 + n * 7}px;background:{COLORS[c]}"></i>{/each}</span><span><b>Shorter, violet</b> = less music<br/><b>Longer, pink</b> = more music</span></span>
+        <span class="k"><span class="ramp" aria-hidden="true"><i style="height:38px;background:#FF945A"></i></span><span><b class="or">Orange</b> = the bar with<br/>the most music of the day</span></span>
+        <span class="k"><span class="faces" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Covers</b> next to the clock = my top 3 artists<br/>in the hour you point at (minutes in 2026)</span></span>
+    </div>
     </div>
   </div>
 </section>
@@ -411,25 +386,24 @@
     background:repeating-linear-gradient(90deg,rgba(248,238,232,.08) 0 1px,transparent 1px 70px),repeating-linear-gradient(0deg,rgba(248,238,232,.08) 0 1px,transparent 1px 70px);
     -webkit-mask-image:radial-gradient(ellipse at 50% 100%,#000 0,transparent 68%);mask-image:radial-gradient(ellipse at 50% 100%,#000 0,transparent 68%)}
 
-  .instrument-stage{position:relative;max-width:1400px;margin:0 auto;padding:clamp(3rem,6vw,5rem) clamp(1rem,4vw,3rem) 0;display:flex;flex-direction:column;align-items:center}
+  .instrument-stage{position:relative;max-width:1400px;margin:0 auto;padding:clamp(7rem,14vh,10rem) clamp(1rem,4vw,3rem) clamp(4rem,9vh,7rem);display:flex;flex-direction:column;align-items:center}
+  .cm{margin-bottom:1rem}
+  .clock-world{padding-bottom:clamp(4rem,10vh,8rem)}
   .clock-head{text-align:center;margin-bottom:1.4rem}
-  .chmark{margin-bottom:1rem}
-  .kicker{display:flex;align-items:center;justify-content:center;gap:.9rem;margin:0 0 .8rem;font:700 .64rem var(--font-body,'DM Sans',sans-serif);letter-spacing:.2em;color:#F4B0D0}
-  .kicker i{width:34px;height:1px;background:#FF945A;opacity:.8}
-  .clock-head h3{margin:0;font:650 clamp(1.8rem,3.4vw,3rem)/1.05 var(--font-display,'Syne',sans-serif);letter-spacing:-.05em;color:#FFF3EE}
-  .clock-head h3 em{font:italic 400 1.08em/1 var(--font-editorial,'Instrument Serif',serif);letter-spacing:-.02em;background:linear-gradient(90deg,#F4A9D0,#FF945A);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+  .clock-head h3.q{margin:0 0 .8rem;font:650 clamp(2.2rem,4.2vw,4.2rem)/1.02 var(--font-display,'Syne',sans-serif);letter-spacing:-.05em;color:#FFF3EE}
+  .clock-head .sub{margin:0;font:400 clamp(1rem,1.25vw,1.3rem)/1.4 var(--font-body,'DM Sans',sans-serif);color:#D9C3DF}
+  .clock-head .sub em{font:inherit;font-weight:600;color:#FFE0C8}
 
   /* ---- Werkzeugleiste: alles Erklärende steckt in Dropdowns, die Uhr bleibt im Fokus ---- */
   .toolbar{position:relative;z-index:30;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.55rem;padding:.5rem;border-radius:22px;
     background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.15);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 24px 50px -24px rgba(0,0,0,.75);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3)}
-  .tb-gap{width:1px;height:26px;background:rgba(255,255,255,.14);margin:0 .2rem}
   .has-pop{position:relative}
   .tb-btn{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:0 1rem;border-radius:16px;font:600 .8rem var(--font-body,'DM Sans',sans-serif);color:#F2DCEB;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);transition:background .25s,border-color .25s,transform .25s,color .25s}
   .tb-btn:hover{border-color:rgba(255,185,142,.7);color:#fff;transform:translateY(-1px)}
   .tb-btn[aria-expanded='true']{background:rgba(255,185,142,.16);border-color:rgba(255,185,142,.7)}
   .tb-btn.quiet{border-color:transparent;background:transparent;color:#D9C3DF}
-  .tb-k{font-size:.56rem;letter-spacing:.16em;color:#B79BC4}
+  .tb-k{font-size:.75rem;letter-spacing:.16em;color:#B79BC4}
   .chev{width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .25s}
   [aria-expanded='true'] > .chev{transform:rotate(-135deg) translate(-2px,0)}
   .tb-btn.play{color:#1B0C2C;border-color:transparent;background:linear-gradient(135deg,#FFB98E,#F660B9);box-shadow:0 10px 26px -10px rgba(246,96,185,.8),inset 0 1px 0 rgba(255,255,255,.5);font-weight:700}
@@ -442,38 +416,36 @@
   .seg .thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:13px;background:linear-gradient(135deg,#FFB98E,#F660B9);box-shadow:0 8px 22px -6px rgba(246,96,185,.7);transition:transform .45s cubic-bezier(.3,1.3,.4,1)}
   .seg[data-pos='PM'] .thumb{transform:translateX(100%)}
   .seg button{position:relative;z-index:1;display:flex;align-items:baseline;gap:.4rem;padding:.55rem 1rem;border:0;background:transparent;border-radius:13px;cursor:pointer;color:#D9C3DF;font-family:var(--font-body,'DM Sans',sans-serif)}
-  .seg button strong{font:700 .85rem var(--font-display,'Syne',sans-serif)}.seg button small{font-size:.6rem;letter-spacing:.08em;opacity:.8}
+  .seg button strong{font:700 .85rem var(--font-display,'Syne',sans-serif)}.seg button small{font-size:.75rem;letter-spacing:.08em;opacity:.8}
   .seg button[aria-pressed='true']{color:#1B0C2C}
 
   .pop{position:absolute;top:calc(100% + .7rem);left:0;z-index:40;width:max-content;max-width:min(92vw,360px);padding:1rem;border-radius:20px;
     background:linear-gradient(145deg,rgba(48,28,82,.94),rgba(22,12,40,.96));border:1px solid rgba(255,255,255,.17);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 30px 70px -20px rgba(0,0,0,.85);backdrop-filter:blur(18px);animation:pop-in .28s cubic-bezier(.2,.9,.3,1) both}
   .pop-day{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:.4rem}
-  .pop-day button{min-height:40px;border-radius:12px;font:600 .78rem var(--font-body,'DM Sans',sans-serif);cursor:pointer;color:#D9C3DF;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);transition:all .2s}
+  .pop-day button{min-height:40px;border-radius:12px;font:600 .9rem var(--font-body,'DM Sans',sans-serif);cursor:pointer;color:#D9C3DF;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);transition:all .2s}
   .pop-day .all{grid-column:1/-1}
   .pop-day button:hover{color:#fff;border-color:rgba(255,185,142,.7)}
   .pop-day button.chosen{color:#1B0C2C;border-color:transparent;background:linear-gradient(135deg,#FFB98E,#F660B9);font-weight:700}
-  .pop-wide{width:min(92vw,360px)}
   .has-pop:nth-last-child(-n+2) .pop{left:auto;right:0}
   .fact+.fact{margin-top:.9rem;padding-top:.9rem;border-top:1px solid rgba(255,255,255,.1)}
-  .label{margin:0;font:700 .58rem var(--font-body,'DM Sans',sans-serif);letter-spacing:.16em;color:#D9B4D6}
+  .label{margin:0;font:700 .85rem var(--font-body,'DM Sans',sans-serif);letter-spacing:.16em;color:#D9B4D6}
   .big{margin:.5rem 0 0;display:flex;align-items:baseline;gap:.5rem}
   .big strong{font:650 2.4rem/1 var(--font-display,'Syne',sans-serif);letter-spacing:-.06em;color:#FFF4EF;font-variant-numeric:tabular-nums}
-  .big span{font:italic 400 1.3rem var(--font-editorial,'Instrument Serif',serif);color:#F4A9D0}
+  .big span{font:500 1.3rem var(--font-body,'DM Sans',sans-serif);color:#F4A9D0}
   .cap{margin:.5rem 0 0;font:400 .8rem/1.45 var(--font-body,'DM Sans',sans-serif);color:#B7A0C2}
   .fact.memory{padding:.9rem;border-radius:16px;border:1.5px dashed rgba(255,199,154,.45);background:linear-gradient(150deg,rgba(255,148,90,.14),rgba(246,96,185,.08))}
-  .tag{display:inline-block;font:700 .54rem var(--font-body,'DM Sans',sans-serif);letter-spacing:.16em;color:#FFC79A;border:1.5px solid #FFC79A;border-radius:999px;padding:.25rem .65rem}
-  .quote{margin:.7rem 0 0;font:400 1.35rem/1.2 var(--font-editorial,'Instrument Serif',serif);color:#FFE6D2}.quote em{color:#FFB98E}
+  .tag{display:inline-block;font:700 .85rem var(--font-body,'DM Sans',sans-serif);letter-spacing:.16em;color:#FFC79A;border:1.5px solid #FFC79A;border-radius:999px;padding:.25rem .65rem}
+  .quote{margin:.7rem 0 0;font:500 1.35rem/1.2 var(--font-body,'DM Sans',sans-serif);color:#FFE6D2}.quote em{color:#FFB98E}
   .steps{list-style:none;margin:0;padding:0;display:grid;gap:.8rem}
   .steps li{display:flex;gap:.7rem;font:400 .82rem/1.45 var(--font-body,'DM Sans',sans-serif);color:#CDB8D3}.steps strong{color:#FFE0C8;font-weight:600}
-  .steps b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 .68rem var(--font-body,'DM Sans',sans-serif);color:#1B0C2C;background:linear-gradient(135deg,#FFB98E,#F660B9)}
-  .legend{display:flex;align-items:center;gap:.6rem;margin-top:1.1rem}.legend span{font:700 .54rem var(--font-body,'DM Sans',sans-serif);letter-spacing:.14em;color:#B79BC4}.legend i{flex:1;height:8px;border-radius:99px}
-  .legend-note{display:flex;align-items:center;gap:.5rem;margin:.6rem 0 0;font:500 .7rem var(--font-body,'DM Sans',sans-serif);color:#B7A0C2}.legend-note i{width:12px;height:8px;border-radius:99px;background:#FF945A;box-shadow:0 0 10px #FF945A}
-  .method-note{margin:.9rem 0 0;padding-top:.8rem;border-top:1px solid rgba(255,255,255,.1);font:400 .68rem/1.55 var(--font-body,'DM Sans',sans-serif);color:#9F8AB0}
+  .steps b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 .85rem var(--font-body,'DM Sans',sans-serif);color:#1B0C2C;background:linear-gradient(135deg,#FFB98E,#F660B9)}
+  .legend{display:flex;align-items:center;gap:.6rem;margin-top:1.1rem}.legend span{font:700 .85rem var(--font-body,'DM Sans',sans-serif);letter-spacing:.14em;color:#B79BC4}.legend i{flex:1;height:8px;border-radius:99px}
+  .legend-note{display:flex;align-items:center;gap:.5rem;margin:.6rem 0 0;font:500 .9rem var(--font-body,'DM Sans',sans-serif);color:#B7A0C2}.legend-note i{width:12px;height:8px;border-radius:99px;background:#FF945A;box-shadow:0 0 10px #FF945A}
   .tb-btn:focus-visible,.seg button:focus-visible,.pop button:focus-visible{outline:2px solid #FFD9B8;outline-offset:3px}
 
   /* ---- Uhr: groß, nur leicht geneigt ---- */
-  .dial-area{display:flex;flex-direction:column;align-items:center;width:100%;margin-top:clamp(.6rem,2vh,1.4rem)}
+  .dial-area{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;margin-top:clamp(.6rem,2vh,1.4rem)}
   .dial-scene{width:min(100%,800px,calc(100svh - 130px));min-width:min(100%,360px);perspective:1800px;padding:1% 3% 0}
   .dial-tilt{transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1);will-change:transform}
   .dial-wrap{position:relative;width:100%;aspect-ratio:1;transform-style:preserve-3d;border-radius:50%}
@@ -488,15 +460,15 @@
   .callout-layer{position:absolute;inset:0;transform:translateZ(40px);pointer-events:none}
   .bar-hit{cursor:pointer;outline:none}.bar-hit:focus,.bar-hit:focus-visible{outline:none}
   .kinetic-orbit{transform-origin:450px 450px}.kinetic-orbit-a{animation:orbit 96s linear infinite}.kinetic-orbit-b{animation:orbit 125s linear infinite reverse}.kinetic-dot{transform-origin:450px 450px;animation:orbit 96s linear infinite}
-  .core-eyebrow,.core-foot{font-family:var(--font-body,'DM Sans',sans-serif);font-weight:700;font-size:12px;letter-spacing:2.5px;fill:#E8B8D4}.core-hour{font-family:var(--font-display,'Syne',sans-serif);font-size:82px;font-weight:650;letter-spacing:-5px;fill:#fff6f1;font-variant-numeric:tabular-nums}.core-value{font:italic 400 41px var(--font-editorial,'Instrument Serif',Georgia,serif);fill:#FFB98E}.core-foot{font-size:10px;letter-spacing:1.3px;fill:#C9AACB}.dial-numeral{font:italic 400 32px var(--font-editorial,'Instrument Serif',Georgia,serif);fill:#F0D6E6}
-  .core-track{font:italic 400 22px var(--font-editorial,'Instrument Serif',Georgia,serif);fill:#FFE0C8}.core-artist{font:600 11px var(--font-body,'DM Sans',sans-serif);letter-spacing:1.6px;fill:#C9AACB;text-transform:uppercase}
+  .core-eyebrow,.core-foot{font-family:var(--font-body,'DM Sans',sans-serif);font-weight:700;font-size:15px;letter-spacing:2.5px;fill:#E8B8D4}.core-hour{font-family:var(--font-display,'Syne',sans-serif);font-size:82px;font-weight:650;letter-spacing:-5px;fill:#fff6f1;font-variant-numeric:tabular-nums}.core-value{font:650 36px var(--font-family,'Syne',sans-serif);fill:#FFB98E}.core-foot{font-size:10px;letter-spacing:1.3px;fill:#C9AACB}.dial-numeral{font:600 28px var(--font-family,'Syne',sans-serif);fill:#F0D6E6}
+  .core-track{font:500 20px var(--font-body,'DM Sans',sans-serif);fill:#FFE0C8}.core-artist{font:600 13.5px var(--font-body,'DM Sans',sans-serif);letter-spacing:1.6px;fill:#C9AACB;text-transform:uppercase}
   .wv{animation:wave var(--t,2.4s) ease-in-out var(--dl,0s) infinite;animation-play-state:paused;transform-box:view-box;transition:stroke-opacity .2s ease,stroke-width .2s ease}
   .live .wv{animation-play-state:running}
   .dial-wrap::after{content:'';position:absolute;inset:-1%;border-radius:50%;border:2px solid transparent;pointer-events:none}
   .dial-wrap.locked::after{animation:dial-ring 1.2s cubic-bezier(.2,.8,.2,1)}
-  .dial-hint{display:inline-flex;align-items:center;gap:.7rem;margin:.9rem 0 0;padding:.55rem 1.1rem;border-radius:999px;font:700 .6rem var(--font-body,'DM Sans',sans-serif);letter-spacing:.14em;text-transform:uppercase;color:#E8CFE6;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);text-align:center}
+  .dial-hint{display:inline-flex;align-items:center;gap:.7rem;margin:.9rem 0 0;padding:.6rem 1.2rem;border-radius:999px;font:700 .78rem var(--font-body,'DM Sans',sans-serif);letter-spacing:.14em;text-transform:uppercase;color:#E8CFE6;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);text-align:center}
   .dial-hint i{flex:none;width:8px;height:8px;border-radius:50%;background:#FF945A;box-shadow:0 0 0 0 rgba(255,148,90,.7);animation:ping 1.8s ease-out infinite}
-  .dial-hint.done i{animation:none;background:#F660B9}
+  .dial-hint.done i{animation:none;background:#FFD9BF}
 
 
   /* ---- Song-Karte außen an der Uhr + Mini-Player ---- */
@@ -511,13 +483,19 @@
   .pic{width:var(--s);height:var(--s);border-radius:20px;overflow:hidden;display:grid;place-items:center;transform:translateY(var(--dy)) rotate(var(--rot));
     background:linear-gradient(135deg,#6b3fa8,#F660B9 60%,#FF945A);box-shadow:0 26px 40px -18px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.14),0 0 34px -8px rgba(246,96,185,.55);animation:af-float calc(5.2s + var(--i) * .9s) ease-in-out infinite;animation-delay:calc(var(--i) * -1.4s)}
   .pinned .af:first-child .pic{box-shadow:0 26px 40px -18px rgba(0,0,0,.85),0 0 0 2px rgba(255,148,90,.85),0 0 40px -6px rgba(255,148,90,.6)}
-  .pic img{width:100%;height:100%;object-fit:cover;display:block}.pic span{font:italic 400 2.4rem var(--font-editorial,'Instrument Serif',serif);color:#fff2ed}
-  .af figcaption{position:absolute;left:50%;top:calc(100% + 10px);transform:translate(-50%,6px);white-space:nowrap;padding:.4rem .75rem;border-radius:999px;font:700 .68rem var(--font-body,'DM Sans',sans-serif);color:#FFF2E8;
+  .pic img{width:100%;height:100%;object-fit:cover;display:block}.pic span{font:500 2.4rem var(--font-body,'DM Sans',sans-serif);color:#fff2ed}
+  .af figcaption{position:absolute;left:50%;top:calc(100% + 10px);transform:translate(-50%,6px);white-space:nowrap;padding:.4rem .75rem;border-radius:999px;font:700 .85rem var(--font-body,'DM Sans',sans-serif);color:#FFF2E8;
     background:rgba(20,10,38,.82);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
   .af figcaption small{display:block;margin-top:.15rem;font-weight:500;letter-spacing:.08em;color:#FFB98A}
   .af:hover{z-index:9}.af:hover .pic{filter:brightness(1.08);box-shadow:0 30px 46px -16px rgba(0,0,0,.9),0 0 0 2px rgba(255,255,255,.4),0 0 40px -6px rgba(246,96,185,.7)}
   .af:hover figcaption,.af:focus-within figcaption{opacity:1;transform:translate(-50%,0)}
-  .dial-legend{margin:.7rem 0 0;max-width:520px;text-align:center;font:italic 400 1.05rem/1.35 var(--font-editorial,'Instrument Serif',serif);color:#D9BBD3}
+  .faces{display:inline-flex}.faces i{display:block;width:26px;height:26px;border-radius:6px;background:linear-gradient(135deg,#FFB98E,#F660B9);border:2px solid #1B0C2C;margin-left:-8px}.faces i:first-child{margin-left:0}.faces i:nth-child(2){background:linear-gradient(135deg,#C39BFF,#F660B9)}.faces i:nth-child(3){background:linear-gradient(135deg,#8A64E0,#FFB98E)}
+  .key{position:relative;z-index:5;width:max-content;max-width:94%;margin:1.6rem auto 0;display:flex;flex-wrap:nowrap;justify-content:center;gap:1rem 2.6rem;padding:1rem 1.6rem;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+  .key .k{flex-direction:row;align-items:center;gap:.9rem}.k{display:inline-flex;align-items:flex-end;gap:1rem;font:500 .95rem/1.35 var(--font-body,'DM Sans',sans-serif);color:#F1E2EE;text-align:left}
+  .k b{font-weight:700;color:#fff}.k b.or{color:#FF945A}
+  .k .ramp{display:inline-flex;align-items:flex-end;gap:4px}
+  .k .ramp i{display:block;width:8px;border-radius:4px}
+  .dial-legend{margin:.7rem 0 0;max-width:520px;text-align:center;font:500 1.2rem/1.35 var(--font-body,'DM Sans',sans-serif);color:#D9BBD3}
   .dial-legend b{font-weight:400;color:#FFC79A}
   @keyframes af-in{from{opacity:0;filter:blur(10px);margin-top:26px}to{opacity:1;filter:blur(0);margin-top:0}}
   @keyframes af-float{0%,100%{transform:translateY(var(--dy)) rotate(var(--rot))}50%{transform:translateY(calc(var(--dy) - 12px)) rotate(calc(var(--rot) * -.6))}}
@@ -526,6 +504,6 @@
   @keyframes ping{70%{box-shadow:0 0 0 12px rgba(255,148,90,0)}100%{box-shadow:0 0 0 0 rgba(255,148,90,0)}}
   @keyframes pop-in{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
   @keyframes dial-ring{0%{transform:scale(.9);border-color:rgba(255,148,90,.85);box-shadow:0 0 0 0 rgba(246,96,185,.5)}100%{transform:scale(1.07);border-color:rgba(255,148,90,0);box-shadow:0 0 80px 24px rgba(246,96,185,0)}}
-  @media(max-width:700px){.tb-gap{display:none}.pop{left:50%;transform:translateX(-50%);right:auto!important}.has-pop:nth-last-child(-n+2) .pop{left:50%}.tb-btn{padding:0 .8rem}}
+  @media(max-width:700px){.pop{left:50%;transform:translateX(-50%);right:auto!important}.has-pop:nth-last-child(-n+2) .pop{left:50%}.tb-btn{padding:0 .8rem}}
   @media(prefers-reduced-motion:reduce){.pic,.af{animation:none!important}.kinetic-orbit,.kinetic-dot,.wv,.plate::after,.dial-hint i,.dial-wrap.locked::after,.pop,.play.on .eq i{animation:none!important}.dial-tilt,.seg .thumb,.tb-btn{transition:none!important}}
 </style>

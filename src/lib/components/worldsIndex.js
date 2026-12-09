@@ -3,7 +3,7 @@ import portal from '../data/portal_data.json';
   // Alle Zahlen stammen aus src/lib/data (raye.yearly, gravity.artists, returning, sessions); Quelle je Karte in "src".
 export const worlds = [
   { id: 'rhythm', to: 'rhythm', no: '02', title: 'My day', glyph: 'clock', tint: ['#4a3a8c', '#1d1240', '#3a1f5c'], hero: '17:00', unit: 'my loudest hour',
-    q: 'Which hour is really mine?', guess: 'In the evening, after dinner.', measured: 'The peak is at 17:00, in the late afternoon.', src: 'rhythm_2026_preview.json' },
+    q: 'When do I listen to music the most?', guess: 'In the evening, after dinner.', measured: 'The peak is at 17:00, in the late afternoon.', src: 'rhythm_2026_preview.json' },
   { id: 'gravity', to: 'gravity', no: '03', title: 'Artists', glyph: 'orbit', tint: ['#7a2f7e', '#2a1040', '#5a1f4e'], hero: '3.9×', unit: 'RAYE over #2',
     q: 'Whose music pulls me in the most?', guess: 'Several, fairly evenly.', measured: 'RAYE: 7,386 minutes, #2 has 1,891.', src: 'gravity.json' },
   { id: 'eras', to: 'eras', no: '04', title: 'Eras', glyph: 'vinyl', tint: ['#3a4a9c', '#14204a', '#2a2a6c'], hero: '8', unit: 'eras',

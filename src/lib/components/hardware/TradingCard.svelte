@@ -53,8 +53,13 @@
   .door .face.back { background: linear-gradient(180deg, var(--cb), #0b0716 80%); }
   .door .foil, .door .glare { display: none; }
   /* Eigene Weltfarbe erscheint erst beim Hovern/Fokussieren (Ruhezustand bleibt neutral) */
-  .door .face.front::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .45s ease;
-    background: radial-gradient(120% 70% at 50% 0%, color-mix(in oklab, var(--hc) 75%, #fff 6%), transparent 72%), linear-gradient(180deg, color-mix(in oklab, var(--hc) 30%, #0b0716), transparent 80%); }
+  .door .face.front::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .5s ease; border-radius: inherit;
+    background: radial-gradient(55% 38% at var(--mx, 50%) var(--my, 20%), rgba(255,255,255,.34), transparent 70%),
+      linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,0) 38%),
+      radial-gradient(120% 70% at 50% 0%, color-mix(in oklab, var(--hc) 78%, #fff 8%), transparent 74%),
+      linear-gradient(180deg, color-mix(in oklab, var(--hc) 38%, #0b0716), color-mix(in oklab, var(--hc) 8%, transparent) 85%);
+    backdrop-filter: blur(7px) saturate(1.35); -webkit-backdrop-filter: blur(7px) saturate(1.35);
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.38), inset 0 1.6rem 3rem -1rem rgba(255,255,255,.22); }
   .door .flipper.hov .face.front::after, .door .tilt:focus-within .face.front::after { opacity: .9; }
   @media (prefers-reduced-motion: reduce) { .tilt, .flipper { transition: none; } }
 </style>

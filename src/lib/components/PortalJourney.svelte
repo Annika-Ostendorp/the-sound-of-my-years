@@ -551,13 +551,13 @@
     transform:translateY(var(--title-y,40px)) scale(var(--title-scale,.963));
     filter:blur(var(--title-blur,6px));
     text-shadow:0 8px 50px rgba(3,0,8,.65),0 0 80px rgba(225,107,186,.10); }
-  .arrival-title em { font-weight:400; color:#f4c1dd; font-style:italic; }
+  .arrival-title em { font-weight:650; color:#f4c1dd; font-style:normal; }
   .arrival-rule { display:block; width:clamp(80px,10vw,150px); height:2px;
     background:linear-gradient(90deg,transparent,#ffbfad,#e4a7e8,transparent);
     box-shadow:0 0 20px rgba(255,159,214,.45); margin:clamp(1.7rem,4vh,3.1rem) 0 1.25rem;
     transform:scaleX(var(--rule-scale,0)); transform-origin:center;
   }
-  .arrival-subtitle { font-family:var(--font-editorial,'Instrument Serif',Georgia,serif); font-style:italic; font-weight:400; margin:0;
+  .arrival-subtitle { font-family:var(--font-body,'DM Sans',sans-serif); font-style:normal; font-weight:500; margin:0;
     font-size:clamp(1rem,1.65vw,1.5rem); line-height:1.5; color:#e9d2e9; letter-spacing:.005em;
     opacity:var(--subtitle-opacity,0); transform:translateY(var(--subtitle-y,18px)); }
   .finale-hint { position:absolute; z-index:7; left:50%; bottom:clamp(2.5rem,6.5vh,5rem);
@@ -571,7 +571,7 @@
     background:radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,160,110,.42) 0%, rgba(246,96,185,.22) 38%, transparent 72%); opacity:var(--horizon,0); }
   .arrival-overline { display:inline-flex; align-items:center; }
   .arrival-overline b { margin-right:1.1em; padding:.3em .8em; border-radius:999px; background:#FFB98E; color:#100B1E; font-weight:800; letter-spacing:.06em; }
-  .arrival-title { font-family:var(--font-editorial,'Instrument Serif',Georgia,serif); letter-spacing:-.045em; }
+  .arrival-title { font-family:var(--font-family,'Syne',sans-serif); font-weight:650; letter-spacing:-.05em; line-height:1; }
   .arrival-title em { background:linear-gradient(90deg,#FFB98E,#F660B9); -webkit-background-clip:text; background-clip:text; color:transparent; padding-right:.12em; }
   .arrival-day { display:flex; align-items:flex-end; gap:clamp(3px,.45vw,7px); height:clamp(46px,8vh,84px); margin:clamp(1.6rem,4vh,3rem) 0 .5rem;
     opacity:var(--rule-scale,0); transform:scaleY(calc(.35 + var(--rule-scale,0)*.65)); transform-origin:50% 100%; }

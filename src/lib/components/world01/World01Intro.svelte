@@ -167,8 +167,8 @@
   .eyebrow .num { font: 700 .95rem var(--font-family, 'Syne', sans-serif); letter-spacing: .06em; color: #100B1E; background: #FFB98E; border-radius: 999px; padding: .25rem .7rem; }
   .eyebrow i { display: block; width: 40px; height: 1px; background: #FFB98E; opacity: .7; }
   h2 { margin: clamp(1rem, 2.6vh, 1.6rem) 0 0; font: 650 clamp(3.2rem, min(10vw, 17vh), 10rem)/.96 var(--font-family, 'Syne', sans-serif); letter-spacing: -.06em; color: #FFF6F0; text-shadow: 0 6px 60px rgba(16,11,30,.55); }
-  h2 em { font: italic 400 1.08em/1 var(--font-editorial, 'Instrument Serif', serif); background: linear-gradient(90deg, #FFB98E, #F660B9); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -.02em; padding-right: .12em; }
-  .lead { margin: clamp(1rem, 2.4vh, 1.8rem) 0 0; max-width: 28ch; font: 400 clamp(1.3rem, min(2.4vw, 4vh), 2.4rem)/1.22 var(--font-editorial, 'Instrument Serif', serif); color: #EBD3E6; }
+  h2 em { font: inherit; background: linear-gradient(90deg, #FFB98E, #F660B9); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -.02em; padding-right: .12em; }
+  .lead { margin: clamp(1rem, 2.4vh, 1.8rem) 0 0; max-width: 28ch; font: 500 clamp(1.3rem, min(2.4vw, 4vh), 2.4rem)/1.22 var(--font-body, 'DM Sans', sans-serif); color: #EBD3E6; }
 
   .day { margin-top: clamp(1rem, 2.6vh, 1.8rem); width: fit-content; }
   .bars { display: flex; align-items: flex-end; gap: clamp(3px,.45vw,7px); height: clamp(46px, 8vh, 84px); }
@@ -185,7 +185,7 @@
 
   .src { margin: .9rem 0 0; font: 600 .58rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .16em; color: #9F8AB0; }
   .note { position: relative; margin: clamp(.6rem, 2vh, 1.6rem) 0 0 clamp(2rem, 14vw, 12rem); display: flex; align-items: flex-start; gap: .4rem; width: fit-content; }
-  .script { font: 400 clamp(1.7rem, 3vw, 2.8rem)/1.05 var(--font-hand, 'Mansalva', cursive); color: #FFD9B8; transform: rotate(-4deg); padding-top: .4rem; }
+  .script { font: 650 clamp(1.7rem, 3vw, 2.8rem)/1.05 var(--font-family, 'Syne', sans-serif); color: #FFD9B8; transform: rotate(-4deg); padding-top: .4rem; }
   .arrow { width: clamp(6.5rem, 11vw, 9.5rem); flex: none; }
 
   /* Ohne Animation: alles sofort sichtbar */

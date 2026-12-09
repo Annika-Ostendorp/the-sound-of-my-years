@@ -55,18 +55,17 @@
     {:else if kind === 'sleeves'}<div class="sl a"></div><div class="sl b"></div><div class="sl c"></div>{/if}
   </div>
   {#if bars}<div class="daybars" aria-hidden="true"><div class="bars">{#each bars as b}<i class:peak={b.peak} style:--h={b.h}></i>{/each}</div><span class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></span></div>{/if}
-  <div class="num" aria-hidden="true">{numeral}</div>
   <div class="in">
-    <p class="eye rv" style="--i:0"><b class="pl">{numeral}</b>{eyebrow.split(' · ')[0]}<span></span>{eyebrow.split(' · ').slice(1).join(' · ')}</p>
+    <p class="eye rv" style="--i:0"><b class="en">{numeral}</b>{eyebrow.split(' · ').slice(1).join(' · ') || eyebrow}</p>
     <h2 class="rv" style="--i:1">{title}<br /><em>{em}</em></h2>
     <p class="lead rv" style="--i:3">{lead}</p>
     {#if chips.length}
-      <div class="chips rv" style="--i:4">
+      <div class="chips rv" style="--i:6">
         {#each chips as c}<a class="chip" href={`#${c.id}`}><b>{c.n}</b>{c.label}</a>{/each}
       </div>
     {/if}
     {#if pv}
-      <button class="hear rv" class:on={playing} onclick={hear} aria-pressed={playing} style="--i:5">
+      <button class="hear rv" class:on={playing} onclick={hear} aria-pressed={playing} style="--i:9">
         <span class="eq" aria-hidden="true"><s></s><s></s><s></s><s></s></span>
         <span class="tx"><b>{playing ? 'Playing' : 'Hear a bit'}</b><small>{pv.title} · {pv.artist}</small></span>
       </button>
@@ -82,21 +81,22 @@
   /* weiche Kanten: oben aus dem Dunkel hinein, unten in die Fläche der Welt */
   .we::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 24vh; z-index: -1; background: linear-gradient(#100B1E, transparent); pointer-events: none; }
   .vis { position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%); opacity: 0; transition: opacity 2s ease .2s; } .on .vis { opacity: 1; }
-  .num { position: absolute; right: 3vw; top: 3vh; font: 800 clamp(10rem, 26vw, 30rem)/.8 var(--font-family, 'Syne', sans-serif); letter-spacing: -.08em; color: color-mix(in oklab, var(--a1) 9%, transparent); -webkit-text-stroke: 2.5px color-mix(in oklab, var(--a1) 70%, transparent); opacity: .9; z-index: -1; user-select: none; }
+  .eye .en { display: inline-flex; align-items: center; justify-content: center; min-width: 3rem; height: 2.1rem; margin-right: 1.1em; padding: 1px .9rem 0; border-radius: 999px; background: #FFB98E; color: #100B1E; font: 800 .95rem/1 var(--font-body, 'DM Sans', sans-serif); letter-spacing: .06em; }
   .in { max-width: min(1900px, 92vw); width: 100%; margin: 0 auto; position: relative; }
-  .eye { display: flex; align-items: center; gap: .9rem; margin: 0; font: 700 clamp(.8rem, .9vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .24em; color: var(--a1); }
+  .eye { display: flex; align-items: center; gap: .9rem; margin: 0; font: 700 clamp(.85rem, .95vw, 1.1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .24em; color: var(--a1); }
   .eye span { width: 40px; height: 1.5px; background: var(--a1); opacity: .7; }
   .eye .pl { font: 700 1.15em var(--font-family, 'Syne', sans-serif); letter-spacing: .06em; color: var(--bg); background: var(--a1); border-radius: 999px; padding: .28em .8em; margin-right: .3rem; }
   h2 { margin: 1.4rem 0 0; font: 650 clamp(3.2rem, 9vw, 11rem)/.94 var(--font-family, 'Syne', sans-serif); letter-spacing: -.06em; color: #FFF3EE; }
-  h2 em { font: italic 400 1.04em/1 var(--font-editorial, 'Instrument Serif', serif); letter-spacing: -.02em; background: linear-gradient(90deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .16em; }
-  .lead { margin: 1.6rem 0 0; max-width: 36ch; font: 400 clamp(1.4rem, 2.5vw, 3rem)/1.2 var(--font-editorial, 'Instrument Serif', serif); color: #E6D0E4; }
+  h2 em { font: inherit; letter-spacing: inherit; background: linear-gradient(90deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .16em; }
+  .lead { margin: 1.6rem 0 0; max-width: 36ch; font: italic 400 clamp(1.5rem, 2.3vw, 2.4rem)/1.25 var(--font-editorial, 'Instrument Serif', serif); color: #E6D0E4; }
   .chips { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2.6rem; }
-  .chip { display: inline-flex; align-items: baseline; gap: .6rem; padding: .7rem 1.3rem; border-radius: 999px; text-decoration: none; color: #FFE0C8; border: 1.5px solid color-mix(in oklab, var(--a1) 60%, transparent); font: 700 clamp(.78rem, .9vw, 1.05rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .14em; text-transform: uppercase; transition: background .25s, transform .25s; background: rgba(255,255,255,.04); }
+  .chip { display: inline-flex; align-items: baseline; gap: .6rem; padding: .7rem 1.3rem; border-radius: 999px; text-decoration: none; color: #FFE0C8; border: 1.5px solid color-mix(in oklab, var(--a1) 60%, transparent); font: 700 clamp(.85rem, .9vw, 1.05rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .14em; text-transform: uppercase; transition: background .25s, transform .25s; background: rgba(255,255,255,.04); }
   .chip b { font: 700 1.15em var(--font-family, 'Syne', sans-serif); color: var(--a1); letter-spacing: 0; }
   .chip:hover { background: color-mix(in oklab, var(--a1) 22%, transparent); transform: translateY(-2px); }
   .chip:focus-visible { outline: 2px solid #FFC79A; outline-offset: 3px; }
-  .hint { position: absolute; left: 0; right: 0; bottom: 2.2rem; text-align: center; margin: 0; font: 700 clamp(.7rem, .8vw, 1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .26em; text-transform: uppercase; color: #CDB5D2; }
+  .hint { opacity: 0; transition: opacity 1.2s ease 2.4s; position: absolute; left: 0; right: 0; bottom: 2.2rem; text-align: center; margin: 0; font: 700 clamp(.85rem, .9vw, 1rem) var(--font-body, 'DM Sans', sans-serif); letter-spacing: .26em; text-transform: uppercase; color: #CDB5D2; }
   .hint span { display: inline-block; margin-left: .4rem; animation: bob 1.8s ease-in-out infinite; color: var(--a1); }
+  .on .hint { opacity: 1; }
   @keyframes bob { 50% { transform: translateY(5px); } }
 
   .daybars { position: absolute; right: clamp(1.4rem, 7vw, 8rem); bottom: clamp(5rem, 14vh, 9rem); z-index: 1; width: min(34vw, 30rem); }
@@ -104,7 +104,7 @@
   .daybars .bars i { display: block; width: 3.2%; height: calc(var(--h) * 100%); border-radius: 99px; background: linear-gradient(180deg, color-mix(in oklab, var(--a2) 80%, white), color-mix(in oklab, var(--a3) 85%, #000)); transform-origin: bottom; transform: scaleY(0); transition: transform 1.4s cubic-bezier(.16,1,.3,1); }
   .on .daybars .bars i { transform: scaleY(1); } .daybars .bars i:nth-child(n) { transition-delay: calc(.3s + var(--n, 0) * 0s); }
   .daybars .bars i.peak { background: linear-gradient(180deg, #FFD0A8, var(--a1)); box-shadow: 0 0 26px color-mix(in oklab, var(--a1) 70%, transparent); }
-  .daybars .axis { display: flex; justify-content: space-between; margin-top: .6rem; font: 600 .62rem var(--font-body,'DM Sans',sans-serif); letter-spacing: .16em; color: #A98DB6; }
+  .daybars .axis { display: flex; justify-content: space-between; margin-top: .6rem; font: 600 .85rem var(--font-body,'DM Sans',sans-serif); letter-spacing: .12em; color: #B9A3C6; }
   @media (max-width: 900px) { .daybars { left: 1.4rem; right: 1.4rem; width: auto; bottom: 6rem; opacity: .7; } }
   /* rings (ersetzt durch Aura, Klasse bleibt für alte Kinds) */
   .rings i, .vis > i { position: absolute; left: 50%; top: 50%; width: 60vmin; height: 60vmin; margin: -30vmin; border-radius: 50%; border: 1px solid color-mix(in oklab, var(--a3) 45%, transparent); animation: pull 9s linear infinite; opacity: 0; }
@@ -141,18 +141,20 @@
   @keyframes spin { to { rotate: 360deg; } }
   @media (max-width: 900px) { .vis { opacity: .5 !important; } }
   @media (prefers-reduced-motion: reduce) { .vis > i, .rec, .sw, .arch span, .hint span, .mq::after, .deco i { animation: none; } .rec, .sw, .arch, .cur, .sl, .arm { transition: none; } }
-  .hear { display: inline-flex; align-items: center; gap: .9rem; margin-top: 1.6rem; padding: .55rem 1.3rem .55rem .7rem; border-radius: 999px; border: 1.5px solid color-mix(in oklab, var(--a2) 60%, transparent); background: rgba(255,255,255,.05); color: #FFE9DA; cursor: pointer; text-align: left; max-width: 100%; transition: background .25s, transform .25s; }
-  .hear:hover, .hear.on { background: color-mix(in oklab, var(--a2) 24%, transparent); transform: translateY(-2px); }
-  .hear:focus-visible { outline: 2px solid #FFC79A; outline-offset: 3px; }
-  .eq { display: flex; align-items: flex-end; gap: 2px; width: 2.6rem; height: 2.6rem; padding: .7rem .65rem; border-radius: 50%; background: var(--a2); box-sizing: border-box; flex: none; }
-  .eq s { display: block; flex: 1 1 0; min-width: 0; height: 30%; background: var(--bg); border-radius: 2px; text-decoration: none; }
+  .clock .chips { max-width: min(58vw, 860px); }
+  /* Hörprobe: bewusst leise – kleiner Textlink unter den Kapiteln, keine Pille */
+  .hear { display: inline-flex; align-items: center; gap: .7rem; margin-top: 1.6rem; padding: .3rem 0; border: 0; background: none; color: #CDB5D2; cursor: pointer; text-align: left; max-width: 100%; font: 500 .9rem/1.2 var(--font-body, 'DM Sans', sans-serif); transition: color .25s; }
+  .hear:hover, .hear.on { color: #FFE9DA; }
+  .hear:focus-visible { outline: 2px solid #FFC79A; outline-offset: 4px; border-radius: 6px; }
+  .eq { display: flex; align-items: flex-end; gap: 2px; width: 1.1rem; height: 1rem; flex: none; }
+  .eq s { display: block; flex: 1 1 0; min-width: 0; height: 40%; background: var(--a1); border-radius: 2px; text-decoration: none; }
   .hear.on .eq s { animation: eqb .9s ease-in-out infinite; } .hear.on .eq s:nth-child(2) { animation-delay: -.3s; } .hear.on .eq s:nth-child(3) { animation-delay: -.6s; } .hear.on .eq s:nth-child(4) { animation-delay: -.15s; }
+  .tx { display: inline-flex; align-items: baseline; gap: .6rem; min-width: 0; } .tx b { font: 700 .85rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--a1); white-space: nowrap; }
+  .tx small { font: 500 .9rem var(--font-body, 'DM Sans', sans-serif); color: #B9A3C6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @keyframes eqb { 0%,100% { height: 25%; } 50% { height: 100%; } }
-  .tx { display: grid; line-height: 1.15; min-width: 0; } .tx b { font: 700 .72rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; text-transform: uppercase; }
-  .tx small { font: 500 .8rem var(--font-body, 'DM Sans', sans-serif); color: #D9C2DA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @media (prefers-reduced-motion: reduce) { .hear.on .eq s { animation: none; height: 70%; } }
   /* Inhalte erscheinen von selbst, sobald der Einstieg im Bild ist (nicht erst nach weiterem Scrollen) */
-  .rv { opacity: 0; transform: translateY(26px); filter: blur(10px); transition: opacity .9s ease, transform 1s cubic-bezier(.16,1,.3,1), filter .9s ease, background .25s; transition-delay: calc(var(--i, 0) * .14s); }
+  .rv { opacity: 0; transform: translateY(26px); filter: blur(10px); transition: opacity .9s ease, transform 1s cubic-bezier(.16,1,.3,1), filter .9s ease, background .25s; transition-delay: calc(var(--i, 0) * .2s); }
   .on .rv { opacity: 1; transform: none; filter: none; }
   @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; filter: none; transition: none; } }
   /* sleeves: unten rechts, damit keine Schrift überdeckt wird */

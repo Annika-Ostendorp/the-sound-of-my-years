@@ -53,7 +53,7 @@
   .arrow-box { position: absolute; }
   .note { position: absolute; margin: 0; width: 30%; display: flex; flex-direction: column; gap: .5em; transform: rotate(-4deg); text-align: left; }
   .note.right { align-items: flex-end; text-align: right; transform: rotate(3deg); }
-  .script { display: flex; flex-direction: column; font-family: var(--font-hand, 'Mansalva', cursive); font-size: clamp(1.1rem, 4.4cqw, 2.1rem); line-height: .95; color: #FFD9B8; text-shadow: 0 2px 18px rgba(10,4,20,.9); }
+  .script { display: flex; flex-direction: column; font-family: var(--font-editorial, 'Instrument Serif', serif); font-style: italic; font-weight: 400; letter-spacing: 0; font-size: clamp(1.1rem, 4.4cqw, 2.1rem); line-height: .95; color: #FFD9B8; text-shadow: 0 2px 18px rgba(10,4,20,.9); }
   .note.right .script { align-items: flex-end; }
-  .value { font-family: var(--font-body, 'DM Sans', sans-serif); font-size: clamp(.58rem, 1.55cqw, .74rem); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #F8EEE8; line-height: 1.5; text-shadow: 0 2px 12px rgba(10,4,20,.95); }
+  .value { font-family: var(--font-body, 'DM Sans', sans-serif); font-size: clamp(.8rem, 2cqw, 1.05rem); font-weight: 600; letter-spacing: .02em; color: #F8EEE8; line-height: 1.5; text-shadow: 0 2px 12px rgba(10,4,20,.95); }
 </style>

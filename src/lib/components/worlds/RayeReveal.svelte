@@ -40,7 +40,7 @@
   .s3 .mq span, .s4 .mq span { opacity: 1; transform: none; animation: flash 1.1s ease-out both; animation-delay: calc(var(--i) * .65s); }
   @keyframes flash { 0% { filter: brightness(3.2) blur(2px); } 100% { filter: none; } }
   .mq span::after { content: attr(data-t); position: absolute; inset: 0; background: radial-gradient(circle, #fff6d0 0 .016em, #ffc86a .026em, rgba(255,160,70,0) .045em) 0 0 / .085em .085em; -webkit-background-clip: text; background-clip: text; color: transparent; animation: twk 2.8s ease-in-out infinite; text-shadow: none; } @keyframes twk { 50% { filter: brightness(.75); } }
-  .q { position: absolute; left: 0; right: 0; top: 50%; margin: -1.6rem 0 0; text-align: center; padding: 0 1.4rem; font: italic 400 clamp(1.8rem, 4.2vw, 4.4rem)/1.1 var(--font-editorial, 'Instrument Serif', serif); color: #F6E7CF; opacity: 0; transform: translateY(14px); filter: blur(8px); transition: opacity 1.1s ease, transform 1.2s ease, filter 1.1s ease; }
+  .q { position: absolute; left: 0; right: 0; top: 50%; margin: -1.6rem 0 0; text-align: center; padding: 0 1.4rem; font: 650 clamp(1.8rem, 4.2vw, 4.4rem)/1.1 var(--font-family, 'Syne', sans-serif); color: #F6E7CF; opacity: 0; transform: translateY(14px); filter: blur(8px); transition: opacity 1.1s ease, transform 1.2s ease, filter 1.1s ease; }
   .s1 .q { opacity: 1; transform: none; filter: none; } .s2 .q, .s3 .q, .s4 .q { opacity: 0; filter: blur(10px); transition-duration: .8s; }
   .cap { position: absolute; left: 0; right: 0; bottom: clamp(5.5rem, 17vh, 9rem); margin: 0; display: grid; justify-items: center; gap: .1rem; text-align: center; opacity: 0; transform: translateY(14px); transition: opacity 1.2s ease, transform 1.2s ease; }
   .s4 .cap { opacity: 1; transform: none; }

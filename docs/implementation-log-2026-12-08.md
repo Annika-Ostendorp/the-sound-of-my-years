@@ -42,3 +42,29 @@
 - Hörprobe: Start um 180 ms entprellt (vorbeistreifen startet nichts), Stopp auch beim Verlassen der ganzen Kartenreihe; `spStop()` prüft 3,5 s lang nach und pausiert erneut, falls der Spotify-Embed verspätet startet.
 - Kartenauswahl: Farben reduziert – Karten im Ruhezustand neutral (dunkles Glas), eigene Weltfarbe nur bei Hover/Fokus (`glow` in TradingCard); Buttons als Outline in Pfirsich statt Pink; "you" in Pfirsich; Aura gedämpft.
 - Kartenauswahl: Sound-Button aktiv in Pfirsich (statt Pink), Überschrift "Where do you wanna start?", Hintergrund-Aura wieder farbig wie zuvor.
+- World 02 / Kapitel 2 (WaveformClock): „Key figures“- und „Guide“-Popover, Kicker und Method-Note entfernt (nahmen Ergebnisse vorweg); stattdessen eine Fußzeile (Legende + Datenhinweis in einem Satz).
+- WaveformClock: Hinweistexte auf Desktop umgestellt („Hover a bar…“, „Click a bar to hold…“); Legende neben der Uhr gekürzt; PM-Label für Wochentage „Back home, at my desk“, AM „Uni commute“.
+- WorldEntrance (alle Welten): Ziffer verkleinert und oben rechts frei von der Grafik, nicht mehr abgeschnitten.
+- ChapterMark: „CH“-Kürzel und Wort „CHAPTER“ entfernt (doppelt zur Nummer 2/4), Schrift auf ~14 px.
+- World 02: ChapterMark in Kapitel 1/2 entfernt (Chips im Entry übernehmen die Navigation); Frage Karte/Drawer: „When do I listen to music the most?“; Kapitel-1-Frage: „Morning, afternoon, evening or night: which one would I bet on?“
+- WaveformClock: visuelle Legende unter der Uhr (Mini-Balken „länger, pinker = mehr Musik“, orange Balken „my busiest hour“, 15 px) statt Textzeile; Datenhinweis separat darunter; PM-Label „Back home“ (kürzer, brach sonst auf 5 Zeilen um).
+- MemoryCheck: Tipp der Autorin gesetzt (Morning).
+- World 02 finalisiert: Frage-Pille „THE QUESTION“ entfernt; in der Uhr ist die Frage jetzt die große Überschrift („What does a whole day of mine sound like?“), „Each bar is one hour…“ nur noch kleine Unterzeile.
+- Uhr: neue Legende unter dem Zifferblatt (Farbverlauf-Balken + oranger Balken, ≥16 px, in Kasten); Datenhinweis „2026-01-01 to … Spotify extended streaming history“ entfernt.
+- PeakCallout: Titel automatisch nach Stunde („Afternoon peak“ etc.), darunter die eigene Notiz („Back home, at my desk“ / „My uni commute“ / Wochenende); die Zeitangabe 17:00 steht nur noch im Kreis; Notiz-Schrift größer.
+- Kapitel 1 (MemoryCheck): Pille entfernt, Frage größer, Inhaltsbreite auf Uhr-Breite (Lautsprecher verdeckte den Anfang); Tipp „morning“.
+- WorldEntrance (alle Welten): große Ziffer entfernt; Nummer steht wie bei World 01 vor dem Eyebrow („02 | LISTENING PATTERNS“).
+- World 02 Kapitel 3 (SeasonsAmp): Frage groß als Überschrift, „The year has a volume knob.“ als kleine Zeile; Marke, „THE QUESTION“-Pille und versteckte How-to/Note-Buttons entfernt; stattdessen sichtbare Beschriftungen (Knopf, Balken, Monate). Jahreszeit-Name neutral; Monatsboxen schwarz, Rahmen in Jahreszeitfarbe, kleine Leiste = Minuten.
+- World 02 Kapitel 4 (SkipsMeter): Frage groß, Marke/Pille/Buttons entfernt, sichtbare Bildunterschriften; rotierende schwarze Scheiben hinter den Covern entfernt.
+- Gemeinsames Kapitel-Muster für World 02 in worlds/world.css (.vch-head.center, .vch-sub, .lkey/.lk): große Frage + eine kleine Erklärzeile + sichtbare Legende unten; keine Info-Buttons/Mini-Infos.
+- WaveformClock: Sub-Zeile „Each bar is one hour of a day. Hover a bar to explore it, click to hold it.“; Hinweis-Pille unter der Uhr entfernt (doppelt).
+- SeasonsAmp: Header zentriert wie Uhr, Zahlenblock unter dem Regler entfernt, Legende (Balken/Monatsbox) unten.
+- SkipsMeter: Header zentriert, Receipt entfernt, Legende (Nadel/Balken, Skip-Split) unten.
+- MemoryCheck-Frage mit Kontext: „When do I think I listen to the most music: morning, afternoon, evening or night?“
+- WorldEntrance: Nummer als Pille (wie World 01).
+- ChapterMark neu: gefüllte Pille mit weißer Nummer + Kapitelname (wie Entry-Nummer, gleicher Verlauf); in den vier Kapiteln von World 02 wieder eingesetzt, Titel = Chip-Namen im Entry.
+- WorldEntrance: Nummer als gefüllte Pille, weiße Zahl.
+- Überschriften vereinheitlicht (Syne 650, -.05em, gleiche Größe) in world.css (.vch-h), BeatScreen (.line/.ask), MemoryCheck/Uhr; Kursiv-Akzent immer Pfirsich→Pink.
+- MemoryCheck: Frage einzeilig, Inhalt mit Seitenabstand neben Studio-Lautsprechern, mehr Luft unten; Sub „Morning, afternoon, evening or night.“
+- Seasons: Hover-Tooltip an den Balken (Minuten pro Stunde); Skips: Cover ohne Rahmen, Stunden-Auswahl als Regler statt Balken (Balken waren nicht repräsentativ).
+- Pillen angeglichen an Portal-Stil: Entry = gefüllt Pfirsich (#FFB98E) mit dunkler Zahl; Kapitel-Marken = nur umrandet.
