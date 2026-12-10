@@ -6,9 +6,9 @@
 
 The Sound of My Years is an interactive information-design project that explores the relationship between personal memory and recorded music-listening history. Instead of recreating a conventional yearly statistics dashboard, it invites visitors to travel through a cinematic time capsule, discover patterns in my Spotify listening behaviour, and compare what I thought I knew with what the data actually shows.
 
-The experience focuses on **2026**, with historical Spotify records from **2018-2026** providing context for changing listening habits, rediscovered songs, and a dedicated chapter about RAYE.
+The site is desktop-only. The experience focuses on **2026**, with historical Spotify records from **2018-2026** providing context for changing listening habits, rediscovered songs, and a dedicated chapter about RAYE.
 
-> **Project status (21 November 2026):** Early Svelte implementation / working vertical slice. The scroll-driven Liquid Glass portal and its memory fragments are implemented. *The Rhythm of My Day* currently uses **synthetic, clearly labelled demonstration data**. The remaining data worlds and final Spotify data integration are in development. This is not yet a finished or deployed experience.
+> **Status (10 December 2026):** Final version. Seven data worlds plus an opening portal and a closing tape archive, built with Svelte 5. Published via GitHub Pages from `main` after the final review.
 
 ## The idea: Liquid Memories
 
@@ -18,31 +18,20 @@ The experience begins with a question: *What if my music remembers more than I d
 
 The aesthetic takes inspiration from cinematic digital experiences and expressive music storytelling, including Spotify Wrapped, while developing an independent visual language and data narrative. Motion should reveal meaning, never replace it.
 
-## The eight-scene journey
+## The journey
 
-| Scene | Main concept | Planned exploration |
+| World | Title | Question it answers |
 | --- | --- | --- |
-| 01 - Fragments of My Memory | Enter the time capsule | A scroll-driven portal and personal memory questions |
-| 02 - The Rhythm of My Day | Listening patterns | A 24-hour listening clock, weekdays and musical fingerprints |
-| 03 - The Gravity of Music | Artist relationships | An orbital artist race and recorded same-session musical neighbours |
-| 04 - The Eras I Never Named | Musical time | A Time Lens, evolving artist preferences and Musical Deja Vu |
-| 05 - The Songs That Found Their Way Back | Rediscovery | Return arcs, The First Spark and long-term invisible favourites |
-| 06 - RAYE: The Artist Who Stayed | A personal artist story | Historical listening, solo/featured tracks, and personal memory kept distinct from recorded evidence |
-| 07 - The Listening Rabbit Hole | Session pathways | Replays, artist transitions, branching listening paths and loops |
-| 08 - Expectation vs. Reality | Final reveal | Three original Spotify hypotheses compared with verified results |
+| 01 | The Portal | Entry: what if my music remembers more than I do? |
+| 02 | A day measured in music | When do I listen, and how long do songs survive? |
+| 03 | Artist gravity | Which artists pull hardest, and who always shows up together? |
+| 04 | The eras I never named | How did my taste change over eight years? |
+| 05 | Back again | Which songs keep coming back? |
+| 06 | The one who stayed | RAYE: the artist behind 16 % of my minutes |
+| 07 | The rabbit hole | What do my 2026 listening sessions look like? |
+| 08 | What I expected | Seven guesses, checked against the data |
 
-**Important:** This table describes the full planned experience, not eight completed implementations. Visualisations will be based on documented data definitions and verified values, rather than fabricated or decorative relationships.
-
-## What currently works
-
-- A **Svelte 5** single-page application built with **Vite**.
-- A full-screen **Three.js / GLSL** portal effect adapted from a working standalone HTML prototype developed with Claude.
-- Scroll progress controlled with **GSAP ScrollTrigger**, including four personal memory fragments timed to appear during the tunnel sequence.
-- A transition into a first radial **SVG** listening-clock prototype with weekday selection.
-- A static image fallback if WebGL is unavailable or the visitor requests reduced motion, plus a **Skip to the Data** link.
-- A preserved copy of the original HTML proof of concept for visual comparison.
-
-**Not yet implemented:** verified Spotify data binding for the radial clock, the remaining interactive chapters, production deployment, and full accessibility/performance testing.
+At the end, the seven worlds appear as cassettes in an archive.
 
 ## Technology
 
@@ -55,7 +44,7 @@ The aesthetic takes inspiration from cinematic digital experiences and expressiv
 | Tailwind CSS v4 + custom CSS | Layout, design tokens and visual styling |
 | SVG | First radial chart prototype and future data visuals |
 | D3.js | Installed for upcoming data-driven interactive visualisations |
-| Python | Planned local Spotify preprocessing and generation of privacy-reviewed data aggregates |
+| Python | Local Spotify data aggregation scripts and review checks |
 
 ## Run locally
 
@@ -95,6 +84,14 @@ npm run preview   # Preview the production build locally
 
 Run these checks after significant code changes. The build output in `dist/` is generated and should not be committed.
 
+#### Recommended browser
+
+The site is designed for **desktop Safari** and is tested the same way in current **Google Chrome**. Both show all covers and play every song through the embedded Spotify player. **Firefox** (with Enhanced Tracking Protection) can block the Spotify embed and remote cover images, so some songs and covers may be missing there. For the full experience:
+
+- use Safari or Chrome on a desktop or laptop (the site is not built for phones),
+- allow audio/autoplay for the page and click *Sound on* once,
+- stay logged in to Spotify in the same browser to hear full songs instead of 30-second previews.
+
 ### Common troubleshooting
 
 - **`npm` not found:** install or update Node.js, then reopen the terminal.
@@ -102,36 +99,55 @@ Run these checks after significant code changes. The build output in `dist/` is 
 - **Blank/slow portal:** check browser WebGL support and the assets under `public/portal/`. Test in an up-to-date Chrome or Safari browser.
 - **No animation:** check the system's *Reduce Motion* setting, which activates the static alternative.
 
-## Project structure (current implementation)
+## Project structure
 
 ```text
 .
-├── docs/
-│   └── implementation-log-2026-11-21.md
-├── prototypes/
-│   └── liquid-glass-original.html
-├── public/
-│   └── portal/
-│       ├── capsule.jpg
-│       └── tunnel.jpg
+├── docs/            log/ (daily implementation logs), etappen/ (early build steps), audits/ (design and text audits)
+├── public/          portal images, previews, RAYE concert media
+├── schemas/         JSON schemas for the published data files
+├── scripts/         Python: data aggregation, covers, previews, validation
 ├── src/
 │   ├── lib/
 │   │   ├── components/
-│   │   │   ├── PortalJourney.svelte
-│   │   │   └── RhythmPreview.svelte
-│   │   └── portal/
-│   │       └── shaders.js
+│   │   │   ├── shared/      BeatScreen, ChapterMark, WorldEntrance, world.css
+│   │   │   ├── worlds/      one folder per world: rhythm, gravity, eras, returning, raye, rabbit, expectation
+│   │   │   ├── portal/      portal journey, world pack, exit
+│   │   │   ├── site/        header, navigation, footer
+│   │   │   ├── archive/     cassette archive
+│   │   │   └── hardware/    shared controls, trading card, sound effects
+│   │   ├── data/            reviewed JSON aggregates
+│   │   └── portal/          shaders
 │   ├── App.svelte
 │   ├── app.css
 │   └── main.js
-├── .gitignore
-├── index.html
-├── jsconfig.json
-├── package.json
-└── vite.config.js
+├── .github/workflows/deploy-pages.yml
+└── index.html, package.json, vite.config.js
 ```
 
-The **original standalone portal** is retained under `prototypes/`; the same visual effect has been separated into image assets, shaders, and a Svelte component. The original shader code is deliberately preserved until visual parity has been checked.
+## Data scripts
+
+Raw Spotify exports stay on my computer and are never committed. Python scripts in `scripts/` turn them into the small JSON files in `src/lib/data/`:
+
+```bash
+python3 scripts/build_spark_picker.py "<path to Spotify Extended Streaming History>"
+python3 scripts/build_sessions_2026.py "<path>"
+python3 scripts/fetch_track_covers.py      # song covers
+python3 scripts/fetch_world_images.py      # artist and album images
+python3 scripts/fetch_previews.py          # 30-second previews
+python3 scripts/validate_public_data.py    # check before publishing
+```
+
+The fetch scripts need internet access to Apple and Spotify.
+
+## Deployment
+
+`.github/workflows/deploy-pages.yml` builds the site and publishes it to GitHub Pages on every push to `main` (or manually via *Actions → Run workflow*). It stops if a data file still contains `REVIEW_REQUIRED`. In the repository settings, *Pages → Source* must be set to **GitHub Actions**.
+
+## Preview and project links
+
+- **Current source:** [feature/data-worlds](https://github.com/Annika-Ostendorp/the-sound-of-my-years/tree/feature/data-worlds)
+- **Live site:** https://annika-ostendorp.github.io/the-sound-of-my-years/
 
 ## Data ethics and privacy
 
@@ -143,9 +159,9 @@ The final website uses **Spotify Extended Streaming History** as its sole publis
 - Recorded playback is evidence of **listening activity**, not proof of emotions, real-life events, or the first time I heard a song.
 - Missing periods and partial-year coverage must be made clear. A first **observed** play is not necessarily a first-ever listen.
 - The source material covers 2018-2026, but the semester project's main analytical focus is 2026.
-- The current demo clock uses **synthetic values**, not Spotify measurements.
+- Data coverage runs from 2018-02-09 to 2026-11-17; 2026 is incomplete.
 
-The imagery used in the portal also requires a rights review before any public release. The fact that the GitHub repository is private does not replace that review.
+The imagery used in the portal also requires a rights review before a public website release. The GitHub repository is already public, so code and existing assets must also be reviewed.
 
 ## Design process and documentation
 
@@ -164,16 +180,6 @@ The diary distinguishes **conceptual visuals**, **working prototypes**, and **ve
 ### AI-assisted development
 
 Claude supported the standalone Three.js/GLSL portal prototype. ChatGPT supported research, data processing, design iteration, Blender experimentation and integration into the initial Svelte application. Design choices, testing, interpretation and responsibility for the final outcome remain part of the documented student process.
-
-## Next milestones
-
-1. **Portal polish:** compare the Svelte rendering with the original prototype, refine the scroll timings and typography of the memory fragments, and improve the transition into the first data world.
-2. **Verified listening clock:** replace the synthetic radial-chart values with locally calculated and checked Spotify aggregates.
-3. **Five interactive music worlds:** implement meaningful data encodings, interaction and scene-specific motion.
-4. **RAYE chapter and finale:** separate personal recollection from recorded evidence and evaluate the original hypotheses.
-5. **Final quality review:** responsiveness, contrast, reduced motion, keyboard interactions, performance, privacy and deployment.
-
-**Target submission: 11 December 2026.**
 
 ---
 

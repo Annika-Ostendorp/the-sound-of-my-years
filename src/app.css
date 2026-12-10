@@ -5,6 +5,8 @@
   --font-family: 'Syne', sans-serif;
   --font-editorial: 'Instrument Serif', Georgia, serif;
   --font-body: 'DM Sans', sans-serif;
+  /* Persönliche Handschrift (Fatfish-Prinzip): Pfeil-Notizen, Randbemerkungen. */
+  --font-hand: 'Mansalva', 'Caveat', cursive;
   color: #f5ebf9;
   background-color: #05020a;
   font-synthesis: none;
@@ -25,7 +27,7 @@ a { color: inherit; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--peach); outline-offset: 5px; }
 ::selection { background: #bd78a3; color: #0d0714; }
 .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-.site-footer { min-height: 130px; display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; align-items:center; padding:2rem 6vw; color:#a48eae; font-size:.7rem; letter-spacing:.14em; border-top:1px solid #392744; }
+.site-footer { min-height: 130px; display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; align-items:center; padding:2rem 6vw; color:#a48eae; font-size:0.75rem; letter-spacing:.14em; border-top:1px solid #392744; }
 .site-footer a { text-decoration:none; color:#f1c7d8; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
 
@@ -55,4 +57,9 @@ html {
 
 .data-label {
   font-family: var(--font-body);
+}
+
+html { scroll-padding-top: 90px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
