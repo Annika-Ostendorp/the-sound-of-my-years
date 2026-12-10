@@ -2,17 +2,21 @@
   // Eingang einer Welt: jede Welt hat ihr eigenes Eingangsbild (kind), das beim Betreten weich einläuft.
   // kind: rings | vinyl | jukebox | curtain | spiral | sleeves | marquee
   import { onMount } from 'svelte';
+  import RayeDoorDemo from './RayeDoorDemo.svelte';
   import Aura from '../hardware/Aura.svelte';
   import previews from '../../data/worlds/previews.json';
   import { setSound, soundOn, playSample, preload, stop, subscribe, subscribeEnabled } from '../hardware/soundFx.js';
   import { findPreview } from '../../audio/preview.js';
   // Eintritts-Songs je Welt: Fallback, wenn previews.json keinen Eintrag hat (live bei Apple gesucht).
-  const ENTRY_PICKS = { rhythm: ['Click Clack Symphony.', 'RAYE'], gravity: ['Here Comes The Night', 'Agnes'], eras: ['Overdrive', 'Maggie Rogers'], returning: ['Eastside', 'benny blanco'], raye: ['I Will Overcome.', 'RAYE'], rabbit: ['Champion', 'BLACKPINK'], expectation: ['Merry Go Round', 'BTS'] };
+  const ENTRY_PICKS = { rhythm: ['Click Clack Symphony.', 'RAYE'], gravity: ['Here Comes The Night', 'Agnes'], eras: ['Overdrive', 'Maggie Rogers'], returning: ['Eastside', 'benny blanco'], raye: ['Winter Woman.', 'RAYE'], rabbit: ['Champion', 'BLACKPINK'], expectation: ['Merry Go Round', 'BTS'] };
+  import raye from '../../data/worlds/raye.json';
   import './world.css';
   let { id = '', kind = 'rings', eyebrow = '', numeral = '02', title = '', em = '', lead = '', chips = [], palette = {}, hint = 'scroll to enter', bars = null } = $props();
   const HOURS = [.22, .14, .1, .08, .08, .12, .26, .42, .5, .46, .4, .44, .6, .52, .56, .62, .78, 1, .86, .7, .62, .5, .38, .3];
   const DESK = [1, .82, .66, .58, .46, .38, .3, .22];
   const COMEBACK = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  const RM = raye.monthly.filter((m) => m.month >= '2023-01'), RMAX = Math.max(...RM.map((m) => m.minutes));
+  const RPT = RM.map((m, i) => `${((i + 0.5) / RM.length) * 100},${100 - (m.minutes / RMAX) * 100}`).join(' L'), RAREA = `M0.5,100 L${RPT} L99.5,100 Z`, RLINE = `M${RPT}`;
   const ORBITS = [{ a: 44, b: 20, r: -25, t: 11, d: 2.6 }, { a: 66, b: 34, r: 40, t: 17, d: 2.2 }, { a: 86, b: 46, r: -60, t: 24, d: 3 }, { a: 102, b: 60, r: 12, t: 33, d: 2 }];
   let on = $state(false), host, now = $state(null), snd = $state(false), vis = $state(false), paused = $state(false), done = $state(false);
   const WID = { '02': 'rhythm', '03': 'gravity', '04': 'eras', '05': 'returning', '06': 'raye', '07': 'rabbit', '08': 'expectation' };
@@ -22,6 +26,7 @@
   const stored = $derived.by(() => { const w = WID[numeral] ?? '', p = previews[w + ':entry'], pick = ENTRY_PICKS[w]; return p && (!pick || (nz(p.title).startsWith(nz(pick[0])) && /acoustic|live|remix|sped|slowed/i.test(p.title) === /acoustic|live|remix|sped|slowed/i.test(pick[0]))) ? p : null; });
   const pv = $derived(stored ?? live);
   // Eintritts-Hörprobe: eigener Song pro Welt (previews.json, Schlüssel "<welt>:entry"). Klick = an/aus, beim Verlassen der Welt stoppt sie.
+  const nice = (t = '') => (/^where is my husband/i.test(t) ? 'WHERE IS MY HUSBAND!' : t);
   const playing = $derived(!!pv && now === pv.url);
   // Startet von selbst, sobald der Einstieg im Bild ist (Ton an); jederzeit pausierbar; beim Verlassen stoppt er.
   $effect(() => { if (playing) done = true; });
@@ -52,7 +57,7 @@
     {:else if kind === 'scale'}<div class="sc"><svg viewBox="-110 -105 220 125"><path class="arc" d="M -100 0 A 100 100 0 0 1 100 0" />{#each Array(31) as _, i}<line class="tk" x1="0" y1={i % 5 === 0 ? -100 : -96} x2="0" y2="-90" transform="rotate({-90 + i * 6})" />{/each}<line class="gs" x1="0" y1="0" x2="0" y2="-88" /><line class="ds" x1="0" y1="0" x2="0" y2="-92" /><circle class="pv" r="4" /></svg></div>
     {:else if kind === 'vinyl'}<div class="rec"><div class="lbl"></div></div><div class="arm"></div>
     {:else if kind === 'jukebox'}<div class="arch"><span></span><span></span><span></span><span></span></div>
-    {:else if kind === 'curtain'}<div class="cur l"></div><div class="cur r"></div><div class="spot"></div>
+    {:else if kind === 'curtain'}<div class="cur l"></div><div class="cur r"></div><div class="spot"></div><div class="rmo" aria-hidden="true"><RayeDoorDemo /></div>
     {:else if kind === 'marquee'}<div class="drape"></div><div class="steps"></div><div class="beamL"></div><div class="beamR"></div>
     {:else if kind === 'spiral'}<div class="sw"></div><div class="sw s2"></div>
     {:else if kind === 'comeback'}<div class="crt" aria-hidden="true">{#each COMEBACK as n}<i class:up={n === 5} style="--n:{n}"><b></b></i>{/each}</div>
@@ -71,7 +76,7 @@
     {#if pv}
       <button class="hear rv" class:on={playing} onclick={hear} aria-pressed={playing} style="--i:9">
         <span class="eq" aria-hidden="true"><s></s><s></s><s></s><s></s></span>
-        <span class="tx"><b>{playing ? 'Playing' : 'Hear a bit'}</b><small>{pv.title} · {pv.artist}</small></span>
+        <span class="tx"><b>{playing ? 'Playing' : 'Hear a bit'}</b><small>{nice(pv.title)} · {pv.artist}</small></span>
       </button>
     {/if}
   </div>
@@ -193,5 +198,10 @@
   .crt i.up b { opacity: 1; background: radial-gradient(circle, var(--a2) 0 14%, var(--a1) 15% 100%); box-shadow: 0 0 2.4rem color-mix(in oklab, var(--a1) 60%, transparent); }
   @keyframes crtIn { to { opacity: .85; transform: translateY(0) rotate(calc((var(--n) - 4) * 1.6deg)); } } @keyframes crtUp { 0%, 100% { transform: translateY(0) rotate(1.6deg); } 40%, 70% { transform: translateY(-16%) rotate(0deg); } }
   .comeback .lead { max-width: 52ch; }
+  /* curtain (RAYE): ihre Monate als Balken zwischen Glühbirnen, erst dunkel, dann Licht */
+  .rmo { position: absolute; right: 8vw; top: 9vh; width: min(40vw, 62vh); height: auto; display: grid; grid-template-rows: 1fr auto; gap: .8rem; z-index: 1; }
+  .rb { height: 100%; display: grid; align-content: center; gap: 1.4vh; } .rb i { display: block; height: 3.6vh; width: var(--w); border-radius: 0 6px 6px 0; background: linear-gradient(90deg, #8a1634, #F25C6E); box-shadow: 0 0 1.2rem rgba(242,92,110,.45); transform-origin: left; animation: rgrow 2.2s cubic-bezier(.3,.7,.2,1) calc(.5s + var(--d)) both; } @keyframes rgrow { from { transform: scaleX(0); } } .rb svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 0 1.2rem rgba(255,138,152,.5)); animation: rwipe 2.6s cubic-bezier(.3,.7,.2,1) .6s both; } @keyframes rwipe { from { clip-path: inset(-10% 100% 0 0); } to { clip-path: inset(-10% 0 0 0); } }
+  .rb:has(.eb) { display: flex; align-items: flex-end; justify-content: center; gap: 2.4vw; height: 100%; } .eb { --s: .5; flex: none; width: 8vw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #12050c 0 9%, #F25C6E 10% 100%); box-shadow: 0 0 0 3px rgba(255,240,220,.7), 0 0 2rem rgba(242,92,110,.4); transform-origin: 50% 100%; animation: ebg 7s cubic-bezier(.3,.7,.2,1) infinite; } .eb.e2 { --s: .75; background: radial-gradient(circle, #12050c 0 9%, #FFC25C 10% 100%); animation-delay: .4s; } .eb.e3 { --s: 1.25; background: radial-gradient(circle, #12050c 0 9%, #FFF3E4 10% 100%); animation-delay: .8s; } .eb.e4 { --s: .55; background: radial-gradient(circle, #12050c 0 9%, #8FA6E8 10% 100%); animation-delay: 1.2s; } @keyframes ebg { 0% { transform: scale(.05); } 55%, 85% { transform: scale(var(--s)); } 100% { transform: scale(.05); } }
+  .bulbs { display: flex; justify-content: space-between; border-top: 1px solid rgba(233,185,106,.35); padding-top: .7rem; } .bulbs b { width: .55vw; min-width: .4rem; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff6d0 0 25%, #ffc25c 55%, rgba(255,160,70,0) 100%); animation: rtw 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * .17s); } @keyframes rtw { 50% { opacity: .35; } }
   @media (prefers-reduced-motion: reduce) { .crt i.up { animation: crtIn 1.2s both; } }
 </style>

@@ -76,7 +76,6 @@ export const worlds = [
   { n: '06', name: 'The one who stayed', glyph: 'star', tint: ['#a8283e', '#3a0a16', '#7a1d2b'], cards: [
     { title: 'Month by month', hero: fmt(y(2026).minutes), cap: 'minutes of RAYE in 2026', rows: [R('2025', fmt(y(2025).minutes) + ' min'), R('2024', fmt(y(2024).minutes) + ' min'), R('First heard', `${raye.firstObserved.title} · ${dateLabel(raye.firstObserved.date)}`, true)] },
     { title: 'Rewind', hero: (mp['2026'].raye / mp['2025'].raye).toLocaleString('en-US', { maximumFractionDigits: 1 }) + '×', cap: '1 Jan to 16 Nov, 2026 vs. 2025', rows: [R('2025', fmt(mp['2025'].raye) + ' min'), R('2026', fmt(mp['2026'].raye) + ' min')] },
-    { title: 'The viewfinder', hero: dateLabel(raye.concert.date), cap: 'Berlin concert', rows: [R('RAYE that month', fmt(jan.minutes) + ' min'), R('Peak month', monthLabel(raye.peak.month))] },
     { title: 'The tapes', hero: fmt(tops[0].minutes), cap: `minutes on ${tops[0].title}`, rows: [R('Next', tops[1].title, true), R('Then', tops[2].title, true), R('Closest on the shelf', nameOf(raye.neighboursAll[0][0]), true)] }
   ] },
   { n: '07', name: 'The rabbit hole', glyph: 'radio', tint: ['#3a6a9c', '#14123a', '#6a2a8c'], cards: [

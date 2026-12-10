@@ -9,6 +9,7 @@
   import Cover from '../portal/Cover.svelte';
   import { hoverPlay } from '../hardware/hoverPlay.js';
   import SongPreview from '../hardware/SongPreview.svelte';
+  import { setSound } from '../hardware/soundFx.js';
   import { cinematicReveal } from '../../motion/cinematicReveal.js';
   import pickFile from '../../data/worlds/spark_picker.json';
   import monthTop from '../../data/worlds/month_top10.json';
@@ -53,12 +54,14 @@
 
   // ---------- First Spark ----------------------------------------------------------------------------------------
   const ST = returning.firstSpark.types;
-  const KINDS = [['immediate', 'Love at first listen', 'Three plays in the first week, and I played it most within the first two months.'], ['slow', 'Slow burners', 'A quiet start; I played it most three or more months after the first listen.'], ['lasting', 'Long companions', 'Played in four or more different years.']];
+  // Nur der Anfang zählt (nicht, wie lange ein Song blieb): Gipfel im Monat der ersten Wiedergabe oder im Monat danach = sofort, sonst gewachsen.
+  const KINDS = [['fast', 'Love at first listen', 'My peak month came within 2 months of the first listen.'], ['grow', 'Grew on me', 'My peak month came 2 to 11 months later.'], ['late', 'Late bloomer', 'My peak month came a year or more later.']];
+  function startKind(e) { const m = (ym) => { const [y, mo] = ym.split('-').map(Number); return y * 12 + mo; }; const d = m(e.peak) - m(e.first.slice(0, 7)); return d <= 1 ? 'fast' : d <= 11 ? 'grow' : 'late'; }
   // Ratespiel: erst Künstler:in, dann Song, dann raten. Auswahl kommt aus spark_picker.json (scripts/build_spark_picker.py, privat, nicht in Git).
   const roster = (() => {
-    if (pickFile) return pickFile.artists.filter((a) => a.artistId !== 'julien-bam').map((a) => ({ id: a.artistId, name: pickFile.directory?.[a.artistId] ?? nameOf(a.artistId), songs: a.songs }));
+    if (pickFile) return pickFile.artists.filter((a) => a.artistId !== 'julien-bam').map((a) => ({ id: a.artistId, name: pickFile.directory?.[a.artistId] ?? nameOf(a.artistId), songs: a.songs.map((e) => ({ ...e, kind: startKind(e) })) }));
     const by = {};
-    for (const k of KINDS.map((x) => x[0])) for (const e of ST[k].examples) (by[e.artistId] ??= []).push({ ...e, kind: k, lastMonth: e.life.at(-1)[0] });
+    for (const k of ['immediate', 'slow', 'lasting']) for (const e of ST[k].examples) (by[e.artistId] ??= []).push({ ...e, kind: startKind(e), lastMonth: e.life.at(-1)[0] });
     return Object.entries(by).map(([id, songs]) => ({ id, name: nameOf(id), songs }));
   })();
   let pa = $state(null), ps = $state(null), guess = $state(null);
@@ -68,9 +71,8 @@
   const fact = $derived.by(() => {
     if (!ex) return '';
     const pm = Math.max(0, mIdx(ex.peak) - mIdx(ex.first.slice(0, 7))), first = dateLabel(ex.first);
-    if (ex.kind === 'immediate') return `First played on ${first}. I played it most in ${monthLabel(ex.peak)}${pm === 0 ? ', the same month' : pm === 1 ? ', a month later' : `, ${pm} months later`}.`;
-    if (ex.kind === 'slow') return `First played on ${first}, then quiet. I played it most in ${monthLabel(ex.peak)}, ${pm} months later.`;
-    return `First played on ${first}. Still in my listening in ${ex.lastMonth.slice(0, 4)}, across ${ex.years} different years.`;
+    if (ex.kind === 'fast') return `First played on ${first}. I played it most in ${monthLabel(ex.peak)}${pm === 0 ? ', the same month' : ', a month later'}.`;
+    return `First played on ${first}. I played it most in ${monthLabel(ex.peak)}, ${pm >= 24 ? `${Math.floor(pm / 12)} years` : `${pm} months`} later.`;
   });
   const choose = (a) => { pa = a; ps = null; guess = null; };
   const another = () => { ps = null; guess = null; };
@@ -109,7 +111,7 @@
   <WorldEntrance kind="comeback"
     eyebrow="WORLD FIVE · REDISCOVERY" numeral="05" title="The songs that" em="found their way back."
     lead="Songs fall silent for years and then return. Others never reach the top and still never leave."
-    chips={[{ id: 'returning-arcs', n: '01', label: 'The record crate' }, { id: 'returning-spark', n: '02', label: 'Three kinds of songs' }, { id: 'returning-top', n: '03', label: 'Top of the month' }, { id: 'returning-invisible', n: '04', label: 'Invisible favourites' }]}
+    chips={[{ id: 'returning-arcs', n: '01', label: 'The record crate' }, { id: 'returning-spark', n: '02', label: 'Two kinds of songs' }, { id: 'returning-top', n: '03', label: 'Top of the month' }, { id: 'returning-invisible', n: '04', label: 'Invisible favourites' }]}
     palette={{ a1: '#8DB8A2', a2: '#CFE3D8', a3: '#4F7F6A' }} />
 
   <BeatScreen shape="rings" ask={`Of ${fmt(returning.returnsFound)} songs that went quiet for a year, how many came back and stayed?`} value={returning.strongReturns} line="came back and stayed." em="Which ones?" guess="A handful." colors={['#8DB8A2', '#4F7F6A', '#CFE3D8']} bpm={8} />
@@ -159,7 +161,7 @@
     <div id="returning-spark" class="vch">
       <div class="vch-head center">
         <div use:cinematicReveal><ChapterMark n={2} title="Three kinds of songs" center /></div>
-        <h3 class="vch-h" use:cinematicReveal>Some hit at once. <em>Some grow. Some stay.</em></h3>
+        <h3 class="vch-h" use:cinematicReveal>Some hit at once. <em>Some grow. Some bloom late.</em></h3>
         <p class="vch-sub" use:cinematicReveal>Every song I played 8+ times since 2018 began in one of three ways. Pick one of my {roster.length} most played music artists, then a song, and guess.</p>
       </div>
       <div class="stage2" use:cinematicReveal={{ y: 40 }}>
@@ -177,7 +179,7 @@
             <p class="gask">Choose a song by {pa.name}.</p>
             <div class="sgs">
               {#each pa.songs as sg, i}
-                <button class="sgb" onclick={() => (ps = i)}><Cover src={coverOf(pa.id, sg.title)} label={pa.name} size="clamp(3rem, 6vh, 4.4rem)" /><b>{sg.title}</b></button>
+                <button class="sgb" onclick={() => { setSound(true); ps = i; }}><Cover src={coverOf(pa.id, sg.title)} label={pa.name} size="clamp(3rem, 6vh, 4.4rem)" /><b>{sg.title}</b></button>
               {/each}
             </div>
             <button class="again" onclick={() => (pa = null)}>Other artist</button>
@@ -187,7 +189,7 @@
             <div class="gq">
               <Cover src={coverOf(ex.artistId, ex.title)} label={pa.name} size="clamp(11rem, 32vh, 21rem)" />
               <p class="tw-big">{ex.title}</p><p class="tw-note">{pa.name}</p>
-              <SongPreview title={ex.title} artist={pa.name} tone="#8DB8A2" />
+              <SongPreview title={ex.title} artist={pa.name} tone="#8DB8A2" auto />
             </div>
             <div class="ga">
               <p class="gask">How did my story with this song begin?</p>
@@ -195,7 +197,7 @@
                 {#each KINDS as [k, label, rule]}
                   <button class="kc" class:right={guess && k === ex.kind} class:wrong={guess === k && k !== ex.kind} class:dim={guess && guess !== k && k !== ex.kind} disabled={!!guess} onclick={() => (guess = k)}>
                     <span class="kl">{label}</span><small>{rule}</small>
-                    {#if guess && k === ex.kind}<b>{pct(ST[k].share, 0)} of my songs</b>{/if}
+                    
                   </button>
                 {/each}
               </div>

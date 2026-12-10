@@ -12,7 +12,7 @@
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return; io.disconnect();
       stage = 1;
-      tms.push(setTimeout(() => (stage = 2), 2200), setTimeout(() => (stage = 3), 3400), setTimeout(() => { stage = 4; const t0 = performance.now(); const step = (n) => { const k = Math.min(1, (n - t0) / 1800); plays = Math.round(top.plays * (1 - Math.pow(1 - k, 4))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }, 3400 + 4 * 650 + 500));
+      tms.push(setTimeout(() => (stage = 2), 900), setTimeout(() => (stage = 3), 1500), setTimeout(() => { stage = 4; const t0 = performance.now(); const step = (n) => { const k = Math.min(1, (n - t0) / 1800); plays = Math.round(top.plays * (1 - Math.pow(1 - k, 4))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }, 1500 + 4 * 220 + 300));
     }, { threshold: 0.35 }); io.observe(host);
     return () => { io.disconnect(); tms.forEach(clearTimeout); };
   });
@@ -37,7 +37,7 @@
   .beam.l { left: 18vw; transform: rotate(8deg); transform-origin: 50% 0; } .beam.r { right: 18vw; transform: rotate(-8deg); transform-origin: 50% 0; }
   .mq { margin: 0; width: 100%; display: flex; justify-content: center; align-items: center; gap: .02em; font: 800 min(21vw, 40vh)/.9 var(--font-family, 'Syne', sans-serif); letter-spacing: 0; position: relative; padding: 0 2vw; box-sizing: border-box; white-space: nowrap; }
   .mq span { position: relative; display: block; color: #efe3d2; opacity: 0; transform: scale(.9); text-shadow: 0 .03em 0 #b9a58f, 0 .06em 0 #8b7a68, 0 .1em .12em rgba(0,0,0,.7), 0 0 .5em rgba(255,200,120,.35); transition: opacity .12s linear, transform .7s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i) * .65s); }
-  .s3 .mq span, .s4 .mq span { opacity: 1; transform: none; animation: flash 1.1s ease-out both; animation-delay: calc(var(--i) * .65s); }
+  .s3 .mq span, .s4 .mq span { opacity: 1; transform: none; animation: flash .6s ease-out both; animation-delay: calc(var(--i) * .22s); }
   @keyframes flash { 0% { filter: brightness(3.2) blur(2px); } 100% { filter: none; } }
   .mq span::after { content: attr(data-t); position: absolute; inset: 0; background: radial-gradient(circle, #fff6d0 0 .016em, #ffc86a .026em, rgba(255,160,70,0) .045em) 0 0 / .085em .085em; -webkit-background-clip: text; background-clip: text; color: transparent; animation: twk 2.8s ease-in-out infinite; text-shadow: none; } @keyframes twk { 50% { filter: brightness(.75); } }
   .q { position: absolute; left: 0; right: 0; top: 50%; margin: -1.6rem 0 0; text-align: center; padding: 0 1.4rem; font: 650 clamp(1.8rem, 4.2vw, 4.4rem)/1.1 var(--font-family, 'Syne', sans-serif); color: #F6E7CF; opacity: 0; transform: translateY(14px); filter: blur(8px); transition: opacity 1.1s ease, transform 1.2s ease, filter 1.1s ease; }
