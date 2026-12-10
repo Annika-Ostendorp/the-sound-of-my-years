@@ -8,7 +8,7 @@
   import { setSound, soundOn, playSample, preload, stop, subscribe, subscribeEnabled } from '../hardware/soundFx.js';
   import { findPreview } from '../../audio/preview.js';
   // Eintritts-Songs je Welt: Fallback, wenn previews.json keinen Eintrag hat (live bei Apple gesucht).
-  const ENTRY_PICKS = { rhythm: ['Click Clack Symphony.', 'RAYE'], gravity: ['Here Comes The Night', 'Agnes'], eras: ['Overdrive', 'Maggie Rogers'], returning: ['Eastside', 'benny blanco'], raye: ['Winter Woman.', 'RAYE'], rabbit: ['Champion', 'BLACKPINK'], expectation: ['Merry Go Round', 'BTS'] };
+  const ENTRY_PICKS = { rhythm: ['Click Clack Symphony.', 'RAYE'], gravity: ['Here Comes The Night', 'Agnes'], eras: ['Overdrive', 'Maggie Rogers'], returning: ['Eastside', 'benny blanco'], raye: ['Winter Woman.', 'RAYE'], rabbit: ['Foreigner', 'BAYLI'], expectation: ['Merry Go Round', 'BTS'] };
   import raye from '../../data/worlds/raye.json';
   import './world.css';
   let { id = '', kind = 'rings', eyebrow = '', numeral = '02', title = '', em = '', lead = '', chips = [], palette = {}, hint = 'scroll to enter', bars = null } = $props();

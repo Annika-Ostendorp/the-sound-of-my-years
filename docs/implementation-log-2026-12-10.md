@@ -206,3 +206,101 @@
 - Song-Chip höher (bottom 25svh), damit er weder die Info noch die Zeitleiste berührt.
 - „WHERE IS MY HUSBAND!“ überall in Versalien (offizielle Schreibweise; Berlin-Caption, Tür, Song-Chip, Hörproben-Pille).
 - Automatischer Test: Überlappung Info/Song-Chip/Zeitleiste bei 7 Scrollpositionen × 3 Viewports (1280×720, 1470×956, 1920×1080): keine.
+
+## Runde 47 – Welt 07: Designsystem angeglichen
+- Analyse: Konzept (Session-Sturz + fünf Gewohnheiten) bleibt. Überschneidungen: Stundenverteilung der Session-Starts gehört zu Welt 01 (nicht verwendet); RAYE nur Randnotiz.
+- Kapitel 1 (`RabbitDive`): Zusammenfassung nach der Session ohne zweite Farbstreifen-Leiste (`.strip2` entfernt); die Leiste im Player bleibt.
+- Kapitel 2 (`HabitScreens`): Radio-Optik entfernt (Drehregler, „ON AIR“-Lampe, LED-Streifen, Courier, Chrom-Ringe). Stattdessen die Sprache der übrigen Welten: Kicker, Titel, große Zahl mit Anteilsbalken, Diagramm in Weltfarben (Blau→Violett), DM-Sans-Anzeige beim Hover. Fünf Einzelfarben auf eine Akzentfarbe reduziert, Screenhöhe 86→78svh.
+
+## Runde 47 – Welt 07 (Rabbit hole): an das Designsystem angeglichen
+- Analyse: Inhalt und Dive bleiben (Wunsch). Abweichungen zu W05/W06: linksbündiger Kapitelkopf mit „THE QUESTION“-Label (brach um) und „How to read this“-Aufklapper; drei Akzentfarben (Blau/Violett/Pink + peachfarbene 07-Pille); Teal-Aura im Dive; kein `--wa` an der Section.
+- Kapitelköpfe wie W05: `vch-head center`, ChapterMark `center`, Titel + eine Unterzeile (Anleitung steckt in der Unterzeile, kein Aufklapper).
+- Eine Weltfarbe: `--wa:#8F86FF`, Palette Indigo-Violett (`#A29BF0 / #D4CFFF / #6B5FD6`) in Entrance, Sections, Beat-Screens, Habit-Charts; Teal/Peach/Pink-Reste im Dive entfernt (Aura, Wellen, „Back again“-Pille, Trail-Ringe).
+- Nach dem Durchlauf einer Session verschwinden Farbbalken und Künstler-Legende (die Zusammenfassung zeigt dieselben Zahlen); während des Falls bleiben sie.
+- Entry-Song: GO – BLACKPINK statt Champion (`ENTRY_PICKS` in `WorldEntrance.svelte`; Vorschau `go|blackpink` liegt in `previews_all.json`).
+- Aufräumen offen: großer ungenutzter Radio-CSS-Block in `RabbitHoleWorld.svelte` (Klassen .hole, .radw, .rad, .tun, .onair …).
+
+## Runde 48 – Welt 07: Feedback-Runde (Höhe, Fall-Tempo, Zusammenfassung, Sendepult, Beats)
+- Kapitel 1 passt jetzt in einen Bildschirm (Kopf + Bühne + Steuerung; gemessen bei 1280×720, 1470×956, 1920×1080). Bühne, Cover, Trail kompakter.
+- „Fall in“ schaltet den Ton ein; mit Ton bleibt jeder Song 15 s (Hörprobe `len=16`), ohne Ton 1,8 s pro Song.
+- Zusammenfassung sitzt jetzt in der Bühne statt darunter: fünf gleich breite Karten (Songs, Artists, Minutes, Replays, Most songs) plus Zeile „On repeat“ mit den konkret wiederholten Songs und Anzahl. „Came back“ heißt jetzt „Replays: songs I had already played in this session“.
+- Wiederholte Songs in der Strichleiste sind jetzt schraffiert (unabhängig von der Künstlerfarbe, auch bei Ein-Künstler-Sessions lesbar); gleiche Markierung in der Legende.
+- Kapitel 2: Sendepult zurück als neue Komponente `HabitDesk.svelte` (Drehregler pro Gewohnheit, Lampe + VU-Balken, Tabs Length/Start time/Artists, gestreifte Balken). Ein Banner nennt immer, was betrachtet wird („Looking at one habit: The loop · 1,174 sessions · Sessions in which one song came back three times or more“). `HabitScreens.svelte` entfernt.
+- Beat-Sequenzen: neue Form `bands` (vorher `rays`, jetzt gibt es keine Form doppelt in Welt 05–07). Texte neu: „After a song ended, how often did the next one come from the same artist?“ / Tipp „Every second song.“ / 22 % „of the time it was the same artist.“
+- Entry-Song: Foreigner – BAYLI (Live-Suche über Apple, kein gespeicherter Preview-Eintrag).
+- Aufräumen: toter Radio-/Sendepult-CSS-Block und Skript in `RabbitHoleWorld.svelte` entfernt.
+
+## Runde 49 – Welt 07: Abschneiden behoben, Kapitel 2 wieder ein Screen pro Habit
+- Dive-Bühne: feste Höhe → `min-height` (Inhalt wird nicht mehr abgeschnitten, Cover/Trail vollständig). Geprüft bei 1288×643, 1280×720, 1470×956, 1920×1080: nichts geclippt. Bei 643 px Höhe ragt die Steuerung ca. 40 px über den Bildschirm.
+- `HabitDesk.svelte`: wieder ein Screen pro Gewohnheit beim Scrollen (Drehregler mit Anteil, Definition in einem Satz, VU-Streifen, Tabs Length/Start time/Artists mit gestreiften Balken, Opener-Songs bzw. -Künstler). Tab-Wahl gilt für alle fünf Screens.
+
+## Runde 50 – Welt 07: „Fall in“ rückmeldend gemacht
+- Ursache für „nichts passiert“: der Knopf schaltete um, aber der erste Song blieb 15 s stehen, ohne jede Rückmeldung (bei blockiertem Autoplay auch stumm).
+- Jetzt: Zeile unter der Steuerung („Next song in 9 s · sound on“ bzw. Hinweistext vor dem Start), Haltezeit 12 s statt 15 s, mindestens 2,5 s pro Song, Zähler aktualisiert sich pro Song.
+
+## Runde 51 – Welt 07: Fall in robuster, Texte gekürzt, Habit-Screens reduziert
+- `fall()` setzt `playing` und startet den Timer **vor** `setSound(true)` (in try/catch): selbst wenn das Einschalten des Tons einen Fehler wirft, läuft der Fall.
+- Untertitel Kapitel 1: „Six real sessions of mine. Pick one and fall in with sound on.“ (Streifen-Erklärung steht nur noch in der Legende). Untertitel Kapitel 2 auf einen Satz.
+- Ende einer Session: der große Zähler „45 / 45“ wird ausgeblendet (überlappte die erste Karte).
+- `HabitDesk.svelte`: pro Habit nur noch das Wichtigste, wie vor dem Redesign: links Drehregler mit Anteil, Name, ein Satz, Sessionanzahl; rechts genau eine Grafik (wanderer → Länge, quick → Startstunde, steady → Künstleranzahl, loop → Opener-Songs, one artist → Künstler-Covers). Reiter, Starter-Block und VU-Streifen entfernt.
+
+## Runde 52 · World 07 (Rabbit hole), Feedback 16:04
+
+- **Session-Beschreibung** (Satz + Chips unter den Reitern) größer und lesbarer; Untertitel ohne "sound on".
+- **Fall in / Pause:** Hörproben werden vorab gesucht und zwischengespeichert (aktueller + nächster Song), der Spotify-Player wird beim Laden des Kapitels vorgewärmt. "Fall in" startet den ersten Song direkt im Klick (Browser erlauben Ton nur dort), jeder weitere startet beim Weiterschalten. "Pause" stoppt Ton und Ablauf. Unter dem Knopf steht nur noch "Next song in N s".
+- **Session-Ende:** Übersicht deutlich größer (Zahlen, Beschriftungen, "On repeat" auf eigener Zeile), Rahmen füllt die Breite und passt mit Steuerung in den Bildschirm.
+- **Kapitel 1** passt wieder komplett in 643/720/956/1080 px Höhe (auf niedrigen Fenstern entfallen die Zeile "rel" und ggf. die Legende).
+- **Habits:** große Erkenntnis pro Habit (Median-Dauer + häufigster Wert), Regler mit "of all my sessions", Untertitel erklärt den Regler einmal. Anzahl unter dem Regler entfällt (steht in der Überschrift der Grafik). Loop zeigt jetzt die Sessionlänge statt der Opener-Songs (alle drei Songs hatten 7×, ohne Aussage); One artist behält die Künstler mit Erklärzeile.
+- **Überleitung** zu World 08: "At the start I asked four questions and wrote down my guesses. Three more followed on the way. Who was right?"
+
+## Runde 53 · World 07, Feedback 16:18
+
+- Session-Ende: Wellen/Kometen stehen still (nur noch ruhige Ringe).
+- Session-Auswahl: sechs Karten (Name, Beschreibung, Monat · Songs · Artists · Minuten) statt Reiter + Satz + Chips darunter; die Info gehört jetzt zur Auswahl.
+- Habits einheitlich: jeder Screen hat dieselbe Grafik (Sessionlänge), Erkenntnis "Usually X minutes, median Y", größerer Regler, keine wiederholten Zeilen unter dem Diagramm; Zahl erscheint beim Hover über dem Balken.
+- Überleitung: "…Three more followed on the way. Time to check them against the data."
+
+## Runde 54 · World 07, Feedback 16:29
+
+- Session-Auswahl wieder als einfache Reiter; die Session-Infos (Name, Beschreibung, Monat/Songs/Artists/Minuten) stehen groß als erstes im Rabbit hole. Erst "Fall in" (oder Weiter/Strich) zeigt den ersten Song.
+- Habits: jeder Screen beginnt mit einer Frage als Titel ("How long does a quick visit last?"), darunter das Diagramm, darunter die Erkenntnis mit Bezug auf die Sessions im Regler.
+- Beat zur Überleitung gekürzt: "Four guesses at the start, three more along the way. Time to check them."
+
+## Runde 55 · World 07, Feedback 16:34
+
+- **Daten nur 2026** (Entscheidung vom 4.12.): `sessions.json` neu aus dem Export erzeugt, nur Sessions, die 2026 begonnen haben (1.039 statt 8.309; Median 32 min; Bleibequote 28 %). Skript: `scripts/build_sessions_2026.py` (Aufruf wie die anderen Skripte). Betrifft auch Portal-Karte und Sammelkarte von World 07.
+- Session-Auswahl: Reiter oben, darunter hohe Intro-Fläche mit Name, Beschreibung, Fakten und Button "Explore this session" (startet Session und ersten Song). Steuerung, Striche und Legende erscheinen erst danach.
+- Legende unter den Strichen deutlich größer.
+- Habits: Frage in einer Zeile, "Based on" entfällt, Legende (Dial = Anteil meiner Sessions, Bars = Sessions dieser Habit nach Länge) statt Erklärtext.
+
+## Runde 56 · World 07, Habits neu (16:44)
+
+- Gleiche Längen-Diagramme verworfen. Jede Gewohnheit hat jetzt eine eigene Frage und eine eigene Darstellung aus den 2026-Sessions:
+  - Wanderer: Bogendiagramm "Which artists do I hop between?" (RAYE ↔ Absolutely 188 Wechsel, RAYE ↔ Amma 88 …)
+  - Quick visit: Waffeldiagramm "How many songs fit into a quick visit?" (80 % genau ein Song, 223 von 280)
+  - Steady: Punktsäulen nach Wochentag "On which days do I settle in?" (Donnerstag 29 von 138)
+  - Loop: Anzeigetafel "Which song did I loop the most?" (BANG BANG, IVE, 22× in einer Session; die meisten Loops enden bei 3 Wiederholungen: 73 von 141)
+  - One artist: Blasen "Who takes a whole session?" (RAYE 36 von 91)
+- Neue Daten: `habits` in `sessions.json`, erzeugt von `scripts/build_sessions_2026.py` (Schema um `byPattern` und `habits` ergänzt).
+- Legende je Screen: Dial = Anteil meiner 1.039 Sessions + Schlüssel zur jeweiligen Darstellung.
+
+## Runde 57 · World 07, Habits animiert und interaktiv (16:53)
+
+- Legende entfernt; die Darstellungen erklären sich selbst (Quick visit mit direkter Beschriftung "280 quick visits, one square each").
+- Animation beim Einblenden jedes Screens: Regler fährt auf den Anteil, Bögen zeichnen sich, Quadrate füllen die Waffel, Punkte steigen auf, Loop-Punkte zählen hoch, Blasen springen auf.
+- Hover (bei Waffel auch Fokus/Tastatur): berührtes Element wird hervorgehoben, der Rest gedimmt; die Zeile unter der Grafik zeigt die Zahl dazu (Bogen/Künstler, Song-Gruppe, Wochentag, Loop-Song, Blase).
+
+## Runde 58 · World 07, Kapitel 2 neu: alle Sessions 2026 als Punktfeld
+- Anlass: Kapitel 2 sollte sich auf alle Sessions von 2026 beziehen, nicht auf einzelne Gewohnheiten mit Reglern. Die fünf Einzel-Screens (`HabitDesk.svelte`) entfallen.
+- Neu: `SessionField.svelte`. Ein Punkt = eine Session (1.039). Beim Scrollen ordnen sich dieselben Punkte viermal um: Wann? (Kalender, Tag × Startzeit) → Wie lange? → Wie viele Künstler? → Welche Gewohnheit? Fragen als Titel in einer Zeile, Achsen direkt an der Grafik, keine Legende.
+- Interaktion: Hover auf Punkt (Kalender) oder Säule (übrige Ansichten) hebt die Sessions hervor und nennt die Zahl; ohne Hover steht je Ansicht eine Erkenntnis (Median kommt nicht doppelt, steht schon im Beat davor). Pillen unten springen zur Ansicht.
+- Daten: `sessions.json → year.rows` (nur 2026), erzeugt durch `scripts/build_sessions_2026.py`; Schema ergänzt; Kalenderachse endet am letzten Tag der Daten.
+- Kapitel-Titel: „All sessions“ / „Every session, one dot.“; Chip im Entrance angepasst.
+
+## Runde 59 · World 07 Kapitel 2: Startzeit statt Kalender, Regel „One artist“
+- Der Kalender (1.039 verstreute Punkte) war schwer lesbar. Ansicht 1 ist jetzt eine Punktsäulen-Grafik nach Startstunde („At what time did my sessions start?“), gleiche Logik wie die anderen drei Ansichten; Pille „Start time“.
+- Regel der Gewohnheit „One artist“ präzisiert: „One artist fills 70 % or more of the session.“ (vorher „70 % of the time“, unklar).
+
+## Runde 60 · World 07 Kapitel 2: Untertitel, Punkte bleiben rund
+- Notenköpfe statt Punkten getestet (nur Köpfe, Köpfe mit Hals); Hälse werden in den Säulen verdeckt, Ovale wirken unruhiger → runde Punkte bleiben.
+- Untertitel von Kapitel 2: „Every dot is one of my 1,039 listening sessions in 2026. Scroll to sort them four ways.“ (macht klar, dass jeder Punkt eine echte Session ist, nicht stellvertretend).

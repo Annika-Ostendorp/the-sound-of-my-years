@@ -209,6 +209,12 @@
         "type": "string"
       },
       "description": "artistId -> display name for every artist id used in this file"
+    },
+    "byPattern": {
+      "type": "object"
+    },
+    "year": {
+      "type": "object"
     }
   },
   "required": [
