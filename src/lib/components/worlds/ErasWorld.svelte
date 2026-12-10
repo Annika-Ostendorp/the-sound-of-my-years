@@ -1,5 +1,4 @@
 <script>
-  import ShapeGlow from '../hardware/ShapeGlow.svelte';
   import Ti from '../hardware/Ti.svelte';
   // WORLD 04 · The Eras I Never Named. Kapitel 1: Plattenspieler (Epochen als Rillenringe, nur die aktive Epoche leuchtet) · 2: Plattenregal (zwei Epochen/Jahre ziehen, Slope-Graph) · 3: Musical Déjà vu.
   import { onDestroy } from 'svelte';
@@ -128,10 +127,10 @@
     chips={[{ id: 'eras-stream', n: '01', label: 'The record of my years' }, { id: 'eras-lens', n: '02', label: 'Then and now' }, { id: 'eras-deja', n: '03', label: 'Musical déjà vu' }]}
     palette={{ a1: '#8FCBFF', a2: '#D6EEFF', a3: '#5E9BD6' }} />
 
-  <BeatScreen ask="How many different artists have been my number one, month after month, since February 2018?" value={leaders} line="different names have been on top." em="So when did my taste shift?" guess="Maybe three or four." colors={['#8FCBFF', '#5E9BD6', '#2f5b8c']} bpm={8} />
+  <BeatScreen shape="ribbon" ask="How many different artists have been my number one, month after month, since February 2018?" value={leaders} line="different names have been on top." em="So when did my taste shift?" guess="Maybe three or four." colors={['#8FCBFF', '#5E9BD6', '#2f5b8c']} bpm={8} />
 
   <div class="tw-sec flat" style="--a1:#8FCBFF;--a2:#5E9BD6;--a3:#3b6ea8">
-    <ShapeGlow shape="ribbon" />
+    <div class="tw-glow" aria-hidden="true"></div>
 
     <!-- 01 PLATTE -->
     <div id="eras-stream" class="vch">
@@ -237,10 +236,10 @@
 
   </div>
 
-  <BeatScreen ask="For how many days in 2026 is the closest twin a day from 2024 or 2025?" value={recent} suffix=" %" line="of my 2026 days have their closest twin in the last two years." em="Here is how a twin looks." guess="Maybe half of them." colors={['#8FCBFF', '#5E9BD6', '#2f5b8c']} bpm={9} />
+  <BeatScreen shape="ribbon" ask="For how many days in 2026 is the closest twin a day from 2024 or 2025?" value={recent} suffix=" %" line="of my 2026 days have their closest twin in the last two years." em="Here is how a twin looks." guess="Maybe half of them." colors={['#8FCBFF', '#5E9BD6', '#2f5b8c']} bpm={9} />
 
   <div class="tw-sec flat" style="--a1:#8FCBFF;--a2:#5E9BD6;--a3:#3b6ea8">
-    <ShapeGlow shape="bands" />
+    <div class="tw-glow" aria-hidden="true"></div>
     <!-- 03 DEJA VU -->
     <div id="eras-deja" class="vch">
       <div class="vch-head center">
@@ -276,7 +275,7 @@
       </div>
     </div>
   </div>
-  <BeatScreen kicker="One record, eight eras" line="Eras end." em="Some songs don’t." next={{ to: 'returning', label: 'Enter world 05' }} colors={['#8FCBFF', '#5E9BD6', '#2f5b8c']} bpm={8} />
+  <BeatScreen shape="ribbon" kicker="One record, eight eras" line="Eras end." em="Some songs don’t." next={{ to: 'returning', label: 'Enter world 05' }} colors={['#8FCBFF', '#5E9BD6', '#2f5b8c']} bpm={8} />
 </section>
 
 <style>

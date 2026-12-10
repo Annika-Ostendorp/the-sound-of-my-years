@@ -1,5 +1,4 @@
 <script>
-  import ShapeGlow from '../hardware/ShapeGlow.svelte';
   import Ti from '../hardware/Ti.svelte';
   // WORLD 03 · The Gravity of Music. Kapitel 1: Mischpult (Orbital Artist Race) · 2: Konstellation (Musical Neighbours) · 3: LED-Matrix (Discovery vs. Comfort).
   import { onMount, onDestroy } from 'svelte';
@@ -118,10 +117,10 @@
     chips={[{ id: 'gravity-race', n: '01', label: 'The mixing desk' }, { id: 'gravity-neighbours', n: '02', label: 'Musical neighbours' }, { id: 'gravity-discovery', n: '03', label: 'Discovery vs. comfort' }]}
     palette={{ a1: '#C39BFF', a2: '#E6D6FF', a3: '#8b5bc9' }} />
 
-  <BeatScreen ask="In how many of the 11 months of 2026 was the same artist on top?" value={wins} suffix=" of 11" guess="Maybe four or five." line="months had the same name on top." em="Who got in the way?" colors={['#C39BFF', '#8b5bc9', '#5b3f8f']} bpm={10} />
+  <BeatScreen shape="blobs" ask="In how many of the 11 months of 2026 was the same artist on top?" value={wins} suffix=" of 11" guess="Maybe four or five." line="months had the same name on top." em="Who got in the way?" colors={['#C39BFF', '#8b5bc9', '#5b3f8f']} bpm={10} />
 
   <div class="tw-sec flat" style="--a1:#C39BFF;--a2:#A982E8;--a3:#8b5bc9">
-    <ShapeGlow shape="blobs" />
+    <div class="tw-glow" aria-hidden="true"></div>
 
     <!-- 01 MISCHPULT -->
     <div id="gravity-race" class="vch">
@@ -231,10 +230,10 @@
 
   </div>
 
-  <BeatScreen ask="How much of my 2026 listening went to artists I met that same month?" value={newNow} suffix=" %" guess="About a third." line="of my 2026 minutes went to new voices." em={`In 2019 it was ${newThen} %.`} colors={['#C39BFF', '#8b5bc9', '#5b3f8f']} bpm={7} />
+  <BeatScreen shape="blobs" ask="How much of my 2026 listening went to artists I met that same month?" value={newNow} suffix=" %" guess="About a third." line="of my 2026 minutes went to new voices." em={`In 2019 it was ${newThen} %.`} colors={['#C39BFF', '#8b5bc9', '#5b3f8f']} bpm={7} />
 
   <div class="tw-sec flat" style="--a1:#C39BFF;--a2:#A982E8;--a3:#8b5bc9">
-    <ShapeGlow shape="waves" />
+    <div class="tw-glow" aria-hidden="true"></div>
     <!-- 03 LED-MATRIX -->
     <div id="gravity-discovery" class="vch">
       <div class="vch-head center">
@@ -277,7 +276,7 @@
 
     </div>
   </div>
-  <BeatScreen kicker="One pull, eight years" line="Now I know who pulls." em="But when was I who?" next={{ to: 'eras', label: 'Enter world 04' }} colors={['#C39BFF', '#8b5bc9', '#5b3f8f']} bpm={8} />
+  <BeatScreen shape="blobs" kicker="One pull, eight years" line="Now I know who pulls." em="But when was I who?" next={{ to: 'eras', label: 'Enter world 04' }} colors={['#C39BFF', '#8b5bc9', '#5b3f8f']} bpm={8} />
 </section>
 
 <style>

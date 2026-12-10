@@ -91,3 +91,8 @@
 .lk .bx { width: 2.2rem; height: 1.7rem; border-radius: 8px; background: #08060d; border: 2px solid var(--c, #FFD0A8); box-shadow: 0 0 12px -2px var(--c, #FFD0A8); }
 .lk .sp { display: inline-flex; width: 4.2rem; height: 1.1rem; border-radius: 99px; overflow: hidden; }
 .lk .sp i { flex: 1; } .lk .sp i:first-child { background: #F660B9; } .lk .sp i:last-child { background: #FFB98E; }
+
+/* Kapitel-Hintergrund: ruhiger, statischer Farbverlauf der World-Farbe mit sehr langsamem Driften; die bewegten Formen gibt es nur in den Beat-Szenen */
+.tw-sec .tw-glow { opacity: .8; animation: tw-drift 56s ease-in-out infinite alternate; will-change: transform; }
+@keyframes tw-drift { from { transform: translate3d(-1.5%, 0, 0) scale(1.04); } to { transform: translate3d(1.5%, -1.5%, 0) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .tw-sec .tw-glow { animation: none; } }

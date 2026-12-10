@@ -1,5 +1,4 @@
 <script>
-  import ShapeGlow from '../hardware/ShapeGlow.svelte';
   import Ti from '../hardware/Ti.svelte';
   // WORLD 07 · The Listening Rabbit Hole (Ort: Radiosender).
   // Kapitel 1: Radio. Sechs Sender = sechs Sessions; Regler drehen = Sender einstellen, der Lautsprecher zeigt den Weg von Song zu Song als Spirale.
@@ -79,7 +78,7 @@
     palette={{ a1: '#9ad0ff', a2: '#C39BFF', a3: '#F660B9', bg: '#0c0a1f' }} />
 
   <div class="tw-sec flat" style="--a1:#9ad0ff;--a2:#C39BFF;--a3:#F660B9;--bg:#0c0a1f">
-    <ShapeGlow shape="rays" />
+    <div class="tw-glow" aria-hidden="true"></div>
 
     <!-- 01 RADIO -->
     <div id="rabbit-follow" class="vch">
@@ -100,10 +99,10 @@
 
   </div>
 
-  <BeatScreen ask="How long did my typical listening session last?" value={Math.round(sessions.medianMinutes)} suffix=" min" guess="About an hour." line="was my median session." em="Which habits fill the rest?" colors={['#9ad0ff', '#C39BFF', '#F660B9']} bpm={8} />
+  <BeatScreen shape="rays" ask="How long did my typical listening session last?" value={Math.round(sessions.medianMinutes)} suffix=" min" guess="About an hour." line="was my median session." em="Which habits fill the rest?" colors={['#9ad0ff', '#C39BFF', '#F660B9']} bpm={8} />
 
   <div class="tw-sec flat" style="--a1:#9ad0ff;--a2:#C39BFF;--a3:#F660B9;--bg:#0c0a1f">
-    <ShapeGlow shape="rings" />
+    <div class="tw-glow" aria-hidden="true"></div>
 
     <!-- 02 SENDEPULT -->
     <div id="rabbit-anatomy" class="vch">
@@ -122,8 +121,8 @@
     </div>
   </div>
 
-  <BeatScreen ask="When one song ended, how often did the next one come from the same artist?" value={Math.round(sessions.stayRate * 100)} suffix=" %" guess="About half the time." line="stayed with the same artist." em="Most of the time I move on." colors={['#F660B9', '#9ad0ff', '#FF945A']} bpm={7} />
-  <BeatScreen kicker="Eight years of sessions" line="Now I know how I listen." em="But what did I expect?" next={{ to: 'expectation', label: 'Enter world 08' }} colors={['#9ad0ff', '#7a3a8c', '#F660B9']} bpm={8} />
+  <BeatScreen shape="rays" ask="When one song ended, how often did the next one come from the same artist?" value={Math.round(sessions.stayRate * 100)} suffix=" %" guess="About half the time." line="stayed with the same artist." em="Most of the time I move on." colors={['#F660B9', '#9ad0ff', '#FF945A']} bpm={7} />
+  <BeatScreen shape="rays" kicker="Eight years of sessions" line="Now I know how I listen." em="But what did I expect?" next={{ to: 'expectation', label: 'Enter world 08' }} colors={['#9ad0ff', '#7a3a8c', '#F660B9']} bpm={8} />
 </section>
 
 <style>

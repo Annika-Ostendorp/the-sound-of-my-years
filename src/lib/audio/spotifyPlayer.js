@@ -12,7 +12,7 @@ function build() {
     host.setAttribute('aria-label', 'Spotify player');
     host.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .35s';
     const box = document.createElement('div');
-    const dim = (open) => { box.style.width = open ? 'min(300px,86vw)' : '58px'; box.style.height = open ? '80px' : '58px'; };
+    const dim = (open) => { box.style.width = open ? 'min(300px,86vw)' : '80px'; box.style.height = '80px'; };
     box.style.cssText = 'overflow:hidden;border-radius:14px;box-shadow:0 10px 28px #0009;transition:width .28s ease,height .28s ease';
     dim(false);
     const mount = document.createElement('div'); mount.style.cssText = 'width:300px;max-width:86vw'; box.appendChild(mount); host.appendChild(box);

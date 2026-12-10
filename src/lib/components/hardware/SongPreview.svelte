@@ -19,7 +19,7 @@
   let last = '';
   $effect(() => {
     const k = (title ?? '') + '|' + artist;
-    if (!seen || !artist || k === last) return; last = k; pv = null; tried = false; embed = false;
+    if (!seen || !artist || k === last) return; if (pv && now && (now === pv.url || now === altOf(pv.url))) stop(); last = k; pv = null; tried = false; embed = false;
     findPreview(title, artist).then((r) => { if (last === k) { pv = r; tried = true; if (r) preload(r.url); } });
   });
   // Automatisch starten (auto): sobald der Song sichtbar und die Probe geladen ist; jederzeit pausierbar. Verlässt der Button das Bild, stoppt sie.

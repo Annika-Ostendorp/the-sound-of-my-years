@@ -12,6 +12,7 @@
   let { id = '', kind = 'rings', eyebrow = '', numeral = '02', title = '', em = '', lead = '', chips = [], palette = {}, hint = 'scroll to enter', bars = null } = $props();
   const HOURS = [.22, .14, .1, .08, .08, .12, .26, .42, .5, .46, .4, .44, .6, .52, .56, .62, .78, 1, .86, .7, .62, .5, .38, .3];
   const DESK = [1, .82, .66, .58, .46, .38, .3, .22];
+  const COMEBACK = [0, 1, 2, 3, 4, 5, 6, 7, 8];
   const ORBITS = [{ a: 44, b: 20, r: -25, t: 11, d: 2.6 }, { a: 66, b: 34, r: 40, t: 17, d: 2.2 }, { a: 86, b: 46, r: -60, t: 24, d: 3 }, { a: 102, b: 60, r: 12, t: 33, d: 2 }];
   let on = $state(false), host, now = $state(null), snd = $state(false), vis = $state(false), paused = $state(false), done = $state(false);
   const WID = { '02': 'rhythm', '03': 'gravity', '04': 'eras', '05': 'returning', '06': 'raye', '07': 'rabbit', '08': 'expectation' };
@@ -54,6 +55,7 @@
     {:else if kind === 'curtain'}<div class="cur l"></div><div class="cur r"></div><div class="spot"></div>
     {:else if kind === 'marquee'}<div class="drape"></div><div class="steps"></div><div class="beamL"></div><div class="beamR"></div>
     {:else if kind === 'spiral'}<div class="sw"></div><div class="sw s2"></div>
+    {:else if kind === 'comeback'}<div class="crt" aria-hidden="true">{#each COMEBACK as n}<i class:up={n === 5} style="--n:{n}"><b></b></i>{/each}</div>
     {:else if kind === 'sleeves'}<div class="sl a"></div><div class="sl b"></div><div class="sl c"></div>{/if}
   </div>
   {#if bars}<div class="daybars" aria-hidden="true"><div class="bars">{#each bars as b}<i class:peak={b.peak} style:--h={b.h}></i>{/each}</div><span class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></span></div>{/if}
@@ -183,4 +185,13 @@
   .sc .gs { stroke: var(--a3); stroke-width: 1; stroke-dasharray: 3 3; transform-origin: 0 0; transform: rotate(-52deg); } .sc .ds { stroke: var(--a1); stroke-width: 1.6; stroke-linecap: round; transform-origin: 0 0; transform: rotate(-110deg); transition: transform 2.6s cubic-bezier(.3,1.4,.4,1) .5s; filter: drop-shadow(0 0 6px var(--a1)); } .on .sc .ds { transform: rotate(14deg); }
   .sc .pv { fill: #fff3ee; }
   @media (prefers-reduced-motion: reduce) { .ck .hand, .ob .core, .dk .ch { animation: none; } .ck .b, .sc .ds { transition: none; } }
+  /* comeback: Plattenkiste, eine Hülle taucht aus der Stille wieder auf */
+  .crt { position: absolute; right: 5vw; top: 6vh; width: min(46vw, 58rem); height: 30vh; display: flex; align-items: end; gap: .9vw; }
+  .crt i { position: relative; flex: 1; height: 78%; border-radius: .7rem; border: 1px solid color-mix(in oklab, var(--a1) 35%, transparent); background: linear-gradient(160deg, color-mix(in oklab, var(--a3) 38%, #0d0a18), #0d0a18); opacity: 0; transform: translateY(14%) rotate(calc((var(--n) - 4) * 1.6deg)); animation: crtIn 1.2s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--n) * .08s + .3s); }
+  .crt i b { position: absolute; left: 14%; right: 14%; top: 14%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--a1) 55%, #0d0a18) 0 14%, #151022 15% 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); opacity: .55; }
+  .crt i.up { animation: crtIn 1.2s cubic-bezier(.16,1,.3,1) both, crtUp 7s ease-in-out 2.4s infinite; border-color: var(--a1); }
+  .crt i.up b { opacity: 1; background: radial-gradient(circle, var(--a2) 0 14%, var(--a1) 15% 100%); box-shadow: 0 0 2.4rem color-mix(in oklab, var(--a1) 60%, transparent); }
+  @keyframes crtIn { to { opacity: .85; transform: translateY(0) rotate(calc((var(--n) - 4) * 1.6deg)); } } @keyframes crtUp { 0%, 100% { transform: translateY(0) rotate(1.6deg); } 40%, 70% { transform: translateY(-16%) rotate(0deg); } }
+  .comeback .lead { max-width: 52ch; }
+  @media (prefers-reduced-motion: reduce) { .crt i.up { animation: crtIn 1.2s both; } }
 </style>

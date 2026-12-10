@@ -4,7 +4,7 @@
   import { onMount } from 'svelte';
   import Aura from '../hardware/Aura.svelte';
   import ChapterMark from './ChapterMark.svelte';
-  let { ask = '', value = null, decimals = 0, suffix = '', prefix = '', kicker = '', line = '', em = '', guess = '', next = null, colors = ['#FFB98E', '#F660B9', '#C39BFF'], bpm = 8, id = '', chapter = null } = $props();
+  let { ask = '', value = null, decimals = 0, suffix = '', prefix = '', kicker = '', line = '', em = '', guess = '', next = null, colors = ['#FFB98E', '#F660B9', '#C39BFF'], bpm = 8, shape = 'rings', id = '', chapter = null } = $props();
   let host, shown = $state(0), on = $state(false), seen = $state(false);
   const DELAY = 900; // erst Frage und Vermutung lesen, dann kommt der Fakt
   const fmt = (v) => prefix + v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
@@ -26,8 +26,8 @@
   });
 </script>
 
-<section class="beat" class:seq={!!(ask && guess)} class:rev={on} class:seen bind:this={host} {id} aria-label={ask || kicker || line}>
-  <Aura bg="#0d0818" pulse={.34} {bpm} {colors} />
+<section class="beat" class:end={!!next} class:seq={!!(ask && guess)} class:rev={on} class:seen bind:this={host} {id} aria-label={ask || kicker || line}>
+  <Aura bg="#0d0818" pulse={.34} {bpm} {colors} {shape} />
   <div class="in">
     {#if ask && guess}
       <p class="ask" >{ask}</p>
@@ -47,6 +47,7 @@
 
 <style>
   .beat { position: relative; min-height: 72vh; min-height: 72svh; display: grid; place-items: center; overflow: hidden; isolation: isolate; text-align: center; padding: clamp(4rem, 12vh, 8rem) 1.4rem; background: #0d0818; color: #f8eee8; }
+  .beat.end { min-height: 100vh; min-height: 100svh; }
   .beat::before, .beat::after { content: ''; position: absolute; left: 0; right: 0; height: 22vh; z-index: 1; pointer-events: none; }
   .beat::before { top: 0; background: linear-gradient(#100B1E, transparent); } .beat::after { bottom: 0; background: linear-gradient(transparent, #100B1E); }
   .in { position: relative; z-index: 2; display: grid; gap: clamp(1rem, 3vh, 2rem); justify-items: center; max-width: 60rem; }

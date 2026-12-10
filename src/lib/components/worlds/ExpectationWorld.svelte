@@ -1,5 +1,4 @@
 <script>
-  import ShapeGlow from '../hardware/ShapeGlow.svelte';
   // WORLD 08 · Expectation vs. Reality (Szene 08): sieben vorab formulierte Hypothesen, aufgedeckt per Flip-Karte.
   import { onDestroy } from 'svelte';
   import WorldEntrance from './WorldEntrance.svelte';
@@ -30,7 +29,7 @@
     palette={{ a1: '#FF945A', a2: '#F660B9', a3: '#C39BFF', bg: '#100B1E' }} />
 
   <div class="tw-sec flat" style="--a1:#FF945A;--a2:#F660B9;--a3:#C39BFF;--bg:#100B1E">
-    <ShapeGlow shape="sun" />
+    <div class="tw-glow" aria-hidden="true"></div>
     <div id="expectation-cards" class="vch">
       <div class="vch-head">
         <div>

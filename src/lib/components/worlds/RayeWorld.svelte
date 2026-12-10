@@ -1,5 +1,4 @@
 <script>
-  import ShapeGlow from '../hardware/ShapeGlow.svelte';
   import Ti from '../hardware/Ti.svelte';
   // SPECIAL CHAPTER · RAYE: The Artist Who Stayed (Szene 06). Stil: ihre Shows (roter Satin, schwarze Bühne, Glühbirnen) plus Videokassetten-Rückblick.
   // Kapitel: 1 Regen unter der Wolke (Zeitleiste, Zoom) · 2 Rewind (Videorekorder, Tickets, Live) · 3 Sucher der Kamera (Daten und Erinnerung) · 4 Tapes (Tracklist).
@@ -107,7 +106,7 @@
     palette={{ a1: '#FFC25C', a2: '#E0263F', a3: '#8a1634', bg: '#0b0206' }} />
 
   <div class="tw-sec flat rye" style="--a1:#E9B96A;--a2:#C2203F;--a3:#8a1634;--bg:#12050c">
-    <ShapeGlow shape="sun" />
+    <div class="tw-glow" aria-hidden="true"></div>
 
     <!-- 01 REGEN UNTER DER WOLKE -->
     <div id="raye-thread" class="vch" bind:this={host}>
@@ -128,10 +127,10 @@
 
       </div>
 
-  <BeatScreen ask="What share of my 2026 listening was RAYE?" value={sh26} suffix=" %" guess="Maybe one in ten." line="of my minutes were RAYE." em={`A year earlier: ${sh25} %.`} colors={['#FFC25C', '#E0263F', '#8a1634']} bpm={8} />
+  <BeatScreen shape="pills" ask="What share of my 2026 listening was RAYE?" value={sh26} suffix=" %" guess="Maybe one in ten." line="of my minutes were RAYE." em={`A year earlier: ${sh25} %.`} colors={['#FFC25C', '#E0263F', '#8a1634']} bpm={8} />
 
   <div class="tw-sec flat rye" style="--a1:#E9B96A;--a2:#C2203F;--a3:#8a1634;--bg:#12050c">
-    <ShapeGlow shape="pills" />
+    <div class="tw-glow" aria-hidden="true"></div>
 
     <!-- 02 REWIND: VIDEORECORDER -->
     <div id="raye-live" class="vch" bind:this={liveHost}>
@@ -214,10 +213,10 @@
 
       </div>
 
-  <BeatScreen ask="In my peak month, what share of everything I played was RAYE?" value={Math.round(raye.peak.sharePercent)} suffix=" %" guess="Maybe a quarter." line="of everything I played was RAYE." em="Almost every second song." colors={['#E0263F', '#FFC25C', '#8a1634']} bpm={9} />
+  <BeatScreen shape="pills" ask="In my peak month, what share of everything I played was RAYE?" value={Math.round(raye.peak.sharePercent)} suffix=" %" guess="Maybe a quarter." line="of everything I played was RAYE." em="Almost every second song." colors={['#E0263F', '#FFC25C', '#8a1634']} bpm={9} />
 
   <div class="tw-sec flat rye" style="--a1:#E9B96A;--a2:#C2203F;--a3:#8a1634;--bg:#12050c">
-    <ShapeGlow shape="bands" />
+    <div class="tw-glow" aria-hidden="true"></div>
 
     <!-- 03 SUCHER DER KAMERA -->
     <div id="raye-note" class="vch">
@@ -305,7 +304,7 @@
     </div>
   </div>
 
-  <BeatScreen kicker="One voice, all year" line="Now I know who stayed." em="But where did the rest go?" next={{ to: 'rabbit-hole', label: 'Enter world 07' }} colors={['#E0263F', '#3a6a9c', '#FFC25C']} bpm={8} />
+  <BeatScreen shape="pills" kicker="One voice, all year" line="Now I know who stayed." em="But where did the rest go?" next={{ to: 'rabbit-hole', label: 'Enter world 07' }} colors={['#E0263F', '#3a6a9c', '#FFC25C']} bpm={8} />
 </section>
 
 <style>

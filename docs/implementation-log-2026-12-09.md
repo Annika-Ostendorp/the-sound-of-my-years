@@ -144,3 +144,45 @@
 - Kapitel 2 neu: „Three kinds of songs“ (Love at first listen 46 %, Slow burners 3 %, Long companions 37 %) als drei Karten mit je einer Kurve, Song und Previewbutton; „Show other songs“ wechselt die Beispiele; keine cremefarbene Tabelle mehr; Returners/Everything else entfallen (Doppelung mit Kapitel 1/3).
 - Kapitel 3: zentrierter Kopf mit Definition im Untertitel, Legende statt Notes.
 - Entry-Lead neu: „Songs fall silent for years and then return. Others never reach the top and still never leave.“
+
+## Runde 13 (22:50) – World 05 überarbeitet
+- Farbwelt von Mint auf Gold (#FFD66B) gewechselt (Wunsch Annika).
+- Entry: neues Visual `comeback` (Balken, lange Stille, Rückkehr) oben rechts statt Karten unten rechts (WorldEntrance.svelte).
+- Kapitel 1: rechte Seite entschlackt (Titel, Hör-Button, große Zahl „days of silence“ mit Zeitstrahl, Datum), „Let the data pick“ unter der Kiste zwischen den Pfeilen; Legende angepasst.
+- Kapitel 2: erst drei Auswahlfelder (46 % / 3 % / 37 %), nach Klick erscheinen Kurve, Song und „Another song“; ohne Auswahl nur ein Hinweis.
+- Kapitel 3: abgenutzte Hüllen entfernt, Cover gerade; Untertitel nennt die Auswahl („12 songs that stayed with me in the most months between 2018 and 2026“).
+
+## Runde 14 (23:05) – World 05: ruhiges Salbeigrün, ruhigerer Hintergrund
+- Farbwelt von Gold zurück zu Grün, aber deutlich gedämpft: Akzent `#8DB8A2` (Salbei), Tiefe `#4F7F6A`, Licht `#CFE3D8`; Sleeves/Panels in dunklem Grün statt Braun. Vorher Mint `#7FE0B8` (zu präsent).
+- Kapitel 1: großer Balken „BACK AGAIN 1 / 33“ unter dem Album-Carousel entfernt (inkl. CSS).
+- Animierte ShapeGlow-Formen (rays/rings) in Kapitel 1–3 ersetzt durch den statischen, weichen `.tw-glow` (Opacity .55), keine Bewegung mehr.
+
+## Runde 15 (23:40) – Hintergründe ruhiger, World 05 Kapitel 1/2
+- Kapitel-Hintergründe in allen Worlds: `ShapeGlow` (bewegte Formen) aus den Kapiteln entfernt, stattdessen statischer weicher Verlauf in der World-Farbe mit sehr langsamem Driften (56 s, `world.css`, `prefers-reduced-motion` aus). Die bewegten Formen laufen jetzt nur noch in den Beat-Szenen: neuer Prop `shape` in `BeatScreen.svelte` (W03 blobs, W04 ribbon, W05 rings, W06 pills, W07 rays, W08 sun).
+- W05 Kapitel 1: Legende erklärt jetzt auch die kleinen Punkte unter dem Stern (weitere Songs der Künstler:in, hell = gleiche Session); beide Legenden in einer Zeile.
+- W05 Kapitel 2 neu: keine Kurven mehr. Drei Karten (46 / 3 / 37 %), nach Klick ein Song als Geschichte: „Peak 4 months later“, „Played 68 times, in 15 different months“, Zeitstrahl mit drei Punkten (erste Wiedergabe, meistgespielter Monat, letzte Wiedergabe), gleiche Punkt-Linien-Sprache wie Kapitel 1. Untertitel neu formuliert.
+- Balken-Audit: W01–W05 sind proportional (Balken = Anteil am Maximum bzw. an 100). Nicht proportional und beim Neubau zu korrigieren: W06 `RayeCurtain` (Wurzel-Skalierung), `RayeWorld` Stimmen-Reihen (55 % + 45 % Versatz) und Nachbarn-Balken (60 % + Versatz).
+
+## Runde 16 (23:45) – World 05: Kassette, Auswahl erklärt, End-Beat
+- Kapitel 1: Punkte-Visualisierung unter dem Stern entfernt (Text bleibt), Legende wieder nur Punkt-und-Linie. Untertitel erklärt die Auswahl: von 158 Rückkehrern 33 gewählt = die längsten Pausen, die stärksten Rückkehrer und die jüngsten (Logik aus `build_world_data.py`: je Top 14 nach Pause, Top 14 nach Minuten, Top 10 der letzten 12 Monate, ohne Doppelte).
+- Kapitel 2 neu als Kassette (Wahl Annika): Karte wählen, Kassette mit Handschrift-Label spielt 7 s; das Band wandert von der linken auf die rechte Spule, rechts liegt der Anteil aller Minuten des Songs bis zum gezeigten Monat (Spulenradius ∝ √Anteil, Flächenanteil). Lesbar als Form der Geschichte: Hit = rechte Spule füllt sich sofort, Slow burner = lange dünn, Long companion = gleichmäßig. „Rewind and play“, „Another song“, Legende zur rechten Spule.
+- Kapitel 3: Karte zeigt „64 listens“ und einen Satz („In 38 different months between 2020 and 2026, never once in a top ten“); Felder Months/Years entfernt. Fehler behoben: „7 Jahre“ für 2020–2026 war die Zahl der Kalenderjahre inkl. beider Enden, nicht die Spanne.
+- End-Beat jeder World (Beat mit Weiter-Button): volle Bildschirmhöhe statt 72 vh (`BeatScreen.svelte`, Klasse `end`).
+- Kapitel 3 Karte: Satz klarer („Played in 38 separate months since 2020. March 2021 and March 2022 count as two.“), weil „38 months“ als Widerspruch zu 12 Monaten pro Jahr gelesen wurde.
+
+## Runde 17 (23:50) – World 05: Kapitel 2 als Ratespiel
+- Kassette verworfen (Annika). Parallel hatte eine zweite Sitzung um 23:28 Kapitel 2 zur Rangliste („months until its peak“) umgebaut; ersetzt durch ein Ratespiel, das zum „Meine Vermutung vs. Daten“-Prinzip der Beats passt.
+- Kapitel 2: links ein Song (Cover, Titel, „Hear a bit“), rechts „How did my story with this song begin?“ mit drei Antworten (Love at first listen / Slow burners / Long companions). Nach dem Tipp: „Right./Not quite.“ + richtige Art, Anteil („46 % of my songs“) und ein Satz mit den Fakten (erste Wiedergabe, Peak-Monat bzw. Jahre). „Next song“ wechselt die Arten ab. Keine Diagramme, keine Legende.
+- Kapitel 1: Legende entfernt (Beschriftung am Zeitstrahl reicht). Kapitel 3: Untertitel ohne „Monate“: „These 12 stayed the longest, each played at least 25 times.“
+- Kapitel 3: Untertitel auf „Never in a monthly top ten, yet years in my life. Hover a sleeve to hear it.“ gekürzt.
+
+## Runde 18 (00:05) – World 05: Auswahl vor dem Ratespiel
+- Kapitel 2: erst Künstler:in wählen (12 Kreise), dann einen von bis zu 6 Songs, dann erscheint das Ratespiel an derselben Stelle. Nach der Auflösung „Another song by …“ / „Other artist“.
+- Neue Datenquelle `src/lib/data/worlds/spark_picker.json` (privat, nicht in Git), erzeugt von `scripts/build_spark_picker.py <Export>`: Künstler:innen mit den meisten Minuten in Songs mit mind. 8 Listens und klarer Art (immediate/slow/lasting), mind. 4 Songs; je Künstler:in bis zu 6 Songs, mind. je Art der beste. Lokal 12 Künstler:innen, 72 Songs aus dem Export.
+- Kapitel 3 Legende: „how often I played the song in total“.
+- Klassenname `.pk` kollidierte mit altem CSS (Punkt in Kapitel 2) → `.pick`. Altes Dead-CSS weiter für die Aufräumrunde.
+- `scripts/fetch_track_covers.py` holt jetzt auch Cover für die Ratespiel-Auswahl (`spark_picker.json`), alle Returning-Songs (Tracks, Invisible Favourites, Beispiele) und `month_top10.json`, soweit vorhanden.
+
+## Runde 19 (23:55) – World 05: Top of the month, Kapitel 4
+- Neues Kapitel 3 „Top of the month“ (Monatsauswahl Jan–Nov 2026, links Plätze 1–5, rechts 6–10 mit Cover, Balken, Minuten, Hover-Hörprobe; Balken im Jahresmaßstab, voller Balken = 292 min). Daten: `month_top10.json` aus `scripts/build_month_top10.py` (privat, nicht in Git).
+- Invisible Favourites ist jetzt Kapitel 4; die doppelte Karte links entfällt, der gewählte Song steht unter dem Regal (Titel, Künstler, „heard from … until …“). Entry-Chips auf vier Kapitel erweitert.

@@ -15,6 +15,27 @@ for plist in [sess['pathways']] + list(by.values()):
         for t in p['tracks']:
             k = f"{t['a']}|{t['t']}"
             if k not in covers: want[k] = (t['t'], names.get(t['a'], t['a']))
+# Weitere Quellen: Ratespiel-Auswahl (World 05), Returning-Songs und Monats-Top-10, soweit die Dateien existieren
+import os
+def add(aid, title, names_):
+    k = f"{aid}|{title}"
+    if k not in covers and k not in want: want[k] = (title, names_.get(aid, aid))
+def load(fn):
+    return json.load(open(W + fn)) if os.path.exists(W + fn) else None
+sp = load('spark_picker.json')
+if sp:
+    for a in sp['artists']:
+        for t in a['songs']: add(a['artistId'], t['title'], sp['directory'])
+rt = load('returning.json')
+if rt:
+    for t in rt['tracks']: add(t['track']['artistId'], t['track']['title'], rt['directory'])
+    for t in rt['invisibleFavourites']: add(t['artistId'], t['title'], rt['directory'])
+    for k in rt['firstSpark']['types'].values():
+        for t in k['examples']: add(t['artistId'], t['title'], rt['directory'])
+mt = load('month_top10.json')
+if mt:
+    for m in mt['months']:
+        for t in m['tracks']: add(t['artistId'], t['title'], mt['directory'])
 print(len(want), 'Songs ohne Cover')
 import subprocess
 err = []
