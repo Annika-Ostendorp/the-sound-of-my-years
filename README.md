@@ -144,9 +144,9 @@ The fetch scripts need internet access to Apple and Spotify.
 
 `.github/workflows/deploy-pages.yml` builds the site and publishes it to GitHub Pages on every push to `main` (or manually via *Actions → Run workflow*). It stops if a data file still contains `REVIEW_REQUIRED`. In the repository settings, *Pages → Source* must be set to **GitHub Actions**.
 
-## Preview and project links
+## Project links
 
-- **Current source:** [feature/data-worlds](https://github.com/Annika-Ostendorp/the-sound-of-my-years/tree/feature/data-worlds)
+- **Source code:** [github.com/Annika-Ostendorp/the-sound-of-my-years](https://github.com/Annika-Ostendorp/the-sound-of-my-years) (branch `main`)
 - **Live site:** https://annika-ostendorp.github.io/the-sound-of-my-years/
 
 ## Data ethics and privacy
