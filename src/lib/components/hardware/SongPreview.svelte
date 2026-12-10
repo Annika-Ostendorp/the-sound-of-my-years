@@ -4,7 +4,7 @@
   import { onMount } from 'svelte';
   import { setSound, playSample, preload, stop, subscribe, subscribeEnabled, altOf } from './soundFx.js';
   import { findPreview, spotifyId } from '../../audio/preview.js';
-  let { title = null, artist = '', label = 'Hear a bit', len = 30, size = 'md', tone = '#F660B9', quiet = false, auto = false } = $props();
+  let { title = null, artist = '', label = 'Hear a bit', len = 30, size = 'md', tone = '#F660B9', quiet = false, auto = false, hover = null } = $props();
   let pv = $state(null), tried = $state(false), embed = $state(false), host, inView = $state(true), seen = $state(false), vis = $state(false), now = $state(null), snd = $state(false), paused = $state(false), doneFor = '', tick = $state(0);
   const playing = $derived(!!pv && !!now && (now === pv.url || now === altOf(pv.url)));
   // Rückfall: gibt es nirgends eine Hörprobe, öffnet der Button den Spotify-Player (30 s bzw. ganzer Song, wenn bei Spotify angemeldet) direkt auf der Seite.
@@ -13,9 +13,18 @@
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { rootMargin: '200px' }); io.observe(host);
     const io2 = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (!vis) { paused = false; doneFor = ''; } }, { threshold: .6 }); io2.observe(host);
     const io3 = new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { threshold: 0 }); io3.observe(host);
+    // hover: Song startet beim Drüberfahren (über dem Element, das der Selektor beschreibt) und stoppt beim Verlassen.
+    // Bevorzugt die Hörprobe (mp3): sie startet nach jedem früheren Klick auf der Seite, der Spotify-Player dagegen nur nach einem Klick im Player selbst.
+    let hEl = null;
+    const hIn = () => { hov = true; startHover(); };
+    const hOut = () => { hov = false; if (hStarted) { hStarted = false; stop(); } };
+    if (hover) { hEl = host.closest(hover) ?? host; hEl.addEventListener('pointerenter', hIn); hEl.addEventListener('pointerleave', hOut); }
     const un = subscribe((v) => (now = v)), un2 = subscribeEnabled((v) => (snd = v));
-    return () => { io.disconnect(); io2.disconnect(); io3.disconnect(); un(); un2(); if (playing) stop(); };
+    return () => { hEl?.removeEventListener('pointerenter', hIn); hEl?.removeEventListener('pointerleave', hOut); io.disconnect(); io2.disconnect(); io3.disconnect(); un(); un2(); if (playing) stop(); };
   });
+  let hov = $state(false), hStarted = false;
+  function startHover() { if (!hov || !pv || hStarted || playing) return; hStarted = true; paused = false; setSound(true); playSample('sp', pv.url, 0, len, true, null, true); }
+  $effect(() => { if (hov && pv) startHover(); });   // Probe wurde erst nach dem Drüberfahren gefunden
   let last = '';
   $effect(() => {
     const k = (title ?? '') + '|' + artist;
@@ -65,7 +74,7 @@
   .eq svg { width: 100%; height: 100%; fill: #1b0c2c; margin: auto; transform: translateX(8%); } .eq { align-items: center; }
   .eq s { flex: 1 1 0; min-width: 0; height: 30%; background: #1b0c2c; border-radius: 2px; text-decoration: none; display: block; align-self: flex-end; animation: eqb .9s ease-in-out infinite; } .eq s:nth-child(2) { animation-delay: -.3s; } .eq s:nth-child(3) { animation-delay: -.6s; } .eq s:nth-child(4) { animation-delay: -.15s; }
   @keyframes eqb { 0%, 100% { height: 25%; } 50% { height: 100%; } }
-  .tx { font: 700 .66rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .18em; text-transform: uppercase; }
+  .tx { font: 700 0.75rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .18em; text-transform: uppercase; }
   .quiet { background: transparent; }
   @media (prefers-reduced-motion: reduce) { .eq s { animation: none; height: 70%; } }
 </style>

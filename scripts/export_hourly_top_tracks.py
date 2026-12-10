@@ -122,6 +122,11 @@ def main(folder, out, year, exclude=(), report=False, images="auto"):
     art_agg = defaultdict(lambda: defaultdict(lambda: [0.0, defaultdict(float)]))  # (prof,h) -> artist -> [min, {(track,uri): min}]
     art_total = defaultdict(float)
     ex = [e.strip().lower() for e in exclude if e.strip()]
+    # Die Uhr ist die Ausnahme vom Music-only-Rulebook: Hörspiele/Hörbücher gehören zum echten Tagesrhythmus und bleiben drin.
+    # Nur mit Umgebungsvariable MUSIC_ONLY=1 werden sie laut scripts/music_only_rulebook.json ausgeschlossen.
+    rb = os.path.join(os.path.dirname(os.path.abspath(__file__)), "music_only_rulebook.json")
+    norm = lambda t: re.sub(r"[^a-z0-9]", "", (t or "").lower())
+    rb_names = {norm(x["name"]) for x in json.load(open(rb, encoding="utf-8")).get("excludedArtists", [])} if (os.path.exists(rb) and os.environ.get("MUSIC_ONLY")=="1") else set()
     for f in files:
         for r in json.load(open(f, encoding="utf-8")):
             track, artist = r.get("master_metadata_track_name"), r.get("master_metadata_album_artist_name")
@@ -129,6 +134,7 @@ def main(folder, out, year, exclude=(), report=False, images="auto"):
             ms = r.get("ms_played") or 0
             if not track or ms <= 0: continue
             album = r.get("master_metadata_album_album_name") or ""
+            if norm(artist) in rb_names: continue
             if ex and any(e in (artist or "").lower() or e in album.lower() or e in track.lower() for e in ex): continue
             end = datetime.fromisoformat(r["ts"].replace("Z", "+00:00")).astimezone(TZ)
             if year and end.year != year: continue

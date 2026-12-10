@@ -48,6 +48,8 @@ export async function spPlay(uri, loop) {
     const c = await build(); if (want?.uri !== uri) return true;
     show(true); c.loadUri(uri); c.play();
     for (let i = 0; i < 20; i++) { if (want?.uri !== uri) return true; if (st.started) return true; if (i === 10) c.play(); await new Promise((r) => setTimeout(r, 200)); }
+    // Browser hat den Start ohne Klick gesperrt: beim nächsten Klick irgendwo auf der Seite startet derselbe Song, solange er noch gewollt ist.
+    window.addEventListener('pointerdown', () => { if (want?.uri === uri && !st.started) { try { show(true); ctrl?.play(); } catch {} } }, { once: true, capture: true });
     return false;
   } catch { return false; }
 }
@@ -57,4 +59,6 @@ export function spStop() { want = null; try { ctrl?.pause(); } catch {}
   clearInterval(guard); let n = 0; guard = setInterval(() => { if (want || ++n > 14) return clearInterval(guard); if (!st.paused) { try { ctrl?.pause(); } catch {} } }, 250);
   clearTimeout(hideT); hideT = setTimeout(() => show(false), 600); }
 export const spPos = () => (st.paused ? st.pos : st.pos + (performance.now() - st.t) / 1000);
+// Läuft der Spotify-Player wirklich (nicht nur angefragt)?
+export const spPlaying = () => !!want && st.started && !st.paused;
 export const spWarm = () => { build().catch(() => {}); };

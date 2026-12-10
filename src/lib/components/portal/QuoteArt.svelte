@@ -66,7 +66,7 @@
   @keyframes drift { to { translate: 0 -.9rem; } }
   .art.left { left: calc(100% + .6rem); transform: translateY(-50%); }
   .art.right { right: calc(100% + .6rem); transform: translateY(-50%); }
-  .cap { font: 700 .56rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; color: #ffd8bd; text-transform: uppercase; white-space: nowrap;
+  .cap { font: 700 0.75rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; color: #ffd8bd; text-transform: uppercase; white-space: nowrap;
     padding: .38rem .8rem; border-radius: 999px; background: rgba(20,10,40,.55); border: 1px solid rgba(255,230,242,.25); display: inline-flex; align-items: center; gap: .5rem; }
   .cap em { font: italic 400 1.05rem var(--font-editorial, 'Instrument Serif', serif); letter-spacing: 0; color: #ffd2e6; }
   .cap i { width: .5rem; height: .5rem; border-radius: 50%; display: inline-block; }
@@ -106,7 +106,7 @@
   .twins path.a, .twins path.b { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   .twins .a { stroke: #FF945A; } .twins .b { stroke: #F660B9; transform: translateY(calc((1 - var(--lock, 0)) * -22px)); }
   .twins .fill { opacity: calc(var(--lock, 0)); }
-  .twins .tag { font: 700 7px var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; }
+  .twins .tag { font: 700 0.75rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; }
   .twins .tag.a { fill: #FF945A; } .twins .tag.b { fill: #F660B9; }
 
   @media (max-width: 800px) {

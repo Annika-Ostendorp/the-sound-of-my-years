@@ -1,7 +1,7 @@
 // Die Sammlung am Ende der Seite: eine Karte pro Kapitel, gruppiert nach Welt. Alle Zahlen kommen aus denselben Daten wie die Kapitel
 // (keine eigenen Werte). Vorderseite: eine Zahl, Rückseite: kleines Datenblatt. Reihenfolge = Reihenfolge der Welten.
-import { gravity, eras, returning, raye, sessions, extras, nameOf, fmt, monthLabel, dateLabel } from '../components/worlds/data.js';
-import { H, count } from '../components/worlds/expectationData.js';
+import { gravity, eras, returning, raye, sessions, extras, nameOf, fmt, monthLabel, dateLabel } from '../components/shared/data.js';
+import { H, count } from '../components/worlds/expectation/expectationData.js';
 import rhythmData from './rhythm_2026_preview.json';
 
 const MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

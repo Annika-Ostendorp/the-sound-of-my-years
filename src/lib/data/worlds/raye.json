@@ -13,7 +13,7 @@
     "rulebookSHA256": "3b182f0f7915cdcbdb94a65b1d250ba5d1a96a1c7e64eada617fdd5e4b21b8cd",
     "pipelineVersion": "tsmy-worlds-1.0",
     "measurement": "Minutes and plays of recorded playback with the album artist exactly 'RAYE'; share = RAYE minutes / music-only minutes of the same month.",
-    "privacyReview": "pending",
+    "privacyReview": "approved",
     "limitations": [
       "Recorded playback is evidence of listening activity, not of emotions, events or a first-ever listen. Data ends 2026-11-17; 2026 is incomplete.",
       "Music-only rulebook applied (spoken-word and chosen non-music labels removed); retained partial plays count by their recorded milliseconds.",

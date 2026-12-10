@@ -70,5 +70,17 @@
   "artist": "RAYE",
   "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9d/60/36/9d60368e-299a-905c-320f-5378166d4346/mzaf_5020014186772064675.plus.aac.p.m4a",
   "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/50/05/10/5005106d-bb8a-32db-1172-f18405cf4a46/820200038890.jpg/100x100bb.jpg"
+ },
+ "rabbit:entry": {
+  "title": "Champion",
+  "artist": "BLACKPINK",
+  "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9c/e2/54/9ce254b3-17d3-e752-4d7a-d9efb78a715d/mzaf_12399717997225283023.plus.aac.p.m4a",
+  "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c3/ee/be/c3eebebf-5dd1-b96c-b586-32df3ae454a3/8809519881153.jpg/100x100bb.jpg"
+ },
+ "expectation:entry": {
+  "title": "Merry Go Round",
+  "artist": "BTS",
+  "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/91/dc/9e/91dc9ed9-af10-b22c-d816-e118f95a6dcc/mzaf_1718005331296458207.plus.aac.p.m4a",
+  "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e0/a2/b4/e0a2b443-7969-b57a-a591-cb6172c10aa7/198704943959_Cover.jpg/100x100bb.jpg"
  }
 }

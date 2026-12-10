@@ -1,20 +1,20 @@
 <script>
   import { onMount } from 'svelte';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  import SiteHeader from "./lib/components/SiteHeader.svelte";
-  import PortalJourney from "./lib/components/PortalJourney.svelte";
-  import RhythmWorld from "./lib/components/RhythmWorld.svelte";
-  import AboutProject from "./lib/components/AboutProject.svelte";
-  import PillNavbar from './lib/components/PillNavbar.svelte';
-  import WorldPack from './lib/components/WorldPack.svelte';
-  import CardArchive from './lib/components/CardArchive.svelte';
-  import PortalExit from './lib/components/PortalExit.svelte';
-  import GravityWorld from './lib/components/worlds/GravityWorld.svelte';
-  import ErasWorld from './lib/components/worlds/ErasWorld.svelte';
-  import ReturningWorld from './lib/components/worlds/ReturningWorld.svelte';
-  import RayeWorld from './lib/components/worlds/RayeWorld.svelte';
-  import RabbitHoleWorld from './lib/components/worlds/RabbitHoleWorld.svelte';
-  import ExpectationWorld from './lib/components/worlds/ExpectationWorld.svelte';
+  import SiteHeader from "./lib/components/site/SiteHeader.svelte";
+  import PortalJourney from "./lib/components/portal/PortalJourney.svelte";
+  import RhythmWorld from "./lib/components/worlds/rhythm/RhythmWorld.svelte";
+  import AboutProject from "./lib/components/site/AboutProject.svelte";
+  import PillNavbar from './lib/components/site/PillNavbar.svelte';
+  import WorldPack from './lib/components/portal/WorldPack.svelte';
+  import CardArchive from './lib/components/archive/CardArchive.svelte';
+  import PortalExit from './lib/components/portal/PortalExit.svelte';
+  import GravityWorld from './lib/components/worlds/gravity/GravityWorld.svelte';
+  import ErasWorld from './lib/components/worlds/eras/ErasWorld.svelte';
+  import ReturningWorld from './lib/components/worlds/returning/ReturningWorld.svelte';
+  import RayeWorld from './lib/components/worlds/raye/RayeWorld.svelte';
+  import RabbitHoleWorld from './lib/components/worlds/rabbit/RabbitHoleWorld.svelte';
+  import ExpectationWorld from './lib/components/worlds/expectation/ExpectationWorld.svelte';
 
   // Gepinnte Abschnitte (Uhr, My guess vs. the data, Portal) berechnen ihre Scroll-Positionen beim Aufbau.
   // Ändert sich die Höhe darüber (Schriften, Bilder, später gemountete Welten), werden die Positionen neu gemessen.

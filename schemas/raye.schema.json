@@ -107,6 +107,18 @@
         "type": "string"
       },
       "description": "artistId -> display name for every artist id used in this file"
+    },
+    "albums": {
+      "type": "array",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "moments": {
+      "type": "array",
+      "description": "Implementation extension (additive, optional)."
+    },
+    "releases": {
+      "type": "array",
+      "description": "Implementation extension (additive, optional)."
     }
   },
   "required": [

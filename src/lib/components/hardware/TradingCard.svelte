@@ -47,7 +47,7 @@
   .glare { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(circle at var(--mx) var(--my), rgba(255,244,210,.26), transparent 24%); mix-blend-mode: soft-light; }
   .hov .foil { opacity: .32; } .hov .glare { opacity: 1; }
   .flipper:not(.hov) .foil { opacity: .1; }
-  .serial { position: absolute; z-index: 5; right: .9rem; bottom: .7rem; font: 600 .55rem var(--font-body, sans-serif); letter-spacing: .22em; text-transform: uppercase; color: #8f8670; font-style: normal; }
+  .serial { position: absolute; z-index: 5; right: .9rem; bottom: .7rem; font: 600 0.75rem var(--font-body, sans-serif); letter-spacing: .22em; text-transform: uppercase; color: #8f8670; font-style: normal; }
   /* Variante "door": Eingang statt Sammelkarte – Torbogen-Form, keine Metallfassung, kein Folienrand */
   .door .face { border-radius: 50% 50% 1.1rem 1.1rem / 22% 22% 1.1rem 1.1rem; background: radial-gradient(120% 70% at 50% 0%, color-mix(in oklab, var(--ca) 80%, #fff 8%), transparent 70%), linear-gradient(180deg, var(--cb), #0b0716 78%); box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--ca) 70%, #fff 20%), 0 1.4rem 2.6rem rgba(0,0,0,.6), 0 0 3rem color-mix(in oklab, var(--ca) 45%, transparent); }
   .door .face.back { background: linear-gradient(180deg, var(--cb), #0b0716 80%); }
