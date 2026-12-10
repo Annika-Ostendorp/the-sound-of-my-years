@@ -22,5 +22,26 @@ const PORTAL = [
 ];
 const H = [...PORTAL, ...reveal.hypotheses];
 
+// Je Vermutung eine Balkenansicht: Zeilen mit Wert, "guess" = Zeile, auf die meine Vermutung zeigt, "hit" = Zeile, die die Daten vorn sehen.
+// Alle Werte kommen aus denselben Daten wie die Welten davor (keine eigenen Zahlen).
+const bars = (rows, unit, fmtv) => { const mx = Math.max(...rows.map((r) => r.v)); const top = rows.findIndex((r) => r.v === mx); return rows.map((r, i) => ({ ...r, w: r.v / mx, text: fmtv(r.v), hit: i === top })); };
+const P1 = (v) => (v * 100 < 1 ? (v * 100).toFixed(2) : (v * 100).toFixed(v * 100 < 10 ? 1 : 0)) + ' %';
+const rm = (id) => reveal.hypotheses.find((h) => h.id === id).metrics;
+const pairs = []; for (let i = 0; i < 7; i++) for (let j = i + 1; j < 7; j++) pairs.push({ a: DAYS[i], b: DAYS[j], r: corr(prof(DAYS[i]), prof(DAYS[j])) });
+pairs.sort((x, y) => y.r - x.r);
+const wk = pairs.find((p) => p.a === 'SAT' && p.b === 'SUN');
+const tp = pairs.slice(0, 2); if (!tp.includes(wk)) tp.push(wk);
+const nm = (x) => FULLD[x.a].slice(0, 3) + ' + ' + FULLD[x.b].slice(0, 3);
+const PN = ['Night', 'Morning', 'Afternoon', 'Evening'];
+export const VIZ = {
+  'p-habits': { head: `Afternoon ${Math.round(sh[2][1] * 100)} %, evening ${Math.round(sh[3][1] * 100)} %`, title: 'Share of my listening time', rows: bars(sh.map(([, v], i) => ({ label: PN[i], v, guess: i === 3 })), '', P1) },
+  'p-returning': { head: `${fmt(returning.returnsFound)} came back. ${fmt(returning.strongReturns)} stayed.`, title: 'Songs that returned after a year or more', rows: bars([{ label: 'Came back', v: returning.returnsFound, guess: true }, { label: 'Stayed', v: returning.strongReturns }], '', (v) => fmt(v)) },
+  'p-raye': { head: '2021: 0.06 %. 2026: 16 %.', title: 'RAYE’s share of my minutes, per year', rows: bars(raye.yearly.filter((y) => [2021, 2024, 2026].includes(y.year)).map((y) => ({ label: String(y.year), v: y.share, guess: y.year === 2021 })), '', P1) },
+  'p-twins': { head: `${nm(wk)}: ${Math.round(wk.r * 100)} % alike`, title: 'How alike two days sound (hour by hour)', rows: bars(tp.map((p) => ({ label: nm(p), v: p.r, guess: p === wk })), '', (v) => Math.round(v * 100) + ' %') },
+  'raye-top-three': { head: `#1 · ${fmt(Math.round(rm('raye-top-three').top[0][1]))} min`, title: 'My most played artists in 2026, minutes', rows: bars(rm('raye-top-three').top.slice(0, 3).map(([n, v], i) => ({ label: n, v, guess: i === 0 })), '', (v) => fmt(Math.round(v))) },
+  'more-music-in-daylight': { head: `${fmt(Math.round(rm('more-music-in-daylight').morningPerHour))} vs ${fmt(Math.round(rm('more-music-in-daylight').eveningPerHour))} min per hour`, title: 'Minutes per clock hour', rows: bars([{ label: 'Daylight', v: rm('more-music-in-daylight').morningPerHour, guess: true }, { label: 'Evening', v: rm('more-music-in-daylight').eveningPerHour }], '', (v) => fmt(Math.round(v))) },
+  'raye-share-grew': { head: `${P1(rm('raye-share-grew').prev.share)} → ${P1(rm('raye-share-grew').now.share)}`, title: 'RAYE’s share, 1 Jan to 16 Nov', rows: bars([{ label: '2025', v: rm('raye-share-grew').prev.share }, { label: '2026', v: rm('raye-share-grew').now.share, guess: true }], '', P1) }
+};
+
 export { H };
 export const count = (o) => H.filter((h) => h.outcome === o).length;

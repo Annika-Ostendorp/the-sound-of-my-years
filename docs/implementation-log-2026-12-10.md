@@ -304,3 +304,22 @@
 ## Runde 60 · World 07 Kapitel 2: Untertitel, Punkte bleiben rund
 - Notenköpfe statt Punkten getestet (nur Köpfe, Köpfe mit Hals); Hälse werden in den Säulen verdeckt, Ovale wirken unruhiger → runde Punkte bleiben.
 - Untertitel von Kapitel 2: „Every dot is one of my 1,039 listening sessions in 2026. Scroll to sort them four ways.“ (macht klar, dass jeder Punkt eine echte Session ist, nicht stellvertretend).
+
+## Runde 61 · World 08 neu, Türen, Kassetten, Footer
+- Analyse der sieben Vermutungen: Überschneidungen mit den Welten davor (Tageszeit = Welt 02, Rückkehr = Welt 05, RAYE-Anteil = Welt 06). Drei Vermutungen betreffen RAYE (immer da? / Top 3? / Anteil gewachsen?), zwei die Tageszeit (Abend am lautesten? / mehr Tageslicht?). Bewusst beibehalten, weil Portal (4) und Reveal (3) so formuliert waren; Darstellung vermeidet Wiederholung: jede Vermutung bekommt eine andere Balkenansicht (Tagesabschnitte, Rückkehrer, RAYE-Jahre, Tagespaare, Top-Künstler, Tageslicht vs. Abend, Anteil 2025/2026).
+- `GuessBoard.svelte` (neu): eine Vermutung pro Bildschirm. Links Frage und „My guess“, rechts Balken-Panel (vor der Prüfung nur Umrisse mit „?“, die Vermutung als gestrichelt markierte Zeile). „Check the data“ füllt die Balken, die höchste Zeile leuchtet, Urteil mit Stempel (✓ / ~ / ✗) und Beobachtung. Obere Leiste aus 7 Marken färbt sich je Ergebnis und ist klickbar (auch Pfeiltasten).
+- `ExpectationWorld.svelte`: Weltfarbe Gold (#F2C94C / #FFF0B8 / #B98A14, Hintergrund #120e06). Kein „How to read this“-Aufklapper mehr; Untertitel „One guess per screen. Press check and the bars fill in.“ Danach zwei Beats: „How many of my 7 guesses were right?“ (Zahl aus den Daten, Vermutung „Mostly.“) und die Schlussfrage aus reveal.json.
+- `expectationData.js`: neues `VIZ` je Vermutung (nur Daten aus den vorhandenen Welten).
+- Weltfarben: Rhythm Orange, Gravity Violett, Eras Blau, Returning Grün, RAYE Rot, Rabbit hole Indigo, Expectation Gold. `worldsIndex.js` (Türen): tint = [satt, dunkel, hell]; Tür-Hintergrund, Nummer und Enter-Button nehmen die Weltfarbe. Rabbit-Tür zeigt jetzt 2026-Zahlen aus sessions.json (1.039 Sessions, Median).
+- `collection.js` / `CardArchive.svelte` (Kassetten): gleiche Farbtripel, Akzentstreifen am Etikett, Nummer und Heldenzahl im Panel in der Weltfarbe. W07-Kapitel 2 heißt „All sessions“.
+- Footer (`AboutProject.svelte`): Inhalt aktualisiert (Datenbasis 9.2.2018 bis 17.11.2026, Fokus 2026, Datenschutz, Sound-Quellen, Technik).
+
+## Runde 62 · Welt 08 ruhiger, Farbe Rosa, Kassetten-Kontrast, kurzer Footer
+- Weltfarbe Welt 08: Magenta-Rosa (#FF7AC6 / #FFD6EC / #B8327F, Hintergrund #16091a) statt Gold; auch Tür und Kassette. Urteilsfarben: Mint (richtig), Orange-Rot (falsch), Gelb (gemischt).
+- GuessBoard vereinfacht: keine kleinen Texte mehr (Kicker, Panel-Titel, „my guess“-Tag, „Not measured yet“ entfallen). Große Frage, große Vermutung (Symbol = gestrichelter Rahmen, derselbe Rahmen markiert die Zeile im Diagramm), höchstens vier Balkenzeilen (RAYE-Jahre 2021/2024/2026, Top 3, Tagespaare 2+Wochenende). Verdikt mit großem Stempel.
+- Beats „How many of my guesses were right?“ und „The last question“ entfernt (Ergebnis steht in der Markenleiste, Frage ist die Startseiten-Frage).
+- Kassetten-Panel: dunkler Grund mit Weltfarbe nur als Verlauf und Oberkante, hellere Schrift, Kapitel-Label in Weltfarbe → deutlich mehr Kontrast.
+- Footer: nur noch Logosatz „THE SOUND / OF MY YEARS“, „Eight years of sound, decoded.“, zwei Zeilen Projektbeschreibung und Disclaimer.
+
+## Runde 63 · Welt 08: Urteil visuell statt Fließtext
+- Der kleine Beobachtungssatz unter dem Urteil ist ersetzt durch eine große Kernzeile mit Zahlen (z. B. „Afternoon 53 %, evening 19 %“, „2,248 came back. 158 stayed.“, „3.1 % → 16 %“). Das Wort „Supported / Mixed / Not supported“ steht klein darüber als Beschriftung, die Zahlen sind das Große.

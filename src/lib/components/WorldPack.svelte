@@ -64,8 +64,8 @@
 
   <div class="fan" class:on={opened} class:frozen={!!warp} bind:this={fan} role="list" onpointerleave={leaveCard}>
     {#each worlds as w, i}
-      <div class="slot" role="listitem" style="--i:{i}">
-        <TradingCard variant="door" flippable={false} width="min(17.5rem, 70vw)" label={w.title} tint={NEUTRAL} glow={w.tint[0]} onhover={() => hover(w)} onleave={leaveCard}>
+      <div class="slot" role="listitem" style="--i:{i};--wc:{w.tint[2]}">
+        <TradingCard variant="door" flippable={false} width="min(17.5rem, 70vw)" label={w.title} tint={[`color-mix(in oklab, ${w.tint[0]} 42%, #17112c)`, w.tint[1], `color-mix(in oklab, ${w.tint[0]} 30%, #241b3c)`]} glow={w.tint[0]} onhover={() => hover(w)} onleave={leaveCard}>
           {#snippet front()}
             <span class="dn" aria-hidden="true">{w.no}</span>
             <span class="ttl">{w.title}</span>
@@ -103,7 +103,7 @@
   .slot:first-child { margin-left: 0; } .fan.on .slot { opacity: 1; transform: none; }
   .fan.on .slot:hover, .fan.on .slot:focus-within { z-index: 5; transform: translateY(-1.4rem) scale(1.05); transition-delay: 0s; }
   .top { display: flex; justify-content: space-between; align-items: baseline; } .top b { font: 650 1.4rem var(--font-family, 'Syne', sans-serif); color: #ffb98e; } .top small, .k { font: 600 .52rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; text-transform: uppercase; color: #cdb5d2; }
-  .dn { position: absolute; left: 0; right: 0; top: 11%; text-align: center; font: 700 4.6rem/1 var(--font-family, 'Syne', sans-serif); letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px rgba(255,236,220,.85); }
+  .dn { position: absolute; left: 0; right: 0; top: 11%; text-align: center; font: 700 4.6rem/1 var(--font-family, 'Syne', sans-serif); letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px color-mix(in oklab, var(--wc, #ffd9bf) 80%, #fff); }
   .np { position: absolute; left: 8%; right: 8%; bottom: 17%; font: 600 .8rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .08em; color: #cdb5d2; opacity: 0; transform: translateY(.3rem); transition: opacity .3s, transform .3s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .slot:hover .np, .slot:focus-within .np { opacity: 1; transform: none; }
   .dq { display: block; margin-top: .6rem; font: 500 1.2rem/1.25 var(--font-body, 'DM Sans', sans-serif); color: #e6d0e4; }
   .glyph { display: block; width: 56%; aspect-ratio: 1; margin: 6% auto 0; }
@@ -111,7 +111,7 @@
   .ttl { display: block; margin-top: 62%; font: 650 1.95rem/1.05 var(--font-family, 'Syne', sans-serif); color: #f8eee8; }
   .hero { position: absolute; left: 8%; right: 8%; bottom: 18%; display: grid; border-top: 1px solid rgba(195,155,255,.35); padding-top: .5rem; } .hero b { font: 700 1.9rem/1 var(--font-body, 'DM Sans', sans-serif); color: #ffb98e; letter-spacing: -.02em; } .hero small { font: 500 .6rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .16em; text-transform: uppercase; color: #cdb5d2; margin-top: .25rem; }
   .q { display: block; margin: 1.2rem 0 1rem; font: 650 1.35rem/1.12 var(--font-family, 'Syne', sans-serif); } .hand { display: block; margin: .3rem 0 .9rem; font: 500 1.15rem/1.25 var(--font-body, 'DM Sans', sans-serif); color: #ffd0a8; } .meas { display: block; margin-top: .3rem; font: 500 .86rem/1.4 var(--font-body, 'DM Sans', sans-serif); color: #f8eee8; }
-  .go { position: absolute; left: 8%; right: auto; bottom: 5%; width: fit-content; gap: .8rem; border: 1px solid rgba(255,217,191,.6); border-radius: 99px; padding: .6rem 1rem; background: transparent; color: #FFD9BF; font: 700 .8rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .18em; text-transform: uppercase; cursor: pointer; display: flex; justify-content: space-between; align-items: center; z-index: 6; transition: background .2s, color .2s; } .go:hover, .go:focus-visible { background: #FFD9BF; color: #1b0c2c; } .go i { font-style: normal; }
+  .go { position: absolute; left: 8%; right: auto; bottom: 5%; width: fit-content; gap: .8rem; border: 1px solid color-mix(in oklab, var(--wc, #FFD9BF) 70%, transparent); border-radius: 99px; padding: .6rem 1rem; background: transparent; color: var(--wc, #FFD9BF); font: 700 .8rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .18em; text-transform: uppercase; cursor: pointer; display: flex; justify-content: space-between; align-items: center; z-index: 6; transition: background .2s, color .2s; } .go:hover, .go:focus-visible { background: var(--wc, #FFD9BF); color: #1b0c2c; } .go i { font-style: normal; }
   .nav { display: flex; align-items: center; gap: 1.2rem; font: 500 .8rem var(--font-body, 'DM Sans', sans-serif); letter-spacing: .2em; text-transform: uppercase; color: #cdb5d2; } .nav button { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid rgba(195,155,255,.45); background: rgba(255,255,255,.05); color: #f8eee8; cursor: pointer; font-size: 1rem; } .nav button:hover { background: #f660b9; color: #1b0c2c; }
   .fan.frozen, .fan.frozen :global(*) { pointer-events: none !important; transition: none !important; }
   .warp { will-change: clip-path, opacity; position: fixed !important; inset: 0; z-index: 200 !important; background: radial-gradient(circle at 50% 50%, #fff3ee, var(--c) 35%, #0b0716 100%); }
